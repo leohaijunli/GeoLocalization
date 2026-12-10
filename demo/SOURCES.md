@@ -19,3 +19,9 @@
 - `sync-simulated-playback.mp4` 是确定性生成的 8 秒 **模拟素材**。用 `examples/bc/botanical-query-2026.jpg` 做缓慢移窗，并插入故意空白段；最后留下一个没有相邻支持的清晰抽样帧。
 - 参考是另一次采集的 `examples/bc/botanical-reference-2025.tif`，不是生成视频的源图。两份真实正射影像来自 William McInnes、Keith Holmes、Hakai Geospatial（Hakai Institute），[Rocky Intertidal RPAS Mapping Project](https://doi.org/10.21966/mc7v-dx06)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，见 [BC 资料来源与处理方法](../examples/bc/README.md)。视频的裁切、移窗和空白为后期生成，不代表真实相机运动。
 - 从项目目录运行 `python prepare_sync_demo.py <一个不存在的.mp4路径>` 可复现内容；OpenCV 编码器版本差异可能改变文件字节。没有随附真实 BC 飞行录像；请勿把这段素材引用为实飞证据或求救位置。
+
+## English three-view demonstration
+
+- [`straight-flight-three-view.en.mp4`](straight-flight-three-view.en.mp4) shows the Morice River straight-flight simulation in three synchronized panels: onboard camera, north-up basemap and visual track, and the map-registered video. It has English on-screen captions and no audio. It is 1920 × 1080, H.264, 24 fps, 720 frames, and 30 seconds long.
+- The video uses the bundled straight-flight clip, its 1 Hz visual observations and tracked landmark pairs, the original basemap, and the verified north-up overlay. See [scene sources and attribution](../examples/bc/GUIDE-RIGID.md) and [the verification manifest](straight-flight-three-view.en.json). New Graph Environment and contributors supplied the orthophoto and terrain under CC BY 4.0. No outside real-flight footage is included.
+- From the repository root, regenerate with `python -m lab.guide_demo_video --out <new-mp4-path> --ffmpeg <local-FFmpeg-with-libx264>`. The output manifest records source video fingerprints and the caption intervals.
