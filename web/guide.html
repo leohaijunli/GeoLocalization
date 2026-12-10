@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en="TrailFix Guide · Visual Navigation Replay">TrailFix Guide · 视觉导航回放</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/guide.css">
+  <script src="/assets/guide.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell bar-content">
+      <div class="brand"><img src="/assets/mark.svg" width="38" height="38" alt=""><div><strong>TrailFix Guide</strong><small data-en="Terrain navigation">山径定位</small></div></div>
+      <div class="guide-nav">
+        <a href="/">← Sync Lite / Ace</a><span class="offline"><i></i> <span data-en="Offline">本机离线</span></span>
+        <select id="guide-language" aria-label="界面语言" data-en-label="Interface language"><option value="zh">中文</option><option value="en">English</option></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero guide-hero" aria-labelledby="guide-title">
+      <div>
+        <p class="eyebrow">GUIDE G0 <span>·</span> MORICE RIVER, BC</p>
+        <h1 id="guide-title" data-en="Visual Navigation Replay">视觉导航回放</h1>
+        <p data-en="Review positions estimated from image matches over the continuous flight video and compare them with the Blender reference.">在连续航拍仿真上查看实际图像匹配算出的位置，并与 Blender 参考轨迹对照。</p>
+      </div>
+      <div class="guide-chooser">
+        <label for="guide-clip" data-en="Replay scene">回放场景</label>
+        <select id="guide-clip">
+          <option value="figure-eight" data-en="Figure eight · two crossings">八字航线 · 两次经过交叉点</option>
+          <option value="linear" data-en="Straight flight · same terrain">直飞对照 · 同一地形</option>
+        </select>
+      </div>
+    </section>
+    <div class="notice" id="guide-load" role="status" data-tone="busy">
+      <span class="signal" aria-hidden="true"></span><span id="guide-load-detail">正在读取本地回放资料…</span>
+    </div>
+
+    <div id="guide-workspace" hidden>
+      <div class="guide-views" id="guide-views">
+        <section class="panel guide-view" aria-labelledby="guide-video-title">
+          <div class="panel-heading">
+            <div><p class="eyebrow muted">01 / CAMERA</p><h2 id="guide-video-title" data-en="Simulated Flight Video">连续航拍仿真</h2></div>
+            <span class="pill" id="guide-video-spec"></span>
+          </div>
+          <div class="guide-screen">
+            <div class="guide-video-stage">
+              <video id="guide-video" controls preload="auto" playsinline aria-label="连续航拍仿真录像" data-en-label="Continuous simulated flight video"></video>
+              <svg id="guide-history" aria-hidden="true" hidden><path class="guide-history-halo"/><path class="guide-history-trace"/></svg>
+              <svg id="guide-frame-matches" aria-hidden="true" hidden></svg>
+              <svg id="guide-aircraft" aria-hidden="true" hidden>
+                <g id="guide-aircraft-mark">
+                  <g id="guide-motion-arrow" hidden>
+                    <path class="guide-motion-stroke" d="M0 -14V-66 M-9 -55L0 -66 9 -55"/>
+                  </g>
+                  <circle class="guide-aircraft-centre" r="8"/>
+                  <path class="guide-aircraft-centre" d="M-16 0H-5 M5 0H16 M0 -16V-5 M0 5V16"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="guide-pair-controls">
+            <label class="checkbox"><input id="guide-show-matches" type="checkbox" checked><span data-en="Show matches">显示左右匹配点</span></label>
+            <label class="checkbox"><input id="guide-show-match-links" type="checkbox" checked><span data-en="Connect matches">连接对应点</span></label>
+            <label class="checkbox" id="guide-history-control" hidden><input id="guide-show-history" type="checkbox" checked><span data-en="Past track">历史轨迹</span></label>
+            <button class="button secondary" id="guide-check-matches" type="button" disabled data-en="Inspect sampled frame">核对当前采样帧</button>
+          </div>
+          <p class="fine guide-caption" id="guide-match-status" role="status"></p>
+          <p class="fine guide-caption" id="guide-aircraft-note" hidden data-en="White cross: directly below the drone. Cyan arrow: travel direction estimated from adjacent visual positions.">白色十字：无人机正下方　青色箭头：由相邻视觉位置估算的运动方向</p>
+          <p class="fine guide-caption" id="guide-history-note" hidden><i class="guide-history-key" aria-hidden="true"></i><span data-en="Gold line: past visual positions projected onto the terrain. Only segments in view are drawn.">金线：已飞过的视觉轨迹投到地面，只画当前画面内的部分。</span></p>
+          <p class="fine guide-caption" id="guide-video-note">Blender 逐帧渲染；下方时间轴的视觉样本由 LightGlue‑SIFT 与 OpenCV PnP 离线解算。</p>
+        </section>
+
+        <section class="panel guide-view" aria-labelledby="guide-map-title">
+          <div class="panel-heading">
+            <div><p class="eyebrow muted">02 / REFERENCE MAP</p><h2 id="guide-map-title" data-en="Reference Map and Track">正射底图与飞行轨迹</h2></div>
+            <span class="pill" data-en="Local coordinates · m">局部坐标 · m</span>
+          </div>
+          <div class="guide-screen">
+            <svg id="guide-map" viewBox="0 0 640 480" role="img" aria-labelledby="guide-map-label guide-map-desc">
+              <title id="guide-map-label" data-en="Camera positions in local east and north coordinates">局部东、北坐标中的相机位置</title>
+              <desc id="guide-map-desc" data-en="Dashed green: Blender reference. Gold: visual positions. Matching numbers identify the same landmarks in the map and video.">浅绿色虚线为 Blender 参考轨迹，黄色为视觉位置。带编号的标记和左侧采样帧上的同号标记是同一对匹配点。</desc>
+            </svg>
+          </div>
+          <div class="guide-layers" role="group" aria-label="轨迹图层" data-en-label="Track layers">
+            <label class="checkbox"><input id="guide-show-visual" type="checkbox" checked><i class="guide-key visual" aria-hidden="true"></i><span data-en="Visual positions">视觉位置</span></label>
+            <label class="checkbox"><input id="guide-show-reference" type="checkbox" checked><i class="guide-key reference" aria-hidden="true"></i><span data-en="Blender reference">Blender 参考</span></label>
+            <label class="checkbox" id="guide-fusion-layer" hidden><input id="guide-show-fused" type="checkbox" checked><i class="guide-key fused" aria-hidden="true"></i><span data-en="External fused log">外部融合日志</span></label>
+            <span class="fine" id="guide-map-note">圆环高亮当前样本</span>
+          </div>
+        </section>
+        <svg id="guide-match-links" aria-hidden="true" hidden></svg>
+      </div>
+
+      <section class="panel guide-timeline" aria-labelledby="guide-timeline-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow muted">03 / TIMELINE</p><h2 id="guide-timeline-title"><span data-en="Visual Observation Timeline">视觉观测时间轴</span> <small>1 Hz</small></h2></div>
+          <div id="guide-crossings" class="guide-crossings" role="group" aria-label="跳到八字交叉点" data-en-label="Jump to a figure-eight crossing" hidden></div>
+          <time id="guide-playhead"></time>
+        </div>
+        <div id="guide-samples" role="group" aria-label="每秒观测状态；选择样本以跳转录像" data-en-label="One-second observations; select a sample to seek"></div>
+        <p class="fine guide-caption" data-en="Numbers are video seconds. Gold: observation. Grey: no observation. Lines connect adjacent observations; they do not add position fixes between frames.">数字为录像秒数。黄：有观测；灰：无观测。俯视图只连接相邻的有效视觉点以显示先后；不对中间帧插值。</p>
+      </section>
+
+      <details class="panel guide-full guide-overlay-panel" id="guide-overlay-panel" hidden>
+        <summary><b data-en="Third View · Video on the Map">第三路 · 地图融合视频</b> <span id="guide-overlay-count"></span></summary>
+        <div class="guide-overlay-body">
+          <video id="guide-overlay-video" preload="auto" muted playsinline aria-label="按地图对齐的航拍录像" data-en-label="Flight video registered to the reference map"></video>
+          <div>
+            <p class="fine" data-en="This north-up video follows the original player's time. The cyan outline marks the registered camera image; gold marks the observed path. Where alignment fails, the basemap and existing track remain without a camera overlay.">这段北向朝上的视频跟随左侧原录像的时间。青色边界内是已配准的航拍画面，金线是已飞的视觉轨迹；配准失败时仅保留底图和已有轨迹。</p>
+            <p class="fine" data-en="Visual overlay only; no IMU fusion or extra position fixes.">这是画面叠加，不是惯导融合，也不新增定位结果。</p>
+            <div class="guide-links">
+              <button class="button primary" id="guide-overlay-toggle" type="button"></button>
+              <a id="guide-overlay-download" download data-en="Download overlay MP4">下载融合 MP4</a>
+            </div>
+            <p class="fine" id="guide-overlay-status" role="status"></p>
+          </div>
+        </div>
+      </details>
+
+      <div class="guide-inspector">
+        <section class="panel guide-detail" aria-labelledby="guide-detail-title">
+          <div class="panel-heading">
+            <div><p class="eyebrow muted">04 / SAMPLE</p><h2 id="guide-detail-title" data-en="Current Sample">当前样本</h2></div>
+            <span class="pill" id="guide-sample-label"></span>
+          </div>
+          <p id="guide-sample-status"></p>
+          <table class="guide-positions" aria-label="同一时刻的相机中心位置，单位米" data-en-label="Camera centre at the selected time, in metres">
+            <thead><tr><th scope="col" data-en="Position source">位置来源</th><th scope="col" data-en="East E">东 E</th><th scope="col" data-en="North N">北 N</th><th scope="col" data-en="Relative Z">相对高 Z</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><i class="guide-key visual" aria-hidden="true"></i><span data-en="Visual estimate">视觉测得</span></th><td id="guide-visual-e"></td><td id="guide-visual-n"></td><td id="guide-visual-z"></td></tr>
+              <tr><th scope="row"><i class="guide-key reference" aria-hidden="true"></i><span data-en="Blender reference">Blender 参考</span></th><td id="guide-reference-e"></td><td id="guide-reference-n"></td><td id="guide-reference-z"></td></tr>
+              <tr id="guide-fused-row" hidden><th scope="row"><i class="guide-key fused" aria-hidden="true"></i><span data-en="External fused position">外部融合</span></th><td id="guide-fused-e"></td><td id="guide-fused-n"></td><td id="guide-fused-z"></td></tr>
+            </tbody>
+          </table>
+          <dl class="metrics guide-metrics">
+            <div><dt data-en="3D reference error">距参考 · 3D</dt><dd id="guide-sample-error"></dd></div>
+            <div><dt data-en="Inliers / candidates">内点 / 候选</dt><dd id="guide-sample-inliers"></dd></div>
+            <div><dt data-en="Reprojection RMS">重投影 RMS</dt><dd id="guide-sample-residual"></dd></div>
+            <div><dt data-en="Image support">画面支撑</dt><dd id="guide-sample-support"></dd></div>
+          </dl>
+        </section>
+
+        <section class="panel guide-detail" aria-labelledby="guide-summary-title">
+          <div class="panel-heading">
+            <div><p class="eyebrow muted">05 / RUN</p><h2 id="guide-summary-title" data-en="Flight Results">整段定位结果</h2></div>
+            <span class="pill" data-en="Same-source simulation">同源地形仿真</span>
+          </div>
+          <dl class="metrics guide-metrics guide-summary">
+            <div><dt data-en="Visual observations">有视觉观测</dt><dd id="guide-accepted"></dd></div>
+            <div><dt>3D RMS</dt><dd id="guide-rms"></dd></div>
+            <div><dt>3D P95</dt><dd id="guide-p95"></dd></div>
+          </dl>
+          <p class="fine" data-en="Errors are distances to the Blender reference, not real-flight accuracy. Z is relative to a local datum, not sea level or height above ground.">误差为有效观测与 Blender 参考位置的距离，不能视为实飞精度。Z 是相对局部零点的高度，不是海拔或离地高度。</p>
+          <p id="guide-crossing-note" class="guide-crossing-note" hidden></p>
+          <div class="guide-links"><a id="guide-csv-link" data-en="Positions CSV">全程定位 CSV</a><a id="guide-report-link" data-en="Observations JSON">视觉观测 JSON</a><a id="guide-video-link" download data-en="Download MP4">下载 MP4</a><a id="guide-source-link" data-en="Terrain and licence">地形与许可</a></div>
+        </section>
+      </div>
+
+      <details class="panel guide-full" open>
+        <summary><b data-en="Full Visual Position Table">全程视觉定位表</b> <span id="guide-full-count"></span></summary>
+        <p class="fine" data-en="One independent fix per second, in metres. Missing samples retain their time and frame number; position is shown as an em dash.">每秒首帧独立解算；坐标单位为米。缺测时保留时间和帧号，位置显示为「—」。</p>
+        <div class="guide-table-scroll" tabindex="0" role="region" aria-label="全程视觉位置逐秒数据" data-en-label="Per-second visual position data">
+          <table class="guide-positions" aria-label="视觉观测全部采样时刻" data-en-label="All scheduled visual observation samples">
+            <thead><tr><th scope="col" data-en="Time">时间</th><th scope="col" data-en="Frame #">源帧 #</th><th scope="col" data-en="Status">观测状态</th><th scope="col" data-en="East E">东 E</th><th scope="col" data-en="North N">北 N</th><th scope="col" data-en="Relative Z">相对高 Z</th><th scope="col" data-en="3D error (m)">3D 误差 (m)</th><th scope="col" data-en="Inliers / candidates">内点 / 候选</th><th scope="col" data-en="Reprojection RMS (px)">重投影 RMS (px)</th><th scope="col" data-en="Image support">画面支撑</th></tr></thead>
+            <tbody id="guide-full-rows"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="panel guide-fusion">
+        <summary><b data-en="External Fused Log">外部融合日志</b> <span id="guide-fusion-state">未导入 · 不显示融合轨迹</span></summary>
+        <div class="guide-fusion-body">
+          <p class="fine" data-en="Import estimates already aligned to this clip's time, local coordinate frame and camera centre. This page does not fuse raw IMU data. Files stay in the browser.">只接受已对齐到当前录像时间、局部坐标基准和相机中心的融合结果。此处不会由原始 IMU 数据生成融合结果；文件仅在本页读取。</p>
+          <div class="guide-links"><button id="guide-alignment" class="button secondary" type="button" data-en="Download alignment template (no positions)">下载对齐模板（无位置）</button><button id="guide-clear-fusion" class="button secondary" type="button" hidden data-en="Remove fused log">移除融合日志</button></div>
+          <label for="guide-fusion-file" data-en="Import aligned JSON">导入已对齐的 JSON</label>
+          <input id="guide-fusion-file" type="file" accept=".json,application/json">
+          <p id="guide-fusion-message" class="fine" role="status"></p>
+        </div>
+      </details>
+      <footer id="guide-credit"></footer>
+    </div>
+  </main>
+</body>
+</html>

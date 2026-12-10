@@ -1,0 +1,11 @@
+Thumbs.db
+Desktop.ini
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.local
+*.blend[0-9]
+local-cases/

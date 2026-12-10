@@ -1,0 +1,45 @@
+{
+  "schema": "trailfix-guide-map-overlay-v1",
+  "file": "morice-rigid-figure-eight-map-overlay-30s.mp4",
+  "sha256": "874d8d9e726a67b0cde5838dbc43c25529744c81138bfdeb58cd573a985a1d19",
+  "sources": {
+    "video": "0e25b226f81fc5592a8087dd69a706d727cd15c169fa50598f3adbc470e58bc8",
+    "fixture.json": "4d9b543181017682d1d32c3987930a8446130f15ea0aa1375d5a027ceb4ab625",
+    "ground.png": "3c0f1b273ad67ba6d2f7af6df516d4f8ccc474b3c6c5e076a3837612afd48cef",
+    "terrain.json": "28f9c347503efab647bcd9e7f3fdd8024fb59ec4b32b017de1252ced0a6d525f",
+    "guide-observations.json": "c5d5526145f0210115bc09647e349465271092830ed154546fa28d9b5a7f66ab",
+    "guide-match-pairs.json": "a9e89b296425028a4b421382cfdbcf0e8f9be5872138e14ca570e8fd583343a8",
+    "guide-match-tracks.json": "ad8017e33e029b1f9dde35eaa038fc507b4f812d4241a08c76edc60698e13a4e"
+  },
+  "fps": 24,
+  "frames": 720,
+  "frame_size": [
+    896,
+    960
+  ],
+  "codec": "h264",
+  "registered_frames": 702,
+  "gap_frames": [
+    442,
+    443,
+    444,
+    445,
+    446,
+    447,
+    448,
+    449,
+    450,
+    451,
+    452,
+    453,
+    454,
+    455,
+    478,
+    479,
+    646,
+    647
+  ],
+  "median_map_area_pct": 19.05,
+  "max_reprojection_rms_px": 1.426,
+  "method": "Matched/optical-flow landmarks + DTM + PnP + depth-screened camera texture; no reference pose"
+}

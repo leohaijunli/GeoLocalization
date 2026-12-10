@@ -1,0 +1,33 @@
+{
+  "site": "morice",
+  "title": "Wedzin Kwa / Morice River",
+  "acquisition": "2026-09-23",
+  "download_date": "2026-12-10",
+  "catalog": "https://images.a11s.one/collections/stac-imagery-uav-bc/items/skeena-morice-2026-wedzin_morice_km61-odm_orthophoto-odm_orthophoto",
+  "source": "https://imagery-uav-bc.s3.amazonaws.com/skeena/morice/2026/wedzin_morice_km61/odm_orthophoto/odm_orthophoto.tif",
+  "credit": "New Graph Environment and contributors, stac-imagery-uav-bc",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "raster": "ortho.tif",
+  "width_height": [
+    1200,
+    1200
+  ],
+  "crs": "EPSG:32609",
+  "bbox_projected": [
+    610920,
+    6007182,
+    611160,
+    6007422
+  ],
+  "bbox_wgs84": [
+    -127.29957873357463,
+    54.20060171108239,
+    -127.29581255005189,
+    54.20280975791955
+  ],
+  "gsd_m": 0.2,
+  "valid_fraction": 1.0,
+  "file_bytes": 3029875,
+  "sha256": "145e0472c19100ff8443c441c6c043131322b423c767441a9f48de27d7934555",
+  "dem_included": false
+}

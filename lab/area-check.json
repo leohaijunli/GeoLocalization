@@ -1,0 +1,2036 @@
+{
+  "coverage_rows": [
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-01.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 512,
+      "image_support": 0.8631,
+      "pixel_rms": 0.227,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.022767142088555174,
+        0.0232216602087236,
+        0.022653602793564872,
+        0.023033934364486624,
+        0.02260171174053593,
+        0.02224501978162155,
+        0.021925513307295735
+      ],
+      "control_p95_m": 0.0232
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-01.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-01.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 129,
+      "image_support": 0.7955,
+      "pixel_rms": 0.195,
+      "visible_controls": 7,
+      "supported_controls": 6,
+      "control_errors_m": [
+        0.02624559865161237,
+        0.008550671394326265,
+        0.014365835099498693,
+        0.0058580259431362195,
+        0.022900543310484373,
+        0.008780509042889954
+      ],
+      "control_p95_m": 0.0254
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-01.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 291,
+      "image_support": 0.8214,
+      "pixel_rms": 0.214,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.023881917797564458,
+        0.02251828105764577,
+        0.0231687042615188,
+        0.02241064524933525,
+        0.02385239962605278,
+        0.02299213385962847,
+        0.022731947857430615
+      ],
+      "control_p95_m": 0.0239
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-01.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-01.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 44,
+      "image_support": 0.6774,
+      "pixel_rms": 0.153,
+      "visible_controls": 7,
+      "supported_controls": 6,
+      "control_errors_m": [
+        0.02307773708191995,
+        0.026135185190544117,
+        0.02712370136119369,
+        0.028785723231085417,
+        0.02982441531644373,
+        0.031244082954969866
+      ],
+      "control_p95_m": 0.0309
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-01.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 251,
+      "image_support": 0.7953,
+      "pixel_rms": 0.201,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.01022393360117726,
+        0.008856476466992579,
+        0.009591897912295779,
+        0.008590938619721378,
+        0.011033289542428297,
+        0.00901165680589757,
+        0.008393682138659453
+      ],
+      "control_p95_m": 0.0108
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-01.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-01.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 28,
+      "image_support": 0.6734,
+      "pixel_rms": 0.113,
+      "visible_controls": 7,
+      "supported_controls": 6,
+      "control_errors_m": [
+        0.032398149515319656,
+        0.034103202306019244,
+        0.03368140992165451,
+        0.03478727525551271,
+        0.03346598578099645,
+        0.03442243719934483
+      ],
+      "control_p95_m": 0.0347
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-02.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 438,
+      "image_support": 0.8779,
+      "pixel_rms": 0.243,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.036203385985782474,
+        0.03657070733124778,
+        0.035895227022581806,
+        0.03597178337954053,
+        0.03578428038499479,
+        0.03575157585456698,
+        0.035865656439294916
+      ],
+      "control_p95_m": 0.0365
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-02.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-02.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 100,
+      "image_support": 0.5828,
+      "pixel_rms": 0.202,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.026321593360074204,
+        0.020419489388284404,
+        0.025327790113935187,
+        0.023967091656525105,
+        0.027759253138072332,
+        0.028680284357045536,
+        0.03164547478090127
+      ],
+      "control_p95_m": 0.0308
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-02.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 240,
+      "image_support": 0.8635,
+      "pixel_rms": 0.244,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04213242344644641,
+        0.04202644201218122,
+        0.0436352480171318,
+        0.043975866025755254,
+        0.042953843897946105,
+        0.04354823472367293,
+        0.042834659371165776
+      ],
+      "control_p95_m": 0.0439
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-02.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-02.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 25,
+      "image_support": 0.2637,
+      "pixel_rms": 0.117,
+      "visible_controls": 7,
+      "supported_controls": 5,
+      "control_errors_m": [
+        0.03166185839683859,
+        0.03411257685661467,
+        0.030181597438139342,
+        0.03585859303216055,
+        0.0377914353391663
+      ],
+      "control_p95_m": 0.0374
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-02.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 201,
+      "image_support": 0.8398,
+      "pixel_rms": 0.223,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.041744525847533256,
+        0.04005338897140957,
+        0.04176751287005233,
+        0.04093862888141912,
+        0.04259874124311596,
+        0.04187168002043601,
+        0.041454643568998056
+      ],
+      "control_p95_m": 0.0424
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-02.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-02.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-03.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 503,
+      "image_support": 0.8916,
+      "pixel_rms": 0.253,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04948977206390953,
+        0.04684078385071812,
+        0.04821662802968572,
+        0.047096930533730874,
+        0.04904280539850965,
+        0.04825272902403024,
+        0.04821931908523765
+      ],
+      "control_p95_m": 0.0494
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-03.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-03.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 141,
+      "image_support": 0.7794,
+      "pixel_rms": 0.211,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.032980952366973806,
+        0.0307100761925179,
+        0.032896429713971886,
+        0.029596833800991495,
+        0.035527316119289845,
+        0.03337778472775909,
+        0.033207913180199576
+      ],
+      "control_p95_m": 0.0349
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-03.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 305,
+      "image_support": 0.8349,
+      "pixel_rms": 0.239,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.044063384712673945,
+        0.03907564993422347,
+        0.041259401471225976,
+        0.03785600790044232,
+        0.042673165492661376,
+        0.04010847040965716,
+        0.03902770956140474
+      ],
+      "control_p95_m": 0.0436
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-03.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-03.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 45,
+      "image_support": 0.595,
+      "pixel_rms": 0.491,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.021662955477164483,
+        0.044062732308769975,
+        0.02064801916442871,
+        0.041566108088869236,
+        0.05344626943467669,
+        0.03423902485716124,
+        0.04260944394761136
+      ],
+      "control_p95_m": 0.0506
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-03.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 265,
+      "image_support": 0.8266,
+      "pixel_rms": 0.239,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04301781696479996,
+        0.03876327357258463,
+        0.040797915016367564,
+        0.038009246623478474,
+        0.042628600236371626,
+        0.04020020127195335,
+        0.03943780281981497
+      ],
+      "control_p95_m": 0.0429
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-03.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-03.png",
+      "height_agl_m": 20,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 34,
+      "image_support": 0.5846,
+      "pixel_rms": 0.154,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04284606580414368,
+        0.05303594426862398,
+        0.044214867150692096,
+        0.04757432416009763,
+        0.04275841734498317,
+        0.04235397778298571,
+        0.0429063794294531
+      ],
+      "control_p95_m": 0.0514
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-04.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 992,
+      "image_support": 0.9148,
+      "pixel_rms": 0.237,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.020533129649907632,
+        0.018764711185508803,
+        0.019114753037938553,
+        0.017975359214838754,
+        0.019532666902278895,
+        0.018384383060348026,
+        0.017879002641721892
+      ],
+      "control_p95_m": 0.0202
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-04.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-04.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 240,
+      "image_support": 0.8461,
+      "pixel_rms": 0.232,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.010780912070670239,
+        0.007650559537000285,
+        0.008733135303933683,
+        0.006836589314493009,
+        0.009800363022578017,
+        0.008354443686006586,
+        0.008461705424982502
+      ],
+      "control_p95_m": 0.0105
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-04.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 591,
+      "image_support": 0.8951,
+      "pixel_rms": 0.229,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.021494666455527348,
+        0.018589924918779352,
+        0.019232685269130734,
+        0.01733341191886434,
+        0.019906807605882756,
+        0.0181666080189039,
+        0.0174817870956199
+      ],
+      "control_p95_m": 0.021
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-04.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-04.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 82,
+      "image_support": 0.7353,
+      "pixel_rms": 0.164,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.020476515426169767,
+        0.018561711657349583,
+        0.01900023393761701,
+        0.017393220870519067,
+        0.019314780452819296,
+        0.01843691390959908,
+        0.01821475585623017
+      ],
+      "control_p95_m": 0.0201
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-04.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 492,
+      "image_support": 0.8872,
+      "pixel_rms": 0.217,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.02086454304532818,
+        0.017717923256059802,
+        0.018185429499962446,
+        0.016136466339104434,
+        0.018894555877231305,
+        0.016745629306301024,
+        0.01578757384620535
+      ],
+      "control_p95_m": 0.0203
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-04.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-04.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 66,
+      "image_support": 0.7309,
+      "pixel_rms": 0.416,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04594505828873774,
+        0.04784737206626666,
+        0.03814507303272457,
+        0.042142625812416734,
+        0.03601337007771026,
+        0.03031049017994855,
+        0.026490030359008352
+      ],
+      "control_p95_m": 0.0473
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-05.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 904,
+      "image_support": 0.9261,
+      "pixel_rms": 0.265,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.03773827195392642,
+        0.03739838067539579,
+        0.03801015156091901,
+        0.03789652602840083,
+        0.038358468886178665,
+        0.03817093733850226,
+        0.03803549287283883
+      ],
+      "control_p95_m": 0.0383
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-05.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-05.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 232,
+      "image_support": 0.8784,
+      "pixel_rms": 0.202,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.027400477990406333,
+        0.027697762093830926,
+        0.028429268252588222,
+        0.028477311120220325,
+        0.029710349028081968,
+        0.02939395225992493,
+        0.029662682920980336
+      ],
+      "control_p95_m": 0.0297
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-05.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 529,
+      "image_support": 0.9163,
+      "pixel_rms": 0.238,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.03867954432012925,
+        0.03730184172704928,
+        0.03792561825528059,
+        0.0370151443906198,
+        0.038657839126861285,
+        0.037448958951038884,
+        0.03685628456489916
+      ],
+      "control_p95_m": 0.0387
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-05.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-05.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 78,
+      "image_support": 0.7115,
+      "pixel_rms": 0.35,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.03701889970773725,
+        0.026663960395434616,
+        0.031755712194829804,
+        0.02526090884421515,
+        0.0398760662265501,
+        0.03335755383246398,
+        0.03402883910155583
+      ],
+      "control_p95_m": 0.039
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-05.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 451,
+      "image_support": 0.9056,
+      "pixel_rms": 0.239,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.038556829920584845,
+        0.037004674616221325,
+        0.037551085672052884,
+        0.0365596201535634,
+        0.038158854265600006,
+        0.03698142387159374,
+        0.036420152407269216
+      ],
+      "control_p95_m": 0.0384
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-05.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-05.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 55,
+      "image_support": 0.6089,
+      "pixel_rms": 0.204,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.044493568005159814,
+        0.04669211027921341,
+        0.04235791678660224,
+        0.04251887582065567,
+        0.04319157420536479,
+        0.04196309470564777,
+        0.04315299856300114
+      ],
+      "control_p95_m": 0.046
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-06.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 860,
+      "image_support": 0.9126,
+      "pixel_rms": 0.282,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04853881638296907,
+        0.046300979874352395,
+        0.04693241739048312,
+        0.0456292572824671,
+        0.04711125243695354,
+        0.04609926475743519,
+        0.04553884268421092
+      ],
+      "control_p95_m": 0.0481
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-06.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-06.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 217,
+      "image_support": 0.6479,
+      "pixel_rms": 0.206,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.034165251138280964,
+        0.034333232815809675,
+        0.035051270044773694,
+        0.03752782806407421,
+        0.034550487181659394,
+        0.036197648603198476,
+        0.03689843513950572
+      ],
+      "control_p95_m": 0.0373
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-06.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 512,
+      "image_support": 0.867,
+      "pixel_rms": 0.252,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04329348885068333,
+        0.040334349954830845,
+        0.041525395889576856,
+        0.03939518552285242,
+        0.04227962384984014,
+        0.04067852973532819,
+        0.039938176923528114
+      ],
+      "control_p95_m": 0.043
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-06.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-06.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 75,
+      "image_support": 0.5638,
+      "pixel_rms": 0.248,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.02417793646751672,
+        0.032023898030808066,
+        0.028217353577914158,
+        0.03292884437249794,
+        0.02849757409009744,
+        0.030159151901342635,
+        0.03150301295071216
+      ],
+      "control_p95_m": 0.0327
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-06.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 432,
+      "image_support": 0.8495,
+      "pixel_rms": 0.256,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04328591528342468,
+        0.039929738332398136,
+        0.041041651428801215,
+        0.038818987086011704,
+        0.04169677395311825,
+        0.0398802205948451,
+        0.038970859057927555
+      ],
+      "control_p95_m": 0.0428
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-06.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-06.png",
+      "height_agl_m": 30,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 50,
+      "image_support": 0.4621,
+      "pixel_rms": 0.201,
+      "visible_controls": 7,
+      "supported_controls": 5,
+      "control_errors_m": [
+        0.0559903237322102,
+        0.048685379253661974,
+        0.04794553643446943,
+        0.04815469673973583,
+        0.043311050450625874
+      ],
+      "control_p95_m": 0.0545
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-07.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 0.978,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 1435,
+      "image_support": 0.9123,
+      "pixel_rms": 0.31,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.005976446230138505,
+        0.0060560318371823,
+        0.006075217033606061,
+        0.006115792734685797,
+        0.006088248642736843,
+        0.006160863205134135,
+        0.006220702281689154
+      ],
+      "control_p95_m": 0.0062
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-07.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 0.978,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 768,
+      "image_support": 0.8865,
+      "pixel_rms": 1.261,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.010859603744747044,
+        0.021541263233048523,
+        0.017249403698208775,
+        0.02310686476713818,
+        0.01308991593066494,
+        0.018080457774889702,
+        0.018632087557643395
+      ],
+      "control_p95_m": 0.0226
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-07.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 0.978,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 434,
+      "image_support": 0.8869,
+      "pixel_rms": 0.347,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.004414286020383881,
+        0.006244936060245461,
+        0.005489259977817347,
+        0.006821041402363659,
+        0.004935968292994201,
+        0.00628269095726686,
+        0.007035163599337759
+      ],
+      "control_p95_m": 0.007
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-07.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 966,
+      "image_support": 0.9205,
+      "pixel_rms": 0.276,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.012455246243229042,
+        0.011291498451958244,
+        0.01187941097961247,
+        0.011182582542967901,
+        0.01254271888895002,
+        0.01174397615501191,
+        0.011506964182267439
+      ],
+      "control_p95_m": 0.0125
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-07.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 469,
+      "image_support": 0.8523,
+      "pixel_rms": 1.19,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.006947770453233315,
+        0.0037397569380792353,
+        0.005803139580376279,
+        0.005057313171159192,
+        0.008671250808690098,
+        0.006379060766551832,
+        0.006126917335511962
+      ],
+      "control_p95_m": 0.0082
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-07.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 175,
+      "image_support": 0.8499,
+      "pixel_rms": 0.405,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.013612927269712437,
+        0.01180648833776469,
+        0.01422335497169558,
+        0.013536368913157439,
+        0.015525557461657551,
+        0.01577552821201765,
+        0.016527125269027138
+      ],
+      "control_p95_m": 0.0163
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-07.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 844,
+      "image_support": 0.9198,
+      "pixel_rms": 0.269,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.012152678575357996,
+        0.010725052074487105,
+        0.01144198104282422,
+        0.010581720054725931,
+        0.012263213258373769,
+        0.011309227204185127,
+        0.011053466351050457
+      ],
+      "control_p95_m": 0.0122
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-07.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 356,
+      "image_support": 0.7925,
+      "pixel_rms": 1.2,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.0037521938700824753,
+        0.0024866001226059808,
+        0.007012162276559814,
+        0.004416125685719987,
+        0.010529064539266436,
+        0.010962749516679063,
+        0.012501766810061599
+      ],
+      "control_p95_m": 0.012
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-07.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 149,
+      "image_support": 0.8791,
+      "pixel_rms": 0.324,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.03046945569008388,
+        0.03035563598183763,
+        0.030209010670009997,
+        0.030445000286486213,
+        0.028789578418301792,
+        0.02941393806836115,
+        0.0289639767226868
+      ],
+      "control_p95_m": 0.0305
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-08.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 0.9881,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 1450,
+      "image_support": 0.9503,
+      "pixel_rms": 0.339,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04925560250365698,
+        0.049669434667728905,
+        0.04974050882131794,
+        0.05004827520870801,
+        0.04985249716058955,
+        0.05018747429309743,
+        0.05047940671585332
+      ],
+      "control_p95_m": 0.0504
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-08.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 0.9881,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-08.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 0.9881,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 454,
+      "image_support": 0.913,
+      "pixel_rms": 0.336,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.03195266471279617,
+        0.030928998583716148,
+        0.031526557397680316,
+        0.03057339781107572,
+        0.032455142596757296,
+        0.03130599954349339,
+        0.030850739833801884
+      ],
+      "control_p95_m": 0.0323
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-08.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 1025,
+      "image_support": 0.9509,
+      "pixel_rms": 0.306,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.043219401441403515,
+        0.042784819210665403,
+        0.04331757086206106,
+        0.043133548553156084,
+        0.04380304821629328,
+        0.04366292772051129,
+        0.04378698279549823
+      ],
+      "control_p95_m": 0.0438
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-08.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-08.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 188,
+      "image_support": 0.8141,
+      "pixel_rms": 0.393,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.043168678301470184,
+        0.043832902886720045,
+        0.04377482583245314,
+        0.043842408355264394,
+        0.04340498028632656,
+        0.04303757675739431,
+        0.04206203276761513
+      ],
+      "control_p95_m": 0.0438
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-08.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 903,
+      "image_support": 0.9502,
+      "pixel_rms": 0.309,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.042586447774641975,
+        0.04232821025805142,
+        0.04284650691312584,
+        0.0427704518230765,
+        0.043375816607479814,
+        0.04333928634773472,
+        0.04356584137523264
+      ],
+      "control_p95_m": 0.0435
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-08.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-08.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 149,
+      "image_support": 0.7842,
+      "pixel_rms": 0.36,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.051824750993643996,
+        0.05461959623221604,
+        0.05126583663403809,
+        0.05245715589801634,
+        0.04846465236515875,
+        0.049205237323161885,
+        0.04841733306147318
+      ],
+      "control_p95_m": 0.054
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-09.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 0.9881,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 1440,
+      "image_support": 0.9489,
+      "pixel_rms": 0.348,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.05610092296743669,
+        0.0560925445405529,
+        0.05582955102738472,
+        0.05590471611442668,
+        0.055498097169631555,
+        0.05555435635917965,
+        0.05546585153959557
+      ],
+      "control_p95_m": 0.0561
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-09.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 0.9881,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-09.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        70.0,
+        70.0
+      ],
+      "reference_valid_m2": 4900.0,
+      "truth_samples_inside_valid_map_fraction": 0.9881,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 446,
+      "image_support": 0.879,
+      "pixel_rms": 0.35,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.03575247060571251,
+        0.03497480606752156,
+        0.035014143994555075,
+        0.03463911368009221,
+        0.03515372592014679,
+        0.03460636612003363,
+        0.03434899900884595
+      ],
+      "control_p95_m": 0.0356
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-09.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 1002,
+      "image_support": 0.9467,
+      "pixel_rms": 0.325,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.056076532100683404,
+        0.05574206544143811,
+        0.0558057835917613,
+        0.0556524845674118,
+        0.05580161120536088,
+        0.05568134529330669,
+        0.055620293899749054
+      ],
+      "control_p95_m": 0.056
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-09.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-09.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        90.0,
+        90.0
+      ],
+      "reference_valid_m2": 7471.5,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 182,
+      "image_support": 0.7076,
+      "pixel_rms": 0.366,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04186434942265105,
+        0.04263676741598999,
+        0.04164182589616447,
+        0.04235704825220293,
+        0.04052893918890021,
+        0.0410917048577854,
+        0.04101263415540676
+      ],
+      "control_p95_m": 0.0426
+    },
+    {
+      "method": "v0.2",
+      "frame": "blender-frame-09.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 889,
+      "image_support": 0.9459,
+      "pixel_rms": 0.31,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.04720417283259078,
+        0.0468720002891395,
+        0.04674524484602283,
+        0.046591078450852814,
+        0.04650416606264778,
+        0.04636683254982495,
+        0.04617970713490597
+      ],
+      "control_p95_m": 0.0471
+    },
+    {
+      "method": "XFeat",
+      "frame": "blender-frame-09.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "no_match",
+      "assessment": "positive_not_located",
+      "visible_controls": 7,
+      "supported_controls": 0,
+      "control_errors_m": []
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "frame": "blender-frame-09.png",
+      "height_agl_m": 45,
+      "reference_m": [
+        116.0,
+        102.0
+      ],
+      "reference_valid_m2": 8762.7,
+      "truth_samples_inside_valid_map_fraction": 1.0,
+      "status": "candidate",
+      "assessment": "correct_accept",
+      "inliers": 153,
+      "image_support": 0.7285,
+      "pixel_rms": 0.345,
+      "visible_controls": 7,
+      "supported_controls": 7,
+      "control_errors_m": [
+        0.054428758401827385,
+        0.05179538717744757,
+        0.0514650885378048,
+        0.05006913067418833,
+        0.05074423760744434,
+        0.049242129589863716,
+        0.04798290960886312
+      ],
+      "control_p95_m": 0.0536
+    }
+  ],
+  "duplicate_two_known_windows": [
+    {
+      "method": "v0.2",
+      "candidates": [
+        {
+          "status": "candidate",
+          "common_image_anchor_projected_m": [
+            1114831.046522715,
+            391246.4361775105
+          ],
+          "inliers": 387
+        },
+        {
+          "status": "candidate",
+          "common_image_anchor_projected_m": [
+            1114950.2465227148,
+            391246.4361775105
+          ],
+          "inliers": 387
+        }
+      ],
+      "separation_m": 119.19999999995343,
+      "assessment": "ambiguous"
+    },
+    {
+      "method": "XFeat",
+      "candidates": [
+        {
+          "status": "candidate",
+          "common_image_anchor_projected_m": [
+            1114831.1060345096,
+            391246.38212490315
+          ],
+          "inliers": 270
+        },
+        {
+          "status": "candidate",
+          "common_image_anchor_projected_m": [
+            1114950.3060345096,
+            391246.38212490315
+          ],
+          "inliers": 270
+        }
+      ],
+      "separation_m": 119.19999999995343,
+      "assessment": "ambiguous"
+    },
+    {
+      "method": "LightGlue-SIFT",
+      "candidates": [
+        {
+          "status": "candidate",
+          "common_image_anchor_projected_m": [
+            1114831.0422126004,
+            391246.4295088098
+          ],
+          "inliers": 163
+        },
+        {
+          "status": "candidate",
+          "common_image_anchor_projected_m": [
+            1114950.2422126003,
+            391246.4295088098
+          ],
+          "inliers": 163
+        }
+      ],
+      "separation_m": 119.19999999995343,
+      "assessment": "ambiguous"
+    }
+  ]
+}

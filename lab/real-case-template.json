@@ -1,0 +1,47 @@
+{
+  "schema": "trailfix-real-case-intake-v1",
+  "case_id": null,
+  "site": null,
+  "recording": {
+    "original_file": null,
+    "sha256": null,
+    "capture_utc": null,
+    "segment_start_s": null,
+    "segment_end_s": null,
+    "frame_time_source": null,
+    "frame_times_file": null
+  },
+  "camera": {
+    "model_and_recording_mode": null,
+    "image_size_px": null,
+    "zoom_crop_or_stabilization": null,
+    "mount_or_gimbal": null,
+    "calibration_file": null,
+    "calibration_resolution_px": null
+  },
+  "orthophoto": {
+    "local_file": null,
+    "source_and_licence": null,
+    "acquired_date": null,
+    "horizontal_crs": null,
+    "valid_coverage_notes": null
+  },
+  "terrain": {
+    "local_file": null,
+    "source_and_licence": null,
+    "horizontal_crs": null,
+    "height_units": null,
+    "vertical_datum": null
+  },
+  "independent_reference": {
+    "track_file": null,
+    "method_and_quality": null,
+    "time_scale_and_units": null,
+    "video_to_track_time_offset_s": null,
+    "time_alignment_uncertainty_s": null,
+    "position_target": null,
+    "camera_to_antenna_calibration_file": null,
+    "horizontal_crs": null,
+    "vertical_datum": null
+  }
+}

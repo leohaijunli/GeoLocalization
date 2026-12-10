@@ -1,0 +1,81 @@
+{
+  "video": "morice-rigid-figure-eight-30s.mp4",
+  "video_sha256": "0e25b226f81fc5592a8087dd69a706d727cd15c169fa50598f3adbc470e58bc8",
+  "method": "OpenCV SIFT, ratio-test descriptor search, and PnP against the local DTM; no reference poses",
+  "checked_decoded_frames": [
+    {
+      "frame_index": 0,
+      "time_s": 0.0,
+      "estimated_camera_local_m": [
+        16.00429,
+        2.03763,
+        32.01549
+      ],
+      "image_right_grid_from_east_deg": -175.1083,
+      "inliers": 298,
+      "reprojection_rms_px": 0.971
+    },
+    {
+      "frame_index": 192,
+      "time_s": 8.0,
+      "estimated_camera_local_m": [
+        0.03132,
+        -0.0194,
+        31.81073
+      ],
+      "image_right_grid_from_east_deg": 38.6555,
+      "inliers": 309,
+      "reprojection_rms_px": 1.003
+    },
+    {
+      "frame_index": 360,
+      "time_s": 15.0,
+      "estimated_camera_local_m": [
+        -15.87,
+        2.06387,
+        32.01633
+      ],
+      "image_right_grid_from_east_deg": 175.0998,
+      "inliers": 349,
+      "reprojection_rms_px": 1.02
+    },
+    {
+      "frame_index": 552,
+      "time_s": 23.0,
+      "estimated_camera_local_m": [
+        0.03644,
+        -0.02306,
+        31.80552
+      ],
+      "image_right_grid_from_east_deg": -38.66022,
+      "inliers": 323,
+      "reprojection_rms_px": 1.054
+    },
+    {
+      "frame_index": 696,
+      "time_s": 29.0,
+      "estimated_camera_local_m": [
+        15.29597,
+        5.79557,
+        32.39871
+      ],
+      "image_right_grid_from_east_deg": -163.01517,
+      "inliers": 287,
+      "reprojection_rms_px": 0.994
+    },
+    {
+      "frame_index": 719,
+      "time_s": 29.958333333333332,
+      "estimated_camera_local_m": [
+        15.9838,
+        2.05168,
+        32.01713
+      ],
+      "image_right_grid_from_east_deg": -175.04686,
+      "inliers": 295,
+      "reprojection_rms_px": 0.969
+    }
+  ],
+  "crossing_position_gap_m": 0.008,
+  "crossing_apparent_screen_rotation_deg": 77.316
+}

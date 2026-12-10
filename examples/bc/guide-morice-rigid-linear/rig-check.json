@@ -1,0 +1,10 @@
+{
+  "checked_blender_frames": 720,
+  "rigid_parent": "UAV airframe",
+  "max_mount_matrix_change": 9.5e-07,
+  "max_screen_rotation_from_start_deg": 0.0,
+  "horizontal_end_to_end_m": 40.8044,
+  "max_cross_track_m": 1.4e-06,
+  "camera_local_height_span_m": 0.0,
+  "frame_step_span_m": 4.2e-06
+}

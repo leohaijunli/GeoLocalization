@@ -1,0 +1,528 @@
+{
+  "scenario": "trailfix-guide-synthetic-v1",
+  "scope": "synthetic local coordinates, no live or flight-control interface",
+  "terrain_source": "Morice River photogrammetric DTM and ortho, CC BY 4.0; simulated camera",
+  "scheduled_sample_hz": 1,
+  "sampled_frames": 30,
+  "successful_visual_observations": 30,
+  "blocked_frames": 0,
+  "false_accept_on_blocked_frame": 0,
+  "fused_state_available": false,
+  "fused_state_reason": "No inertial logs or vendor fusion interface in this fixture",
+  "rms_camera_error_m_on_accepted_synthetic_frames": 0.0419,
+  "p95_camera_error_m_on_accepted_synthetic_frames": 0.0675,
+  "lightglue_commit": "5a650c444718caffc2669dc0094cde908f42dd73",
+  "opencv": "4.12.0",
+  "observations": [
+    {
+      "time_s": 0.0,
+      "frame_index": 0,
+      "correspondences": 139,
+      "inliers": 118,
+      "image_support": 0.8042,
+      "pixel_rms": 0.942,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        15.938468384984697,
+        2.0942679447787342,
+        32.015664118623704
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0312
+    },
+    {
+      "time_s": 1.0,
+      "frame_index": 24,
+      "correspondences": 177,
+      "inliers": 159,
+      "image_support": 0.7504,
+      "pixel_rms": 1.029,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        15.937088396046272,
+        -2.0927493246855655,
+        31.60287422861659
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0302
+    },
+    {
+      "time_s": 2.0,
+      "frame_index": 48,
+      "correspondences": 176,
+      "inliers": 152,
+      "image_support": 0.7044,
+      "pixel_rms": 1.017,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        15.244518020459932,
+        -5.934473042318527,
+        31.22168390413897
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0637
+    },
+    {
+      "time_s": 3.0,
+      "frame_index": 72,
+      "correspondences": 195,
+      "inliers": 173,
+      "image_support": 0.8172,
+      "pixel_rms": 1.068,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        13.848169224114919,
+        -8.726116234545053,
+        30.93691230582297
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0664
+    },
+    {
+      "time_s": 4.0,
+      "frame_index": 96,
+      "correspondences": 196,
+      "inliers": 171,
+      "image_support": 0.8211,
+      "pixel_rms": 0.983,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        11.922742343050247,
+        -9.950870983581378,
+        30.823019786360568
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0373
+    },
+    {
+      "time_s": 5.0,
+      "frame_index": 120,
+      "correspondences": 195,
+      "inliers": 176,
+      "image_support": 0.7862,
+      "pixel_rms": 1.068,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        9.427350737067616,
+        -9.518805541613585,
+        30.869180218599027
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0316
+    },
+    {
+      "time_s": 6.0,
+      "frame_index": 144,
+      "correspondences": 215,
+      "inliers": 198,
+      "image_support": 0.8704,
+      "pixel_rms": 1.052,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        6.538385107163103,
+        -7.403629283279395,
+        31.082760057949578
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0488
+    },
+    {
+      "time_s": 7.0,
+      "frame_index": 168,
+      "correspondences": 214,
+      "inliers": 188,
+      "image_support": 0.8328,
+      "pixel_rms": 0.989,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        3.334063426868336,
+        -4.074825071822158,
+        31.401346768872962
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0133
+    },
+    {
+      "time_s": 8.0,
+      "frame_index": 192,
+      "correspondences": 209,
+      "inliers": 193,
+      "image_support": 0.8211,
+      "pixel_rms": 0.924,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -0.0008369542555904524,
+        0.003776467817488083,
+        31.813024890660696
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0136
+    },
+    {
+      "time_s": 9.0,
+      "frame_index": 216,
+      "correspondences": 214,
+      "inliers": 195,
+      "image_support": 0.8903,
+      "pixel_rms": 0.892,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -3.33517495607893,
+        4.09420066328288,
+        32.20211369395379
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0286
+    },
+    {
+      "time_s": 10.0,
+      "frame_index": 240,
+      "correspondences": 234,
+      "inliers": 217,
+      "image_support": 0.8926,
+      "pixel_rms": 0.894,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -6.460630290678372,
+        7.4601245612579055,
+        32.55875677724196
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0574
+    },
+    {
+      "time_s": 11.0,
+      "frame_index": 264,
+      "correspondences": 219,
+      "inliers": 200,
+      "image_support": 0.8314,
+      "pixel_rms": 0.836,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -9.36278216284707,
+        9.498248083582402,
+        32.76012709385064
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0445
+    },
+    {
+      "time_s": 12.0,
+      "frame_index": 288,
+      "correspondences": 234,
+      "inliers": 218,
+      "image_support": 0.8524,
+      "pixel_rms": 0.833,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -11.841525209673893,
+        9.932302554943092,
+        32.8093987675311
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0526
+    },
+    {
+      "time_s": 13.0,
+      "frame_index": 312,
+      "correspondences": 214,
+      "inliers": 199,
+      "image_support": 0.7955,
+      "pixel_rms": 0.918,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -13.814280082773138,
+        8.635491798957835,
+        32.67670556225037
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.05
+    },
+    {
+      "time_s": 14.0,
+      "frame_index": 336,
+      "correspondences": 210,
+      "inliers": 194,
+      "image_support": 0.8591,
+      "pixel_rms": 0.85,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -15.197182478421443,
+        5.879686552936985,
+        32.39787367337586
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0222
+    },
+    {
+      "time_s": 15.0,
+      "frame_index": 360,
+      "correspondences": 234,
+      "inliers": 205,
+      "image_support": 0.8362,
+      "pixel_rms": 1.005,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -15.912931029004461,
+        2.139328364142845,
+        32.04224754797224
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0693
+    },
+    {
+      "time_s": 16.0,
+      "frame_index": 384,
+      "correspondences": 206,
+      "inliers": 186,
+      "image_support": 0.8175,
+      "pixel_rms": 1.03,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -15.881935058777984,
+        -2.0429788731002776,
+        31.606853069720497
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0495
+    },
+    {
+      "time_s": 17.0,
+      "frame_index": 408,
+      "correspondences": 225,
+      "inliers": 197,
+      "image_support": 0.8027,
+      "pixel_rms": 0.926,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -15.197558791684651,
+        -5.866885483213057,
+        31.24060230175336
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0361
+    },
+    {
+      "time_s": 18.0,
+      "frame_index": 432,
+      "correspondences": 211,
+      "inliers": 183,
+      "image_support": 0.795,
+      "pixel_rms": 0.945,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -13.825130406488935,
+        -8.648097510208622,
+        30.95466271326011
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0394
+    },
+    {
+      "time_s": 19.0,
+      "frame_index": 456,
+      "correspondences": 210,
+      "inliers": 182,
+      "image_support": 0.8441,
+      "pixel_rms": 0.925,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -11.867563628186808,
+        -9.92774994318696,
+        30.822930504703432
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0336
+    },
+    {
+      "time_s": 20.0,
+      "frame_index": 480,
+      "correspondences": 215,
+      "inliers": 191,
+      "image_support": 0.8561,
+      "pixel_rms": 1.021,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -9.380401379283125,
+        -9.52292228713032,
+        30.852594641375426
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0274
+    },
+    {
+      "time_s": 21.0,
+      "frame_index": 504,
+      "correspondences": 212,
+      "inliers": 192,
+      "image_support": 0.8349,
+      "pixel_rms": 1.029,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -6.4754075758289495,
+        -7.44118178311137,
+        31.068928572680186
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0359
+    },
+    {
+      "time_s": 22.0,
+      "frame_index": 528,
+      "correspondences": 208,
+      "inliers": 188,
+      "image_support": 0.8289,
+      "pixel_rms": 1.028,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        -3.2920791630162514,
+        -4.070502277259337,
+        31.40413791185055
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0363
+    },
+    {
+      "time_s": 23.0,
+      "frame_index": 552,
+      "correspondences": 213,
+      "inliers": 190,
+      "image_support": 0.8334,
+      "pixel_rms": 0.958,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        0.015127078700314305,
+        0.00378079953215682,
+        31.81052594385382
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0188
+    },
+    {
+      "time_s": 24.0,
+      "frame_index": 576,
+      "correspondences": 206,
+      "inliers": 192,
+      "image_support": 0.8225,
+      "pixel_rms": 0.93,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        3.34934240112037,
+        4.0958639914194706,
+        32.218606644605956
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0384
+    },
+    {
+      "time_s": 25.0,
+      "frame_index": 600,
+      "correspondences": 218,
+      "inliers": 195,
+      "image_support": 0.7881,
+      "pixel_rms": 0.903,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        6.5423593967578455,
+        7.428094370340217,
+        32.53649716406508
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0354
+    },
+    {
+      "time_s": 26.0,
+      "frame_index": 624,
+      "correspondences": 214,
+      "inliers": 195,
+      "image_support": 0.722,
+      "pixel_rms": 0.884,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        9.411414335865407,
+        9.50096795968178,
+        32.750933731759154
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0118
+    },
+    {
+      "time_s": 27.0,
+      "frame_index": 648,
+      "correspondences": 209,
+      "inliers": 186,
+      "image_support": 0.7193,
+      "pixel_rms": 0.871,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        11.934857164527923,
+        9.936491533809491,
+        32.78682635743896
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.046
+    },
+    {
+      "time_s": 28.0,
+      "frame_index": 672,
+      "correspondences": 186,
+      "inliers": 168,
+      "image_support": 0.6831,
+      "pixel_rms": 0.949,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        13.912251270139782,
+        8.627769505610082,
+        32.643614017915105
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0684
+    },
+    {
+      "time_s": 29.0,
+      "frame_index": 696,
+      "correspondences": 177,
+      "inliers": 149,
+      "image_support": 0.6521,
+      "pixel_rms": 0.829,
+      "status": "visual_observation",
+      "reason": null,
+      "camera_center_local_m": [
+        15.240604767578306,
+        5.8887415892764405,
+        32.39140847479343
+      ],
+      "deliberately_blocked": false,
+      "synthetic_3d_error_m": 0.0263
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "video": "morice-rigid-figure-eight-30s.mp4",
+  "codec_tag": "h264",
+  "frame_size": [
+    896,
+    672
+  ],
+  "fps": 24.0,
+  "duration_s": 30.0,
+  "decoded_frames": 720,
+  "blank_frames": 0,
+  "longest_exact_repeat_run": 1,
+  "median_adjacent_downsampled_pixel_change": 9.644,
+  "video_sha256": "0e25b226f81fc5592a8087dd69a706d727cd15c169fa50598f3adbc470e58bc8",
+  "crossing_frames": [
+    192,
+    552
+  ],
+  "crossing_reference_gap_m": 0.0,
+  "crossing_camera_yaw_delta_deg": 77.3
+}

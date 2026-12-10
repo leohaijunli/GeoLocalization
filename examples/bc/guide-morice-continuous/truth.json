@@ -1,0 +1,302 @@
+[
+  {
+    "frame_index": 0,
+    "sample_time_s": 0,
+    "blocked": false,
+    "camera_center_local_m": [
+      -17.0,
+      -12.0,
+      31.0
+    ]
+  },
+  {
+    "frame_index": 24,
+    "sample_time_s": 1,
+    "blocked": false,
+    "camera_center_local_m": [
+      -16.703916549682617,
+      -11.729028701782227,
+      31.06757164001465
+    ]
+  },
+  {
+    "frame_index": 48,
+    "sample_time_s": 2,
+    "blocked": false,
+    "camera_center_local_m": [
+      -15.905862808227539,
+      -11.000102043151855,
+      31.248882293701172
+    ]
+  },
+  {
+    "frame_index": 72,
+    "sample_time_s": 3,
+    "blocked": false,
+    "camera_center_local_m": [
+      -14.741144180297852,
+      -9.93919849395752,
+      31.51182746887207
+    ]
+  },
+  {
+    "frame_index": 96,
+    "sample_time_s": 4,
+    "blocked": false,
+    "camera_center_local_m": [
+      -13.345059394836426,
+      -8.672298431396484,
+      31.824308395385742
+    ]
+  },
+  {
+    "frame_index": 120,
+    "sample_time_s": 5,
+    "blocked": false,
+    "camera_center_local_m": [
+      -11.852910995483398,
+      -7.325382232666016,
+      32.15422439575195
+    ]
+  },
+  {
+    "frame_index": 144,
+    "sample_time_s": 6,
+    "blocked": false,
+    "camera_center_local_m": [
+      -10.399999618530273,
+      -6.0244293212890625,
+      32.46946334838867
+    ]
+  },
+  {
+    "frame_index": 168,
+    "sample_time_s": 7,
+    "blocked": false,
+    "camera_center_local_m": [
+      -9.092536926269531,
+      -4.868841171264648,
+      32.74312973022461
+    ]
+  },
+  {
+    "frame_index": 192,
+    "sample_time_s": 8,
+    "blocked": false,
+    "camera_center_local_m": [
+      -7.920374870300293,
+      -3.8517065048217773,
+      32.96909713745117
+    ]
+  },
+  {
+    "frame_index": 216,
+    "sample_time_s": 9,
+    "blocked": false,
+    "camera_center_local_m": [
+      -6.844278335571289,
+      -2.9395337104797363,
+      33.146453857421875
+    ]
+  },
+  {
+    "frame_index": 240,
+    "sample_time_s": 10,
+    "blocked": false,
+    "camera_center_local_m": [
+      -5.825007438659668,
+      -2.0988335609436035,
+      33.27427673339844
+    ]
+  },
+  {
+    "frame_index": 264,
+    "sample_time_s": 11,
+    "blocked": false,
+    "camera_center_local_m": [
+      -4.823327541351318,
+      -1.2961149215698242,
+      33.351646423339844
+    ]
+  },
+  {
+    "frame_index": 288,
+    "sample_time_s": 12,
+    "blocked": false,
+    "camera_center_local_m": [
+      -3.799999952316284,
+      -0.4978869557380676,
+      33.37763977050781
+    ]
+  },
+  {
+    "frame_index": 312,
+    "sample_time_s": 13,
+    "blocked": false,
+    "camera_center_local_m": [
+      -2.7257330417633057,
+      0.32128089666366577,
+      33.37763977050781
+    ]
+  },
+  {
+    "frame_index": 336,
+    "sample_time_s": 14,
+    "blocked": false,
+    "camera_center_local_m": [
+      -1.611018419265747,
+      1.1545848846435547,
+      33.37763977050781
+    ]
+  },
+  {
+    "frame_index": 360,
+    "sample_time_s": 15,
+    "blocked": false,
+    "camera_center_local_m": [
+      -0.47629302740097046,
+      1.9871617555618286,
+      33.37763977050781
+    ]
+  },
+  {
+    "frame_index": 384,
+    "sample_time_s": 16,
+    "blocked": false,
+    "camera_center_local_m": [
+      0.6580065488815308,
+      2.804147958755493,
+      33.37763977050781
+    ]
+  },
+  {
+    "frame_index": 408,
+    "sample_time_s": 17,
+    "blocked": false,
+    "camera_center_local_m": [
+      1.7714433670043945,
+      3.5906810760498047,
+      33.37763977050781
+    ]
+  },
+  {
+    "frame_index": 432,
+    "sample_time_s": 18,
+    "blocked": false,
+    "camera_center_local_m": [
+      2.8435821533203125,
+      4.331899642944336,
+      33.377593994140625
+    ]
+  },
+  {
+    "frame_index": 456,
+    "sample_time_s": 19,
+    "blocked": false,
+    "camera_center_local_m": [
+      3.865224599838257,
+      5.020178318023682,
+      33.34944152832031
+    ]
+  },
+  {
+    "frame_index": 480,
+    "sample_time_s": 20,
+    "blocked": false,
+    "camera_center_local_m": [
+      4.866855144500732,
+      5.6734619140625,
+      33.26995086669922
+    ]
+  },
+  {
+    "frame_index": 504,
+    "sample_time_s": 21,
+    "blocked": false,
+    "camera_center_local_m": [
+      5.887709140777588,
+      6.31533145904541,
+      33.14004898071289
+    ]
+  },
+  {
+    "frame_index": 528,
+    "sample_time_s": 22,
+    "blocked": false,
+    "camera_center_local_m": [
+      6.967025279998779,
+      6.969368934631348,
+      32.96064758300781
+    ]
+  },
+  {
+    "frame_index": 552,
+    "sample_time_s": 23,
+    "blocked": false,
+    "camera_center_local_m": [
+      8.144041061401367,
+      7.659156799316406,
+      32.73267364501953
+    ]
+  },
+  {
+    "frame_index": 576,
+    "sample_time_s": 24,
+    "blocked": false,
+    "camera_center_local_m": [
+      9.457990646362305,
+      8.40827465057373,
+      32.45703887939453
+    ]
+  },
+  {
+    "frame_index": 600,
+    "sample_time_s": 25,
+    "blocked": false,
+    "camera_center_local_m": [
+      10.915238380432129,
+      9.222524642944336,
+      32.14054489135742
+    ]
+  },
+  {
+    "frame_index": 624,
+    "sample_time_s": 26,
+    "blocked": false,
+    "camera_center_local_m": [
+      12.406085014343262,
+      10.044931411743164,
+      31.81071662902832
+    ]
+  },
+  {
+    "frame_index": 648,
+    "sample_time_s": 27,
+    "blocked": false,
+    "camera_center_local_m": [
+      13.795230865478516,
+      10.80467414855957,
+      31.49966049194336
+    ]
+  },
+  {
+    "frame_index": 672,
+    "sample_time_s": 28,
+    "blocked": false,
+    "camera_center_local_m": [
+      14.947373390197754,
+      11.430932998657227,
+      31.239473342895508
+    ]
+  },
+  {
+    "frame_index": 696,
+    "sample_time_s": 29,
+    "blocked": false,
+    "camera_center_local_m": [
+      15.727211952209473,
+      11.852882385253906,
+      31.062259674072266
+    ]
+  }
+]

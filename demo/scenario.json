@@ -1,0 +1,18 @@
+{
+  "name": "Boulder Valley Ranch / 模拟航拍照片",
+  "frame_is_simulated": true,
+  "ortho_credit": "USDA NAIP · USGS The National Map",
+  "dem_credit": "USGS 3DEP · The National Map",
+  "vertical_datum": "NAVD88",
+  "frame_marker_xy": [
+    286.99,
+    366.6
+  ],
+  "reference_marker_xy": [
+    430,
+    483
+  ],
+  "expected_latitude": 40.07639195341939,
+  "expected_longitude": -105.24674499020144,
+  "expected_ground_elevation_m": 1595.9
+}
