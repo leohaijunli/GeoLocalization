@@ -18,6 +18,8 @@
 
 [English three-view demo (MP4)](demo/straight-flight-three-view.en.mp4) · [Preview frame](demo/straight-flight-three-view.en-preview.jpg). A 30-second straight-flight replay with the onboard image, the north-up reference track, and the map-registered video shown together. English captions explain each view. The flight is simulated over real BC terrain.
 
+[English demo with continuous landmark links (MP4)](demo/straight-flight-three-view-all-links.en.mp4). The same straight-flight replay, with four matching pairs linked in all 720 frames.
+
 [实拍验证准备与数据清单](lab/REAL-VALIDATION.md)：已核验可离线读取的 BC 底图；待收集原始相机录像、匹配设置的标定和独立参考轨迹。
 
 本工作站已准备启动器所需的隔离 Python 环境。其他 Windows 电脑初次设置时，在本目录用 PowerShell 运行（推荐 64 位 Python 3.11/3.12）。首次安装依赖需要联网，之后不需要：

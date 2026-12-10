@@ -98,7 +98,7 @@ def label_point(image, point, label, colour):
     cv2.putText(image, str(label), (tip[0] - 3, tip[1] + 4), cv2.FONT_HERSHEY_SIMPLEX, .34, SHADOW, 1, cv2.LINE_AA)
 
 
-def compose(background, original, registered, north_up, data, index, fps, show_matches):
+def compose(background, original, registered, north_up, data, index, fps, show_matches, line_width=1):
     output = background.copy()
     scale = TILE / original.shape[1]
 
@@ -147,25 +147,25 @@ def compose(background, original, registered, north_up, data, index, fps, show_m
     output[CAMERA_TOP:CAMERA_TOP + CAMERA_HEIGHT, X[0] + 30:X[0] + 30 + TILE] = camera
     output[TOP:TOP + TILE, X[1] + 30:X[1] + 30 + TILE] = reference
     output[TOP:TOP + TILE, X[2] + 30:X[2] + 30 + TILE] = cv2.resize(fused, (TILE, TILE), interpolation=cv2.INTER_AREA)
+    links = []
     if show_matches and row["match_pairs"]:
         pairs = track["points"] if track else []
         if index == row["frame_index"]:
             pairs = [[i + 1, *pair["frame_xy_px"]] for i, pair in enumerate(row["match_pairs"])]
-        links = []
         for label, (j, x, y) in enumerate(pairs[:len(MATCH)], 1):
             px, py = camera_point([x, y])
             mx, my = pixels(row["match_pairs"][j - 1]["map_en_m"], extent)
             links.append(((X[0] + 30 + px, CAMERA_TOP + py), (X[1] + 30 + mx, TOP + my), label, MATCH[label - 1]))
         lines = output.copy()
         for a, b, _, colour in links:
-            cv2.line(lines, a, b, colour, 1, cv2.LINE_AA)
+            cv2.line(lines, a, b, colour, line_width, cv2.LINE_AA)
         output = cv2.addWeighted(output, .37, lines, .63, 0)
         for a, b, label, colour in links:
             label_point(output, a, label, colour)
             label_point(output, b, label, colour)
     cv2.putText(output, f"00:{index / fps:05.2f}", (1640, 132), cv2.FONT_HERSHEY_DUPLEX, 1.08, (230, 244, 234), 2, cv2.LINE_AA)
     cv2.line(output, (56, 196), (56 + round(1808 * (index + 1) / 720), 196), (155, 219, 157), 5, cv2.LINE_AA)
-    return output
+    return output, len(links)
 
 
 def checked_frame(capture, i, size):
@@ -175,7 +175,7 @@ def checked_frame(capture, i, size):
     return frame
 
 
-def encode_demo(root, path, ffmpeg):
+def encode_demo(root, path, ffmpeg, continuous_links=False):
     report = path.with_suffix(".json")
     if path.exists() or report.exists():
         raise FileExistsError("Select a new demo output path")
@@ -184,10 +184,14 @@ def encode_demo(root, path, ffmpeg):
     folder = root / clip.folder
     info = data["map_overlay"]
     fps = data["alignment"]["timebase"]["fps"]
-    if info is None or fps != 24 or info["frames"] != 720 or info["registered_frames"] != 720 or len(data["history_overlay"]) != 720:
+    if (info is None or fps != 24 or info["frames"] != 720 or info["registered_frames"] != 720
+            or len(data["history_overlay"]) != 720 or len(data["match_tracks"]) != 720):
         raise ValueError("A complete straight-flight source and map overlay are required")
     ortho = map_layer(cv2.imread(str(folder / "ground.png")))
-    cards = [board(phase) for phase in STORY]
+    captions = list(STORY)
+    if continuous_links:
+        captions[1] = (*STORY[1][:3], "Four pairs stay linked throughout. Positions are solved at 1 Hz; landmarks are tracked between samples.")
+    cards = [board(phase) for phase in captions]
     src_path, fused_path = folder / clip.video, folder / info["file"]
     cv2.setNumThreads(2)
     first, third = cv2.VideoCapture(str(src_path)), cv2.VideoCapture(str(fused_path))
@@ -195,14 +199,19 @@ def encode_demo(root, path, ffmpeg):
             "-video_size", f"{SIZE[0]}x{SIZE[1]}", "-framerate", str(fps), "-i", "pipe:0", "-an", "-c:v", "libx264",
             "-threads", "4", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path)]
     encoder = subprocess.Popen(args, stdin=subprocess.PIPE)
+    linked_frames = 0
     try:
         if any(not c.isOpened() or c.get(cv2.CAP_PROP_FPS) != fps for c in (first, third)):
             raise ValueError("The two source videos must both play at the recording rate")
         for i in range(720):
             original = checked_frame(first, i, data["frame_size"])
             registered = checked_frame(third, i, info["frame_size"])
-            story = next(j for j, phase in enumerate(STORY) if phase[0] * fps <= i < phase[1] * fps)
-            image = compose(cards[story], original, registered, ortho, data, i, fps, show_matches=story == 1)
+            story = next(j for j, phase in enumerate(captions) if phase[0] * fps <= i < phase[1] * fps)
+            image, pair_count = compose(cards[story], original, registered, ortho, data, i, fps,
+                                        show_matches=continuous_links or story == 1, line_width=2 if continuous_links else 1)
+            if continuous_links and pair_count != len(MATCH):
+                raise ValueError(f"Frame {i} does not have all four verified landmark pairs")
+            linked_frames += bool(pair_count)
             encoder.stdin.write(image.tobytes())
         if first.read()[0] or third.read()[0]:
             raise ValueError("The two source views must have the same 720-frame timeline")
@@ -216,6 +225,7 @@ def encode_demo(root, path, ffmpeg):
             encoder.kill()
             encoder.wait()
     decoded = cv2.VideoCapture(str(path))
+    decoded_link_frames = 0
     try:
         codec = round(decoded.get(cv2.CAP_PROP_FOURCC)).to_bytes(4, "little").decode("ascii").lower()
         if not decoded.isOpened() or codec not in ("avc1", "h264") or decoded.get(cv2.CAP_PROP_FPS) != fps:
@@ -224,6 +234,12 @@ def encode_demo(root, path, ffmpeg):
             frame = checked_frame(decoded, i, SIZE)
             if any(frame[CAMERA_TOP + 20:CAMERA_TOP + CAMERA_HEIGHT - 20:16, x + 60:x + 480:16].std() < 8 for x in X):
                 raise ValueError(f"Unexpected empty view at frame {i}")
+            if continuous_links:
+                # This corridor between the first two views is dark unless the coloured links cross it.
+                bridge = frame[TOP:TOP + TILE, X[0] + 592:X[1] - 3]
+                if np.count_nonzero(bridge.max(axis=2) > 85) < 8:
+                    raise ValueError(f"Links are not visible in encoded frame {i}")
+                decoded_link_frames += 1
         if decoded.read()[0]:
             raise ValueError("The output timeline is too long")
     finally:
@@ -234,7 +250,10 @@ def encode_demo(root, path, ffmpeg):
     details = {"file": path.name, "language": "en", "scene": "linear", "simulation": True,
                "size": list(SIZE), "fps": fps, "frames": 720, "duration_s": 30, "codec": codec,
                "sha256": sha256(path.read_bytes()).hexdigest(), "source_camera_video_sha256": data["alignment"]["video_sha256"],
-               "source_registered_video_sha256": info["sha256"], "caption_ranges_s": [[a, b, title, text] for a, b, title, text in STORY]}
+               "source_registered_video_sha256": info["sha256"], "link_mode": "all_frames" if continuous_links else "match_explanation",
+               "linked_frames": linked_frames, "caption_ranges_s": [list(phase) for phase in captions]}
+    if continuous_links:
+        details.update(links_per_frame=len(MATCH), decoded_link_frames=decoded_link_frames)
     with report.open("x", encoding="utf-8") as out:
         json.dump(details, out, indent=2)
         out.write("\n")
@@ -246,5 +265,6 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=Path("examples/bc"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--ffmpeg", type=Path, required=True)
+    parser.add_argument("--continuous-links", action="store_true", help="Keep four verified landmark links visible in all 720 frames")
     opts = parser.parse_args()
-    encode_demo(opts.root, opts.out, opts.ffmpeg.resolve(strict=True))
+    encode_demo(opts.root, opts.out, opts.ffmpeg.resolve(strict=True), continuous_links=opts.continuous_links)
