@@ -27,13 +27,13 @@ Each 1920 × 1080 H.264 file is **372 frames at 24 fps (15.5 s)**. Every second 
 | Urban | `urban01` | 2024-01-29 | initial control | 14/14 | 2.09 m | 2.36 m | 3.71 m | 4.41 m | 14 | 14 | 14 |
 | Water | `random-water01` | 2022-02-23 | random sample | 7/14 | 63.02 m | 80.15 m | 129.19 m | 136.60 m | 0 | 0 | 2 |
 
-Threshold columns use **all 14 query frames as the denominator**, not only the accepted outputs. The water segment is the random-sample case; it did emit seven fused positions, but every one of them missed the 10 m threshold (only two landed within 25 m), so the frame stays in the video to show the failure rather than hide it. The forest summer segment is used because it localizes end to end; the autumn segment (`forest03`) rejects every frame and is documented in [the forest report](../lab/LTC-FOREST-MORE.md). The initial `water01` control produced no positions at all, which is why the random water segment is shown here.
+Threshold columns use **all 14 query frames as the denominator**, not only the accepted outputs. The random water segment emitted seven fused positions, none within 10 m and only two within 25 m. Its missed frames stay in the video. The summer forest segment is shown because it localizes end to end; the autumn segment (`forest03`) rejects every frame and is documented in [the forest report](../lab/LTC-FOREST-MORE.md). The initial `water01` control produced no positions at all.
 
 The video statistics are re-derived from the frozen trajectory file and checked against the frozen score row by row before encoding. The manifest records the SHA-256 of the trajectory, score, match evidence, orthophoto, INS slice and encoded MP4 for each case.
 
 ## Regenerate locally
 
-The renderer reads the frozen LTC artifacts, cached query images and the display-only match evidence. It does not download the dataset or change any estimate. Regenerate the evidence first if `lab/ltc-match-evidence-<case>.json` is missing:
+The renderer reads the frozen LTC artifacts, cached images and display-only match evidence. If the INS slice is missing, it fetches just the reference window and checks its hash against the frozen score. It does not change any estimate. Regenerate the evidence first if `lab/ltc-match-evidence-<case>.json` is missing:
 
 ```powershell
 python -m lab.ltc_match_evidence --cache <trailfix-ltc> --models <trailfix-ltc> --case forest02 suburb01 urban01 random-water01 --threads 4
@@ -49,7 +49,7 @@ Optional `--terrain forest suburb urban water` renders a subset. The output dire
 
 ## Attribution and license
 
-- Camera imagery, IMU and RTK/INS reference: **Leaving the City** (TUM Computer Vision Group), used under **CC BY-NC-SA 4.0**.
-- Orthophoto: **NRW DOP10 2023**; surface model: **NRW bDOM50 2025** (open geodata NRW).
-- The edited videos are shared under **CC BY-NC-SA 4.0** for academic/non-commercial use. Changes include segment selection, resize, temporal holds, trajectory overlays and English captions. Preserve attribution and the license when sharing adaptations.
-- This short segment tests one flight window and one configuration. It is not a terrain-wide accuracy claim, live guidance, or a blind map search.
+- Camera imagery, IMU and RTK/INS reference: **Leaving the City**, © 2026 Fraunhofer FKIE, [CC BY 4.0](https://ltc.cvg.cit.tum.de/LICENSE.txt). See M. Schleiss et al., *Leaving the City: A Large-Scale Aerial Dataset for Cross-Season Localization in Unstructured Environments*, [ECCV 2026](https://media.eventhosts.cc/Conferences/ECCV2026/pdfs/10923.pdf), pp. 96–113.
+- Orthophoto: **NRW DOP10 2023**; surface model: **NRW bDOM50 2025**, © Geobasis NRW ([dl-de/zero-2.0](https://www.govdata.de/dl-de/zero-2.0)).
+- The video edits are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Edits include segment selection, resizing, temporal holds, match and track overlays, and English captions. The underlying data retain their original licenses.
+- Each video covers one short flight window. It does not establish terrain-wide accuracy, live guidance, or blind map search performance.

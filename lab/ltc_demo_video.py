@@ -525,10 +525,8 @@ def render(item, extent, ortho, query, step):
     text(x2, 874, "Connector: deviation at this same camera time", 14, "#bed4ca")
 
     text(x3, CHART_H + TOP + 16, "CURRENT DEVIATION", 14, "#9ddbc1", True)
-    text(x3, CHART_H + TOP + 34, "--" if current is None else f"{current:.2f}", 46,
+    text(x3, CHART_H + TOP + 34, "--" if current is None else f"{current:.2f} m", 46,
          "#f9d269" if current is not None else "#a8c8bb", True)
-    if current is not None:
-        text(x3 + 118, CHART_H + TOP + 62, "m", 20, "#bed4ca")
     text(x3 + 270, CHART_H + TOP + 16, "RMS TO DATE", 12, "#9ddbc1", True)
     past = [v for v in errors[:step + 1] if v is not None]
     text(x3 + 268, CHART_H + TOP + 36, f"{np.sqrt(np.mean(np.square(past))):.2f} m" if past else "--", 30, bold=True)
@@ -553,8 +551,8 @@ def render(item, extent, ortho, query, step):
     draw.rounded_rectangle((56, 917, 1864, 1018), 13, fill="#203631", outline="#466459", width=2)
     text(80, 937, title, 25, "#f9d269", True)
     text(80, 973, caption, 19)
-    text(57, 1040, "Data: Leaving the City (TUM CVG) / NRW DOP10 + bDOM50 / CC BY-NC-SA 4.0. "
-                   "Offline replay of frozen 20-inlier estimates.", 16, "#a5bcb2")
+    text(57, 1040, "LTC: © 2026 Fraunhofer FKIE (CC BY 4.0)  /  DOP10 + bDOM50: © Geobasis NRW (dl-de/zero-2.0)  /  "
+                    "Offline replay of frozen 20-inlier estimates.", 16, "#a5bcb2")
 
     chart(draw, step, errors, stats, max(v for v in errors if v is not None) if any(
         v is not None for v in errors) else 1.)
@@ -653,7 +651,7 @@ if __name__ == "__main__":
     manifest = opts.out / "ltc-vision-imu-replay.json"
     require(not manifest.exists(), f"Choose a new manifest path: {manifest}")
     report = {"schema": "ltc-vision-imu-replay-v2", "fps": FPS, "size": list(SIZE),
-              "method": "vision + IMU fused positions; 20-inlier visual baseline; RTK is scoring only",
+              "method": "vision + IMU fused positions; 20-inlier visual baseline; RTK is display and scoring only",
               "overlay": "onboard panel shows ALIKED keypoints, LightGlue query pairs, the PnP inlier hull, "
                          "and a track inset with the motion arrow and bearing",
               "cases": {}}

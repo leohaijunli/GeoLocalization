@@ -5,7 +5,7 @@
     1920,
     1080
   ],
-  "method": "vision + IMU fused positions; 20-inlier visual baseline; RTK is scoring only",
+  "method": "vision + IMU fused positions; 20-inlier visual baseline; RTK is display and scoring only",
   "overlay": "onboard panel shows ALIKED keypoints, LightGlue query pairs, the PnP inlier hull, and a track inset with the motion arrow and bearing",
   "cases": {
     "forest": {
@@ -58,7 +58,7 @@
           "25": 14
         }
       },
-      "sha256": "f22855233525a3bb228dc26425ecec7007788e8c9510f25a45269d21063361aa",
+      "sha256": "4b7ad6bc449714686e1c04f3dbcd1aaa635479632564b37f07ddd39d97e14993",
       "trajectory_sha256": "084322ebb1e12c8f8f554af9bcca6161cdb387521e77834449194f158b0ddf56",
       "scores_sha256": "17f27a3a90c907455186aa380362dc7850c638b4be2795e18595e76d8eb2acfc",
       "match_evidence_sha256": "389db2f21900c602e61d3ae5b74f83e127e25c77006a1981be9ac095498632df",
@@ -114,7 +114,7 @@
           "25": 14
         }
       },
-      "sha256": "5e4dc62959fa57d442c50c44069335d0e3f596d364de778f873ec4cac729e6c7",
+      "sha256": "5fb4ce172a5ee9cc3a9dd725b9b425aa37af52c4bc8ef49d3783adf251c0a1a6",
       "trajectory_sha256": "044b408d0bf02bacdebbe4064008751c410fd2136e50f482e53fcff148f1d820",
       "scores_sha256": "c7b82b707ac48c020492c1df173c8e66f942336a5e6995d94dbb326c1ffc40e7",
       "match_evidence_sha256": "973fa1cd49f3386e8cedebf0521172e8aedd3a7d4bd2fcaf9027f547d68c051e",
@@ -170,7 +170,7 @@
           "25": 14
         }
       },
-      "sha256": "086f4beed4d420039e4a5fa054ed3d470d9aefdca6776a3b58f7db4990b650b3",
+      "sha256": "790efb7005098b69e7f800e948b33966e516460af539793e2945a13606c2c75c",
       "trajectory_sha256": "74fcf628884ba76d820f4b825b3f6d712f0bde9a2c03b8b7a463efb926beb79a",
       "scores_sha256": "5b28daa5233aaf0565fe0c51b9c59b9df515561864d4d10be3ba0942a23c9c17",
       "match_evidence_sha256": "40e9a13f518bcbdcce6eea4806193a96d419638fa51ea8204c9beda53516e0ad",
@@ -227,7 +227,7 @@
           "25": 2
         }
       },
-      "sha256": "c9a7fda4aa55f6a4bdd6e86081193f7830e76951e9cee0e05387f290ede7a9c4",
+      "sha256": "a73fc66e0e361c9cc3a8ae19bc922cec9786bafd082fd5b24991e222adabda95",
       "trajectory_sha256": "1ecda4e164c74f6c28b9cf6396466e3f432a7c86190cb2f8a3e77ef145526db8",
       "scores_sha256": "15f34f73e6e4f7eb0b425158b30a112f4dad8ef85aad7b553875e1fc9db37aff",
       "match_evidence_sha256": "d3f83b0fca272fdd814ba6455fe1172449987862e136d22605e13017fbb8d412",
