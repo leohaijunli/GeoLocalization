@@ -1,0 +1,592 @@
+{
+  "schema": "trailfix-uav-visloc-lightglue-estimates-v1",
+  "dataset": "https://doi.org/10.5281/zenodo.24442075",
+  "flight": "18",
+  "archive": {
+    "file": "18.zip",
+    "bytes": 16074612,
+    "sha256": "b7ecd2eb7e515a9e743e81455ae8500ce84ff7d0ee3a9f7fe85a842133a4e913"
+  },
+  "reference": {
+    "tiles": 48,
+    "encoding": "TIFF (JPG suffix)",
+    "tile_wh": [
+      270,
+      270
+    ],
+    "mosaic_wh": [
+      3375,
+      405
+    ],
+    "valid_pixel_fraction": 1.0,
+    "edge_lonlat": [
+      115.79106499999999,
+      40.34031200000001
+    ],
+    "degrees_per_px_xy": [
+      2.682414698161514e-06,
+      -3.0596205962014952e-06
+    ],
+    "max_csv_residual_deg": 1.4210854715202004e-14,
+    "windows": 11,
+    "window_x_origins": [
+      0,
+      320,
+      640,
+      960,
+      1280,
+      1600,
+      1920,
+      2240,
+      2560,
+      2880,
+      2927
+    ]
+  },
+  "method": {
+    "name": "RaCo-ALIKED + LightGlue",
+    "model_url": "https://github.com/fabio-sim/LightGlue-ONNX/releases/download/v3.0/raco_aliked_lightglue_pipeline_k512.onnx",
+    "model_sha256": "3ad66df4caef716588b3c8666f19f819d31fc13b2756fc2551dc20a8da473a98",
+    "map_window_px": 448,
+    "stride_px": 320,
+    "map_input_edge": 320,
+    "query_input_edge": 192,
+    "known_region_all_windows": true,
+    "same_trailfix_geometry_and_center_gate_as_sift": true,
+    "matching_threads": 2,
+    "onnx_intra_op_threads": 3,
+    "onnxruntime": "1.23.2",
+    "provider": "CPUExecutionProvider",
+    "opencv": "4.12.0",
+    "numpy": "2.2.6",
+    "code_sha256": {
+      "uav_visloc_lightglue.py": "519884783fc639a21683445e7b1996b6870f678549a414ad68c330cc744ba6a8",
+      "uav_visloc_check.py": "4dc86cc839f18ae6441dc9a0c5aceacd3e22d10c156f5b46d875c1009b16c4a9",
+      "matching.py": "bb7f7bac46caac7c4cba94301da4b6934cf77dda0328ffe76b73f50306106530"
+    }
+  },
+  "rows": [
+    {
+      "frame": "18_0001.JPG",
+      "status": "no_match",
+      "estimate_lonlat": null,
+      "map_center_xy": null,
+      "verified_fits": 0,
+      "max_tentative_pairs": 16
+    },
+    {
+      "frame": "18_0002.JPG",
+      "status": "no_match",
+      "estimate_lonlat": null,
+      "map_center_xy": null,
+      "verified_fits": 0,
+      "max_tentative_pairs": 6
+    },
+    {
+      "frame": "18_0003.JPG",
+      "status": "no_match",
+      "estimate_lonlat": null,
+      "map_center_xy": null,
+      "verified_fits": 0,
+      "max_tentative_pairs": 24
+    },
+    {
+      "frame": "18_0004.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79890037559265,
+        40.33980088994647
+      ],
+      "map_center_xy": [
+        2920.515754211311,
+        166.55014150472743
+      ],
+      "best_fit": {
+        "inliers": 29,
+        "inlier_ratio": 0.5686274509803921,
+        "hull_coverage": 0.29255025783443067,
+        "rmse_px": 1.8028047079376566
+      },
+      "verified_fits": 1,
+      "max_tentative_pairs": 51
+    },
+    {
+      "frame": "18_0005.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.7986043047804,
+        40.33980276140242
+      ],
+      "map_center_xy": [
+        2810.141018922626,
+        165.9384787537039
+      ],
+      "best_fit": {
+        "inliers": 46,
+        "inlier_ratio": 0.5609756097560976,
+        "hull_coverage": 0.5472548616090274,
+        "rmse_px": 1.8013828802016005
+      },
+      "verified_fits": 1,
+      "max_tentative_pairs": 82
+    },
+    {
+      "frame": "18_0006.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79829416755942,
+        40.33979875113564
+      ],
+      "map_center_xy": [
+        2694.5223484766243,
+        167.24918596367027
+      ],
+      "best_fit": {
+        "inliers": 41,
+        "inlier_ratio": 0.5,
+        "hull_coverage": 0.40245389697591677,
+        "rmse_px": 1.8091590199788121
+      },
+      "verified_fits": 1,
+      "max_tentative_pairs": 82
+    },
+    {
+      "frame": "18_0007.JPG",
+      "status": "unsupported_center",
+      "estimate_lonlat": null,
+      "map_center_xy": null,
+      "best_fit": {
+        "inliers": 26,
+        "inlier_ratio": 0.5652173913043478,
+        "hull_coverage": 0.15592673801664,
+        "rmse_px": 2.1542249529028235
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 58
+    },
+    {
+      "frame": "18_0008.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79770483257954,
+        40.33978356285208
+      ],
+      "map_center_xy": [
+        2474.819190618622,
+        172.21329281419068
+      ],
+      "best_fit": {
+        "inliers": 39,
+        "inlier_ratio": 0.4936708860759494,
+        "hull_coverage": 0.4980193455638638,
+        "rmse_px": 1.94895860848625
+      },
+      "verified_fits": 1,
+      "max_tentative_pairs": 79
+    },
+    {
+      "frame": "18_0009.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79745261847366,
+        40.33981635141479
+      ],
+      "map_center_xy": [
+        2380.794166800312,
+        161.4967475179192
+      ],
+      "best_fit": {
+        "inliers": 39,
+        "inlier_ratio": 0.5064935064935064,
+        "hull_coverage": 0.42766837911337274,
+        "rmse_px": 1.931288430806241
+      },
+      "verified_fits": 1,
+      "max_tentative_pairs": 77
+    },
+    {
+      "frame": "18_0010.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79719865238465,
+        40.339822825961654
+      ],
+      "map_center_xy": [
+        2286.116006415335,
+        159.38062015457535
+      ],
+      "best_fit": {
+        "inliers": 30,
+        "inlier_ratio": 0.5769230769230769,
+        "hull_coverage": 0.26873232403244973,
+        "rmse_px": 1.6877902870557773
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 52
+    },
+    {
+      "frame": "18_0011.JPG",
+      "status": "no_match",
+      "estimate_lonlat": null,
+      "map_center_xy": null,
+      "verified_fits": 0,
+      "max_tentative_pairs": 67
+    },
+    {
+      "frame": "18_0012.JPG",
+      "status": "no_match",
+      "estimate_lonlat": null,
+      "map_center_xy": null,
+      "verified_fits": 0,
+      "max_tentative_pairs": 45
+    },
+    {
+      "frame": "18_0013.JPG",
+      "status": "no_match",
+      "estimate_lonlat": null,
+      "map_center_xy": null,
+      "verified_fits": 0,
+      "max_tentative_pairs": 48
+    },
+    {
+      "frame": "18_0014.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79605245851613,
+        40.33980353045561
+      ],
+      "map_center_xy": [
+        1858.8167266617186,
+        165.68712301463873
+      ],
+      "best_fit": {
+        "inliers": 46,
+        "inlier_ratio": 0.5054945054945055,
+        "hull_coverage": 0.4283259796507385,
+        "rmse_px": 1.9189984122921717
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 91
+    },
+    {
+      "frame": "18_0015.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79578102625108,
+        40.3398096250152
+      ],
+      "map_center_xy": [
+        1757.627203193069,
+        163.69518989888203
+      ],
+      "best_fit": {
+        "inliers": 54,
+        "inlier_ratio": 0.54,
+        "hull_coverage": 0.4988248985408475,
+        "rmse_px": 2.006416189576163
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 100
+    },
+    {
+      "frame": "18_0016.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79549821700115,
+        40.33981948369687
+      ],
+      "map_center_xy": [
+        1652.196357575019,
+        160.4729989890723
+      ],
+      "best_fit": {
+        "inliers": 49,
+        "inlier_ratio": 0.5697674418604651,
+        "hull_coverage": 0.32595110731130633,
+        "rmse_px": 1.9592741952302148
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 86
+    },
+    {
+      "frame": "18_0017.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79522991371186,
+        40.33982235874933
+      ],
+      "map_center_xy": [
+        1552.1733113761056,
+        159.5333228533508
+      ],
+      "best_fit": {
+        "inliers": 61,
+        "inlier_ratio": 0.4728682170542636,
+        "hull_coverage": 0.5862107115593785,
+        "rmse_px": 1.9709832003815766
+      },
+      "verified_fits": 1,
+      "max_tentative_pairs": 129
+    },
+    {
+      "frame": "18_0018.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79495296156782,
+        40.33983287139942
+      ],
+      "map_center_xy": [
+        1448.9259856604233,
+        156.0973902717719
+      ],
+      "best_fit": {
+        "inliers": 65,
+        "inlier_ratio": 0.5855855855855856,
+        "hull_coverage": 0.5214217151797108,
+        "rmse_px": 1.847996091946029
+      },
+      "verified_fits": 1,
+      "max_tentative_pairs": 111
+    },
+    {
+      "frame": "18_0019.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79468289987851,
+        40.339813014410915
+      ],
+      "map_center_xy": [
+        1348.2474106806103,
+        162.58740688733957
+      ],
+      "best_fit": {
+        "inliers": 49,
+        "inlier_ratio": 0.49,
+        "hull_coverage": 0.354285573668097,
+        "rmse_px": 1.9640622315946137
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 100
+    },
+    {
+      "frame": "18_0020.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79440265921005,
+        40.33981379378933
+      ],
+      "map_center_xy": [
+        1243.774128212717,
+        162.33267647533452
+      ],
+      "best_fit": {
+        "inliers": 47,
+        "inlier_ratio": 0.5280898876404494,
+        "hull_coverage": 0.521648305537471,
+        "rmse_px": 1.8677861568629504
+      },
+      "verified_fits": 1,
+      "max_tentative_pairs": 89
+    },
+    {
+      "frame": "18_0021.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79412819064642,
+        40.339809006122806
+      ],
+      "map_center_xy": [
+        1141.4526773869864,
+        163.89746739447511
+      ],
+      "best_fit": {
+        "inliers": 49,
+        "inlier_ratio": 0.5,
+        "hull_coverage": 0.7188717817877038,
+        "rmse_px": 2.0627137701499056
+      },
+      "verified_fits": 1,
+      "max_tentative_pairs": 98
+    },
+    {
+      "frame": "18_0022.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79385456831548,
+        40.339847208064825
+      ],
+      "map_center_xy": [
+        1039.4467007881244,
+        151.41162452157423
+      ],
+      "best_fit": {
+        "inliers": 46,
+        "inlier_ratio": 0.46,
+        "hull_coverage": 0.4480992485249908,
+        "rmse_px": 2.0851231274338615
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 100
+    },
+    {
+      "frame": "18_0023.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79356589315027,
+        40.33984899175329
+      ],
+      "map_center_xy": [
+        931.8290511332314,
+        150.82864751050803
+      ],
+      "best_fit": {
+        "inliers": 71,
+        "inlier_ratio": 0.48299319727891155,
+        "hull_coverage": 0.7134153815982281,
+        "rmse_px": 1.9150958126748516
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 147
+    },
+    {
+      "frame": "18_0024.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79328770353686,
+        40.339842953094134
+      ],
+      "map_center_xy": [
+        828.120398778468,
+        152.80231024703846
+      ],
+      "best_fit": {
+        "inliers": 94,
+        "inlier_ratio": 0.5875,
+        "hull_coverage": 0.7897854903452456,
+        "rmse_px": 1.9091986847955382
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 160
+    },
+    {
+      "frame": "18_0025.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79300014787428,
+        40.339833542224554
+      ],
+      "map_center_xy": [
+        720.9200979485965,
+        155.87813918981922
+      ],
+      "best_fit": {
+        "inliers": 66,
+        "inlier_ratio": 0.6407766990291263,
+        "hull_coverage": 0.503103103677096,
+        "rmse_px": 1.9249694351046165
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 103
+    },
+    {
+      "frame": "18_0026.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79274907069546,
+        40.33983942999992
+      ],
+      "map_center_xy": [
+        627.3189187645761,
+        153.95379099503043
+      ],
+      "best_fit": {
+        "inliers": 64,
+        "inlier_ratio": 0.5378151260504201,
+        "hull_coverage": 0.573941384438454,
+        "rmse_px": 1.8933430418208943
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 119
+    },
+    {
+      "frame": "18_0027.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79248238858926,
+        40.339847969034466
+      ],
+      "map_center_xy": [
+        527.9002470799456,
+        151.16291079358552
+      ],
+      "best_fit": {
+        "inliers": 66,
+        "inlier_ratio": 0.5454545454545454,
+        "hull_coverage": 0.7449293214909094,
+        "rmse_px": 2.108603121037866
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 121
+    },
+    {
+      "frame": "18_0028.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79219404479265,
+        40.339858561716916
+      ],
+      "map_center_xy": [
+        420.40613111946277,
+        147.70082060387588
+      ],
+      "best_fit": {
+        "inliers": 59,
+        "inlier_ratio": 0.5566037735849056,
+        "hull_coverage": 0.42551734079612685,
+        "rmse_px": 1.9371811852484977
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 106
+    },
+    {
+      "frame": "18_0029.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79191160514907,
+        40.339852402843945
+      ],
+      "map_center_xy": [
+        315.1130741657535,
+        149.71377377164038
+      ],
+      "best_fit": {
+        "inliers": 61,
+        "inlier_ratio": 0.5169491525423728,
+        "hull_coverage": 0.437455242774845,
+        "rmse_px": 1.9680924238141413
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 118
+    },
+    {
+      "frame": "18_0030.JPG",
+      "status": "candidate",
+      "estimate_lonlat": [
+        115.79163576453756,
+        40.33985302688134
+      ],
+      "map_center_xy": [
+        212.28012604291672,
+        149.50981469357333
+      ],
+      "best_fit": {
+        "inliers": 60,
+        "inlier_ratio": 0.4838709677419355,
+        "hull_coverage": 0.425536059312968,
+        "rmse_px": 1.981389433213699
+      },
+      "verified_fits": 2,
+      "max_tentative_pairs": 124
+    }
+  ]
+}

@@ -9,6 +9,7 @@
 # Keep fixture bytes identical across checkouts: replay manifests hash the inputs.
 demo/** -text
 examples/** -text
+lab/*.json -text
 *.mp4 binary
 *.blend binary
 *.png binary

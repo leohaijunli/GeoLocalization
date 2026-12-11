@@ -14,6 +14,16 @@
 
 [BC 下载包与开源 A/B 实验](lab/README.md)：含 Quadra 和 Morice River 的可下载 GeoTIFF、Blender 真值回放、XFeat 与 LightGlue 对照。正式桌面版的匹配器尚未替换。
 
+[UAV‑VisLoc v3 实飞单帧定位](lab/UAV-VISLOC.md)：公开航拍图对卫星参考图的水平误差与漏配率；在已知航区离线评估，不使用惯导融合。
+
+[Leaving the City 森林上空定位](lab/LTC-FOREST.md)：同一批图像匹配观测下，对比纯视觉、视觉＋IMU 和视觉匀速外推。
+
+[Leaving the City 郊区、市区与水域](lab/LTC-TERRAINS.md)：同一套视觉与惯性方法，随机抽样和初始对照分别记录。
+
+[LTC PnP 内点门槛对照](lab/LTC-PNP.md)：同一批航段上比较 20 和 10 个内点。
+
+[LTC 视觉＋IMU 演示视频](demo/LTC-REPLAY.md)：森林、郊区、市区、水域各一段 1920 × 1080 回放，画面含融合轨迹、对 RTK 的导航偏差和 RTK 参考轨迹。
+
 [Morice River 固定相机八字与直飞](examples/bc/GUIDE-RIGID.md)：真实正射影像和 DTM、30 秒／24 fps MP4、Blender 工程和全程视觉定位数据。
 
 [English three-view demo (MP4)](demo/straight-flight-three-view.en.mp4) · [Preview frame](demo/straight-flight-three-view.en-preview.jpg). A 30-second straight-flight replay with the onboard image, the north-up reference track, and the map-registered video shown together. English captions explain each view. The flight is simulated over real BC terrain.

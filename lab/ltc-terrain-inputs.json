@@ -1,0 +1,723 @@
+{
+  "schema": "ltc-terrain-input-provenance-v1",
+  "cases": {
+    "suburb01": {
+      "camera_and_imu": {
+        "sha256": "76a8597e3f1ab99ee2ead692ca95187cf9bba7fde67c6d8ee82dfee8341baf9f",
+        "manifest": {
+          "campaign": "2024-01-29-12-31-01",
+          "case": "suburb01",
+          "experiment": "ltc-forest-short-replay-v1",
+          "map_crs": "EPSG:25832",
+          "map_bounds": [
+            374250,
+            5671150,
+            375350,
+            5671950
+          ],
+          "primary_terrain": "suburb",
+          "minimum_primary_share_all_50hz_frames": 0.8329039772727272,
+          "primary_codes": [
+            "112"
+          ],
+          "camera": {
+            "url": "https://ltc.cvg.cit.tum.de/2024-01-29-12-31-01/images/2024-01-29-12-31-01_images_00014.zip",
+            "archive_bytes": 11451415701,
+            "etag": "\"2aa8ebc95-654fddaa57700\"",
+            "frames": [
+              {
+                "frame": 177300,
+                "timestamp_us": 1706531422064966,
+                "forest_fraction": 0.14803352272727271,
+                "terrain_fraction": 0.8508267045454545,
+                "file": "177300.png",
+                "sha256": "6d2ba64df8d28ee18258c43c1565a6e7fd6f53f96a8618570cac194d515a742d"
+              },
+              {
+                "frame": 177350,
+                "timestamp_us": 1706531423064960,
+                "forest_fraction": 0.06190568181818182,
+                "terrain_fraction": 0.9380943181818182,
+                "file": "177350.png",
+                "sha256": "c5fd1d39b2883b17844fb89bad0546a6b9f7c25401f10c967d2fdf467b4eb62a"
+              },
+              {
+                "frame": 177400,
+                "timestamp_us": 1706531424064968,
+                "forest_fraction": 0.02265284090909091,
+                "terrain_fraction": 0.9773471590909091,
+                "file": "177400.png",
+                "sha256": "18e6c6fe2799e69d5414a36719d4c276d688faf2658c15cd940888da67ad999e"
+              },
+              {
+                "frame": 177450,
+                "timestamp_us": 1706531425064960,
+                "forest_fraction": 0.00034829545454545454,
+                "terrain_fraction": 0.9996517045454546,
+                "file": "177450.png",
+                "sha256": "30f0df1f5abc7e46a367aab0350ab58c9e4827a9c0bf4ebbd82319c4693979ae"
+              },
+              {
+                "frame": 177500,
+                "timestamp_us": 1706531426064968,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 1.0,
+                "file": "177500.png",
+                "sha256": "f96bbbcab3ffc5919391a278fa0e0daf542927360cd95b26e271ee9fd8a13504"
+              },
+              {
+                "frame": 177550,
+                "timestamp_us": 1706531427064976,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 1.0,
+                "file": "177550.png",
+                "sha256": "7093691b9b64c92f84865fdf14bc582ab5c9b471fe89d404906d5b721d99a83f"
+              },
+              {
+                "frame": 177600,
+                "timestamp_us": 1706531428064970,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 1.0,
+                "file": "177600.png",
+                "sha256": "228be8c2202a8b1c29b1a8a31e2240259734d7bab21887f54153edfcfb38a497"
+              },
+              {
+                "frame": 177650,
+                "timestamp_us": 1706531429064976,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.9999977272727273,
+                "file": "177650.png",
+                "sha256": "2c3a3e2362894ea15edb07ad157448c12ed0b461d741af390199459f46ac742b"
+              },
+              {
+                "frame": 177700,
+                "timestamp_us": 1706531430064972,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.9913477272727272,
+                "file": "177700.png",
+                "sha256": "9c203b9422fb1463c11b389f73d5a3fa5dfa0736e01eb9fbd77e6fc042e019e0"
+              },
+              {
+                "frame": 177750,
+                "timestamp_us": 1706531431064980,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.9839,
+                "file": "177750.png",
+                "sha256": "1ce5a5b76ed2cd56da51eb1b0a26866963a6c4d35a0f53f240123bb968fbf238"
+              },
+              {
+                "frame": 177800,
+                "timestamp_us": 1706531432064974,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.9578772727272727,
+                "file": "177800.png",
+                "sha256": "ff9fb8ccf55f0948ccc3b52bc0389fde08236b9951a0df994417b91bd7ecfcb6"
+              },
+              {
+                "frame": 177850,
+                "timestamp_us": 1706531433064980,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.9232994318181819,
+                "file": "177850.png",
+                "sha256": "eb2738e760f84fa3d3c65cb7c70e5b8a2c719f4f22138e7fe3e88605bbc4dca0"
+              },
+              {
+                "frame": 177900,
+                "timestamp_us": 1706531434064974,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.8919107954545454,
+                "file": "177900.png",
+                "sha256": "9ab9c691932196045c96ce055b7892ba89ce76c4cd695155b72de132655ab869"
+              },
+              {
+                "frame": 177950,
+                "timestamp_us": 1706531435064968,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.8329039772727272,
+                "file": "177950.png",
+                "sha256": "f3d8312ccf125033f7a0f4b4bbb5b237130c3aac8e941cc779c6692efd0f613c"
+              }
+            ]
+          },
+          "imu": {
+            "url": "https://ltc.cvg.cit.tum.de/2024-01-29-12-31-01/imu.csv",
+            "source_bytes": 724879559,
+            "etag": "\"2b34c8c7-654ffd9ef5b80\"",
+            "file": "imu.csv",
+            "sha256": "2046f06f1ff5102956adf4ef14c0ebaac570877f12544e9b5be14b190730d318",
+            "samples": 2606,
+            "first_us": 1706531422050000,
+            "last_us": 1706531435075000,
+            "max_step_us": 5000
+          },
+          "calibrations": {
+            "camera.json": {
+              "sha256": "c129674975a47f31a7abcea71725382b5c713fc2f255605a827aced99c2b4998",
+              "url": "https://ltc.cvg.cit.tum.de/2024-01-29-12-31-01/calibration/camera.json"
+            },
+            "extrinsics.json": {
+              "sha256": "53aa90fd1e035b4fb7787582bec39cac5d416bc253c49b2a7f4dcbf510564586",
+              "url": "https://ltc.cvg.cit.tum.de/2024-01-29-12-31-01/calibration/extrinsics.json"
+            },
+            "imu_noise.json": {
+              "sha256": "3b1d0fca4719bf714954e65de9d111d2c5bd9e0b64f259215bd583e159d57e00",
+              "url": "https://ltc.cvg.cit.tum.de/2024-01-29-12-31-01/calibration/imu_noise.json"
+            }
+          },
+          "selection_sha256": {
+            "camera.csv": "165a18849586280a9e72450792cdd7d138a8a5ad655a72566a9de32aecc5a5f3",
+            "semantic_coverage.csv": "f9534c55319f0dbb8e27f8746a7366ed8dfc376f4193e4e2983da36af25f0133",
+            "image_bounding_boxes.csv": "3cf1561a61ec9db282818044286cd6be308ab74f8d62843fd3ff5d5763526dc7"
+          }
+        }
+      },
+      "orthophoto_and_surface": {
+        "sha256": "7d423865879d46b3b9e4fb09ae6a1c23b8ad0999fa4928cf92d715ab82ad6128",
+        "manifest": {
+          "horizontal_crs": "EPSG:25832",
+          "bounds_m": [
+            374250,
+            5671150,
+            375350,
+            5671950
+          ],
+          "dsm_vertical_crs": "DHHN2016 (EPSG:7837)",
+          "license": "Geobasis NRW / dl-de/zero-2-0",
+          "source_years_differ": true,
+          "ortho": {
+            "file": "ortho.tif",
+            "sha256": "f08b3a8f63a675dc172515c96e5dacc771430ccfcfbc643714296cf080bfdafa",
+            "gsd_m": 0.2,
+            "source": [
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/lusat/hist/hist_dop/hist_dop_jp2_f10/hist_dop_2023/epsg_25832/dop10rgbi_32_374_5671_1_nw_2023.jp2",
+                "file": "dop10rgbi_32_374_5671_1_nw_2023.jp2",
+                "sha256": "2cab6288e931e1ab2e51693fa79ede749b8181bf9fe2be60ff3e47e624fb1f72",
+                "acquired": "2023-03-02"
+              },
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/lusat/hist/hist_dop/hist_dop_jp2_f10/hist_dop_2023/epsg_25832/dop10rgbi_32_375_5671_1_nw_2023.jp2",
+                "file": "dop10rgbi_32_375_5671_1_nw_2023.jp2",
+                "sha256": "45e5b339bca8ea22311725b3d56639a20ea03fd72fb43db84fc4a2e16b9ff822",
+                "acquired": "2023-03-02"
+              }
+            ],
+            "processing": "crop and area-average RGB, then convert to 8-bit luma"
+          },
+          "dsm": {
+            "file": "dsm.tif",
+            "sha256": "85fa1943da6424f1e0188ac6f7f72d618392c798e4771f61854edfacf654e86b",
+            "gsd_m": 0.5,
+            "source": [
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/bdom50_las/bdom50_las/bdom50_32374_5671_1_nw_2025.laz",
+                "file": "bdom50_32374_5671_1_nw_2025.laz",
+                "sha256": "f198075e4600d960762a7eb9ffac601ce42a2e1a977faaf93fa0d309b78806ed",
+                "year": 2025
+              },
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/bdom50_las/bdom50_las/bdom50_32375_5671_1_nw_2025.laz",
+                "file": "bdom50_32375_5671_1_nw_2025.laz",
+                "sha256": "186846e64b2ff282f95fef85607b3c05f5eb6d86b3e8021a8d49520eecf30feb",
+                "year": 2025
+              }
+            ],
+            "valid_fraction": 1.0,
+            "processing": "mean surface points in each 0.5 m cell, no fill",
+            "z_range_m": [
+              272.6000061035156,
+              394.7900085449219
+            ]
+          }
+        }
+      }
+    },
+    "urban01": {
+      "camera_and_imu": {
+        "sha256": "266b796b3948a753d188a0e032c0753efb5d9c04fb48621d5fd7a08ede4db30d",
+        "manifest": {
+          "campaign": "2024-01-29-12-31-01",
+          "case": "urban01",
+          "experiment": "ltc-forest-short-replay-v1",
+          "map_crs": "EPSG:25832",
+          "map_bounds": [
+            365400,
+            5670100,
+            366500,
+            5670900
+          ],
+          "primary_terrain": "urban",
+          "minimum_primary_share_all_50hz_frames": 0.6849585227272728,
+          "primary_codes": [
+            "111"
+          ],
+          "camera": {
+            "url": "https://ltc.cvg.cit.tum.de/2024-01-29-12-31-01/images/2024-01-29-12-31-01_images_00013.zip",
+            "archive_bytes": 11720527843,
+            "etag": "\"2ba990fe3-654fdda86f280\"",
+            "frames": [
+              {
+                "frame": 166400,
+                "timestamp_us": 1706531204064966,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.8365704545454545,
+                "file": "166400.png",
+                "sha256": "4d22b57cb8d4780a872a2dc30c692d2b22ead3d27f170dc3c55c953d73815cd1"
+              },
+              {
+                "frame": 166450,
+                "timestamp_us": 1706531205064974,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.9017079545454545,
+                "file": "166450.png",
+                "sha256": "8bbc4fa43bd90f4d06d2226040c6bacac8f6b20d8ea0a7d5f49e50dd991bdf4e"
+              },
+              {
+                "frame": 166500,
+                "timestamp_us": 1706531206064968,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.9333176136363637,
+                "file": "166500.png",
+                "sha256": "9d63ee75ffc61e07844d03f91ee8ff4e9f86a96836889c6daa46ecbadf18a838"
+              },
+              {
+                "frame": 166550,
+                "timestamp_us": 1706531207064976,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.9112875,
+                "file": "166550.png",
+                "sha256": "94e0faa50543a3793f9c80bc58e9a4fa28839f66f31b6c844f11433eeb366ce1"
+              },
+              {
+                "frame": 166600,
+                "timestamp_us": 1706531208064970,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.8726926136363636,
+                "file": "166600.png",
+                "sha256": "6f6d9c69d5fa5ad47414abc99d725cba5bef273915093c18eb75adf411d1abb0"
+              },
+              {
+                "frame": 166650,
+                "timestamp_us": 1706531209064978,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.8342289772727273,
+                "file": "166650.png",
+                "sha256": "bb3d4230bb5af278a9ed55c5e95f5325f33ffb624a0db3a41c810f133ef0f34e"
+              },
+              {
+                "frame": 166700,
+                "timestamp_us": 1706531210064972,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.8277051136363637,
+                "file": "166700.png",
+                "sha256": "f1d5a59c17a237f3eafc650a67414b529b7443fe2ad98432b5bfcd188a141cd7"
+              },
+              {
+                "frame": 166750,
+                "timestamp_us": 1706531211064966,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.8030676136363636,
+                "file": "166750.png",
+                "sha256": "ade07ebe0ca893cb12a7044d85d2f0c1b6c570e91e2da9f2ffbee87285357ef3"
+              },
+              {
+                "frame": 166800,
+                "timestamp_us": 1706531212064974,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7781551136363636,
+                "file": "166800.png",
+                "sha256": "4a3d4af84fe5db87956b2f9be122b07a094faee4c3a96fa36490289df8af87ed"
+              },
+              {
+                "frame": 166850,
+                "timestamp_us": 1706531213064968,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7447522727272727,
+                "file": "166850.png",
+                "sha256": "1c8f8f350f2839fd1f847e9722ff9f63fc98a22cca1127005cd055cdaf6ea1ac"
+              },
+              {
+                "frame": 166900,
+                "timestamp_us": 1706531214064975,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7100238636363636,
+                "file": "166900.png",
+                "sha256": "ff379e55bacd464c6f838664299ed545f734db774f5a0f5b4a0200ab5a255163"
+              },
+              {
+                "frame": 166950,
+                "timestamp_us": 1706531215064970,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7271954545454545,
+                "file": "166950.png",
+                "sha256": "983da92011847dbbe5fd9d4fbf1dad4d2ed9d39870ce54fb648a64e3d61b46a1"
+              },
+              {
+                "frame": 167000,
+                "timestamp_us": 1706531216064976,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7206795454545455,
+                "file": "167000.png",
+                "sha256": "6dc599eeff99eef693b17a5a55c270f519335dabd5193fcce73d7f4295e0dcf9"
+              },
+              {
+                "frame": 167050,
+                "timestamp_us": 1706531217064970,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.6849585227272728,
+                "file": "167050.png",
+                "sha256": "2c4c573e3247838a92c42c09042d74fc598f262c01fc952c01a349c49a346fe1"
+              }
+            ]
+          },
+          "imu": {
+            "url": "https://ltc.cvg.cit.tum.de/2024-01-29-12-31-01/imu.csv",
+            "source_bytes": 724879559,
+            "etag": "\"2b34c8c7-654ffd9ef5b80\"",
+            "file": "imu.csv",
+            "sha256": "31fa2290e2021df3b5d315c435110f12253283bb2ed4b56e37ea2b4ea6b3f73b",
+            "samples": 2606,
+            "first_us": 1706531204050000,
+            "last_us": 1706531217075000,
+            "max_step_us": 5000
+          },
+          "calibrations": {
+            "camera.json": {
+              "sha256": "c129674975a47f31a7abcea71725382b5c713fc2f255605a827aced99c2b4998",
+              "url": "https://ltc.cvg.cit.tum.de/2024-01-29-12-31-01/calibration/camera.json"
+            },
+            "extrinsics.json": {
+              "sha256": "53aa90fd1e035b4fb7787582bec39cac5d416bc253c49b2a7f4dcbf510564586",
+              "url": "https://ltc.cvg.cit.tum.de/2024-01-29-12-31-01/calibration/extrinsics.json"
+            },
+            "imu_noise.json": {
+              "sha256": "3b1d0fca4719bf714954e65de9d111d2c5bd9e0b64f259215bd583e159d57e00",
+              "url": "https://ltc.cvg.cit.tum.de/2024-01-29-12-31-01/calibration/imu_noise.json"
+            }
+          },
+          "selection_sha256": {
+            "camera.csv": "165a18849586280a9e72450792cdd7d138a8a5ad655a72566a9de32aecc5a5f3",
+            "semantic_coverage.csv": "f9534c55319f0dbb8e27f8746a7366ed8dfc376f4193e4e2983da36af25f0133",
+            "image_bounding_boxes.csv": "3cf1561a61ec9db282818044286cd6be308ab74f8d62843fd3ff5d5763526dc7"
+          }
+        }
+      },
+      "orthophoto_and_surface": {
+        "sha256": "e3e3152669bf87ba9d80de5a72bf8bde82b5e5497caa2056f4d5b16facb8cdf9",
+        "manifest": {
+          "horizontal_crs": "EPSG:25832",
+          "bounds_m": [
+            365400,
+            5670100,
+            366500,
+            5670900
+          ],
+          "dsm_vertical_crs": "DHHN2016 (EPSG:7837)",
+          "license": "Geobasis NRW / dl-de/zero-2-0",
+          "source_years_differ": true,
+          "ortho": {
+            "file": "ortho.tif",
+            "sha256": "944a43d950ecaecaf7e2e7fe5bc9698af54d99b778684d4a04e8c71b9004d71c",
+            "gsd_m": 0.2,
+            "source": [
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/lusat/hist/hist_dop/hist_dop_jp2_f10/hist_dop_2023/epsg_25832/dop10rgbi_32_365_5670_1_nw_2023.jp2",
+                "file": "dop10rgbi_32_365_5670_1_nw_2023.jp2",
+                "sha256": "71f13441909278c4a3e902c345b0b9edc66f3eda2815749df1d3a92958c8fbe9",
+                "acquired": "2023-03-02"
+              },
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/lusat/hist/hist_dop/hist_dop_jp2_f10/hist_dop_2023/epsg_25832/dop10rgbi_32_366_5670_1_nw_2023.jp2",
+                "file": "dop10rgbi_32_366_5670_1_nw_2023.jp2",
+                "sha256": "d454bdecefe26f356e15886a6d4f42880be68ce170a174287b710c7103b8aac8",
+                "acquired": "2023-03-02"
+              }
+            ],
+            "processing": "crop and area-average RGB, then convert to 8-bit luma"
+          },
+          "dsm": {
+            "file": "dsm.tif",
+            "sha256": "10a8890b9cbf89c5d2f0d97e282584fd08c4feafb9557b49aec8370695f51bed",
+            "gsd_m": 0.5,
+            "source": [
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/bdom50_las/bdom50_las/bdom50_32365_5670_1_nw_2025.laz",
+                "file": "bdom50_32365_5670_1_nw_2025.laz",
+                "sha256": "8f8fd8485f9a3d5b3ba91acecbf4813e453dbedfdf97c637fe72f0c765bcf42e",
+                "year": 2025
+              },
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/bdom50_las/bdom50_las/bdom50_32366_5670_1_nw_2025.laz",
+                "file": "bdom50_32366_5670_1_nw_2025.laz",
+                "sha256": "302c2975ee45b3631b6dd540a59ed0953908298a91e14498c046bb9c7f38c597",
+                "year": 2025
+              }
+            ],
+            "valid_fraction": 1.0,
+            "processing": "mean surface points in each 0.5 m cell, no fill",
+            "z_range_m": [
+              190.1999969482422,
+              273.32000732421875
+            ]
+          }
+        }
+      }
+    },
+    "water01": {
+      "camera_and_imu": {
+        "sha256": "c6a45ee655b21be2cdefffd89dc695dbda65097fd521fc23c226e6be3667a1f5",
+        "manifest": {
+          "campaign": "2022-10-19-14-14-59",
+          "case": "water01",
+          "experiment": "ltc-forest-short-replay-v1",
+          "map_crs": "EPSG:25832",
+          "map_bounds": [
+            346600,
+            5667700,
+            347700,
+            5668500
+          ],
+          "primary_terrain": "water",
+          "minimum_primary_share_all_50hz_frames": 0.7255670454545454,
+          "primary_codes": [
+            "511",
+            "512"
+          ],
+          "camera": {
+            "url": "https://ltc.cvg.cit.tum.de/2022-10-19-14-14-59/images/2022-10-19-14-14-59_images_00011.zip",
+            "archive_bytes": 11253684799,
+            "etag": "\"29ec59a3f-654fae6807780\"",
+            "frames": [
+              {
+                "frame": 153650,
+                "timestamp_us": 1666184786614967,
+                "forest_fraction": 0.10870795454545455,
+                "terrain_fraction": 0.7255670454545454,
+                "file": "153650.png",
+                "sha256": "7d5c78f0359c58b417bc215e2d74506799ef56965a36ba6a68b5bde68f322b32"
+              },
+              {
+                "frame": 153700,
+                "timestamp_us": 1666184787614962,
+                "forest_fraction": 0.10982840909090909,
+                "terrain_fraction": 0.7424244318181819,
+                "file": "153700.png",
+                "sha256": "157bb2f7907ccbd8e81f3043a7b377ffd012229dc017bb4567b14e2f7b8ae52b"
+              },
+              {
+                "frame": 153750,
+                "timestamp_us": 1666184788614957,
+                "forest_fraction": 0.08413238636363636,
+                "terrain_fraction": 0.7525721590909091,
+                "file": "153750.png",
+                "sha256": "f1830535f3afab6694b69b5b9bce983aa3e18d25cf020c6d46b6a8e1ccd9a0a4"
+              },
+              {
+                "frame": 153800,
+                "timestamp_us": 1666184789614966,
+                "forest_fraction": 0.049539772727272724,
+                "terrain_fraction": 0.7616204545454546,
+                "file": "153800.png",
+                "sha256": "84321c93604edfddd7b4a7afc9f48016503b50b1e1ba128ae29f9d14a1877dd1"
+              },
+              {
+                "frame": 153850,
+                "timestamp_us": 1666184790614961,
+                "forest_fraction": 0.023938068181818182,
+                "terrain_fraction": 0.7766289772727273,
+                "file": "153850.png",
+                "sha256": "8fcc67e300c24b530f2a86bf8438322062bf20b747d9660d084dc615ca2df2da"
+              },
+              {
+                "frame": 153900,
+                "timestamp_us": 1666184791614957,
+                "forest_fraction": 0.0022710227272727274,
+                "terrain_fraction": 0.7698795454545454,
+                "file": "153900.png",
+                "sha256": "d76c1bee9bc0f8904a2b071e0a2be00ad13a532d34a43ad610269214fe6d93b2"
+              },
+              {
+                "frame": 153950,
+                "timestamp_us": 1666184792614966,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.76423125,
+                "file": "153950.png",
+                "sha256": "320d3003146dd6dda4b9ab02d701fbd84322729a10c163ecaa5a1f213fdc6528"
+              },
+              {
+                "frame": 154000,
+                "timestamp_us": 1666184793614959,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.760184659090909,
+                "file": "154000.png",
+                "sha256": "4ccf0fb79dc6270e70d38c0ab4a17b54ee6025a5ba5c96942344f6dde567ba55"
+              },
+              {
+                "frame": 154050,
+                "timestamp_us": 1666184794614968,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7790676136363637,
+                "file": "154050.png",
+                "sha256": "5f732923157e6543311ad518185f1a6da78203a32aa3d582ed4b04cf5a29f5ae"
+              },
+              {
+                "frame": 154100,
+                "timestamp_us": 1666184795614964,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7731647727272727,
+                "file": "154100.png",
+                "sha256": "64fb1b7650280cb562862295dcba9f523e4e8d03057de771c07d19fcaef21f3c"
+              },
+              {
+                "frame": 154150,
+                "timestamp_us": 1666184796614958,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7873426136363636,
+                "file": "154150.png",
+                "sha256": "6509e0aa3c33ca6a296455df4d7978f5ceb52083e08d075ca013ead6cd4829b2"
+              },
+              {
+                "frame": 154200,
+                "timestamp_us": 1666184797614955,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7865585227272728,
+                "file": "154200.png",
+                "sha256": "5f584bd131ca8292ac9f2f62bce629ad8930fdbf9ab120895186bbfac8ccf5c1"
+              },
+              {
+                "frame": 154250,
+                "timestamp_us": 1666184798614964,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7858113636363636,
+                "file": "154250.png",
+                "sha256": "3272c49932f226c5c8ae470590ac9b54bb409050824ea310eb05beffeda8626e"
+              },
+              {
+                "frame": 154300,
+                "timestamp_us": 1666184799614958,
+                "forest_fraction": 0.0,
+                "terrain_fraction": 0.7609738636363637,
+                "file": "154300.png",
+                "sha256": "4c11e9b1aa05efce7b50d9e9fa5026834b71c8da92ac82768b8a0b668e8162e8"
+              }
+            ]
+          },
+          "imu": {
+            "url": "https://ltc.cvg.cit.tum.de/2022-10-19-14-14-59/imu.csv",
+            "source_bytes": 700294154,
+            "etag": "\"29bda40a-654fc93987d40\"",
+            "file": "imu.csv",
+            "sha256": "8373d17553434aa13aac4f947b7c426eb0305d9c919dc758132ef15a62f83556",
+            "samples": 2606,
+            "first_us": 1666184786600000,
+            "last_us": 1666184799625000,
+            "max_step_us": 5000
+          },
+          "calibrations": {
+            "camera.json": {
+              "sha256": "c7c842b17837558d63457b34a511d9711275c64d84ac11a78c775333182018c5",
+              "url": "https://ltc.cvg.cit.tum.de/2022-10-19-14-14-59/calibration/camera.json"
+            },
+            "extrinsics.json": {
+              "sha256": "1e6bfb1a64d2c93a65615c61fc2f09e0be1200e7dbda5703da01f54f99d374b0",
+              "url": "https://ltc.cvg.cit.tum.de/2022-10-19-14-14-59/calibration/extrinsics.json"
+            },
+            "imu_noise.json": {
+              "sha256": "3b1d0fca4719bf714954e65de9d111d2c5bd9e0b64f259215bd583e159d57e00",
+              "url": "https://ltc.cvg.cit.tum.de/2022-10-19-14-14-59/calibration/imu_noise.json"
+            }
+          },
+          "selection_sha256": {
+            "camera.csv": "d7ac7542024771eb8f5812cf0239c321537c0e605647582df0012a08d59c8b70",
+            "semantic_coverage.csv": "e78efda494b881d717e35416dba6d6d88403d8539fca8486c1f15343df9b4ad8",
+            "image_bounding_boxes.csv": "2dcf39eadcf7df616731450bfc9226a90b0622b639cef234a63683916b8fa9ff"
+          }
+        }
+      },
+      "orthophoto_and_surface": {
+        "sha256": "53a2c07912ffe33a776127c7e1754b3e065b19bedf08fec78964fb228b47d95c",
+        "manifest": {
+          "horizontal_crs": "EPSG:25832",
+          "bounds_m": [
+            346600,
+            5667700,
+            347700,
+            5668500
+          ],
+          "dsm_vertical_crs": "DHHN2016 (EPSG:7837)",
+          "license": "Geobasis NRW / dl-de/zero-2-0",
+          "source_years_differ": true,
+          "ortho": {
+            "file": "ortho.tif",
+            "sha256": "446a18e130a46ad7d9c3188d371043db154158bd3397b7c013192998a2fe7798",
+            "gsd_m": 0.2,
+            "source": [
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/lusat/hist/hist_dop/hist_dop_jp2_f10/hist_dop_2023/epsg_25832/dop10rgbi_32_346_5667_1_nw_2023.jp2",
+                "file": "dop10rgbi_32_346_5667_1_nw_2023.jp2",
+                "sha256": "9edc2f0363882ec65f8adf9f3cf6fd408f25568931a6f2a1ba6af7fa7676b59e",
+                "acquired": "2023-06-01"
+              },
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/lusat/hist/hist_dop/hist_dop_jp2_f10/hist_dop_2023/epsg_25832/dop10rgbi_32_346_5668_1_nw_2023.jp2",
+                "file": "dop10rgbi_32_346_5668_1_nw_2023.jp2",
+                "sha256": "ca461e12d63db85571a9a623f8be2cda47213426d97cef5f12a5d0590058e01e",
+                "acquired": "2023-06-01"
+              },
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/lusat/hist/hist_dop/hist_dop_jp2_f10/hist_dop_2023/epsg_25832/dop10rgbi_32_347_5667_1_nw_2023.jp2",
+                "file": "dop10rgbi_32_347_5667_1_nw_2023.jp2",
+                "sha256": "d8e23334882090107598553b3a59c13d687bfc9131cca0feed1765a4c6eb8959",
+                "acquired": "2023-06-01"
+              },
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/lusat/hist/hist_dop/hist_dop_jp2_f10/hist_dop_2023/epsg_25832/dop10rgbi_32_347_5668_1_nw_2023.jp2",
+                "file": "dop10rgbi_32_347_5668_1_nw_2023.jp2",
+                "sha256": "7e7ad05c4deec1361b450564ea8595df25bca204e19ead3f34f158d3678a39dd",
+                "acquired": "2023-06-01"
+              }
+            ],
+            "processing": "crop and area-average RGB, then convert to 8-bit luma"
+          },
+          "dsm": {
+            "file": "dsm.tif",
+            "sha256": "69fc19fbf000c2e5071d86790f093053c920af3c38db7a8af46771395595c49d",
+            "gsd_m": 0.5,
+            "source": [
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/bdom50_las/bdom50_las/bdom50_32346_5667_1_nw_2025.laz",
+                "file": "bdom50_32346_5667_1_nw_2025.laz",
+                "sha256": "b3a769a25df56e1112eb80674eab20517aaa2c30ee2177f70bede3f12a4c98bb",
+                "year": 2025
+              },
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/bdom50_las/bdom50_las/bdom50_32346_5668_1_nw_2025.laz",
+                "file": "bdom50_32346_5668_1_nw_2025.laz",
+                "sha256": "6de2233feb8623090a5a79da286f3067b3ffa8adc763f6d46bfe49c98af903d2",
+                "year": 2025
+              },
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/bdom50_las/bdom50_las/bdom50_32347_5667_1_nw_2025.laz",
+                "file": "bdom50_32347_5667_1_nw_2025.laz",
+                "sha256": "cc9b50a58c436540cc47000c4357fadecdaf20192e47e0d184579b190ee4b621",
+                "year": 2025
+              },
+              {
+                "url": "https://www.opengeodata.nrw.de/produkte/geobasis/hm/bdom50_las/bdom50_las/bdom50_32347_5668_1_nw_2025.laz",
+                "file": "bdom50_32347_5668_1_nw_2025.laz",
+                "sha256": "ff9115f7c6b4e0ab1f6c1d72333603ede29ebd454be62263f904d7eec5d824d8",
+                "year": 2025
+              }
+            ],
+            "valid_fraction": 1.0,
+            "processing": "mean surface points in each 0.5 m cell, no fill",
+            "z_range_m": [
+              27.559999465942383,
+              77.18000030517578
+            ]
+          }
+        }
+      }
+    }
+  }
+}

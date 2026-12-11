@@ -1,0 +1,212 @@
+{
+  "schema": "ltc-terrain-random-selection-v1",
+  "seed": 20261211,
+  "seconds": 13,
+  "campaigns": [
+    "2022-02-23-11-45-35",
+    "2022-02-23-15-53-20",
+    "2022-06-10-10-42-22",
+    "2022-06-14-10-16-48",
+    "2022-10-19-14-14-59",
+    "2024-01-29-12-31-01"
+  ],
+  "search_shapes_m": [
+    [
+      800,
+      1100
+    ],
+    [
+      1100,
+      800
+    ],
+    [
+      1100,
+      1100
+    ],
+    [
+      1300,
+      1400
+    ],
+    [
+      1400,
+      1300
+    ],
+    [
+      1600,
+      1600
+    ]
+  ],
+  "map_margin_m": 70,
+  "rule": "uniform among eligible 1 Hz start indices in each terrain, no purity ranking",
+  "excluded_clips": [
+    "forest01",
+    "forest02",
+    "forest03",
+    "suburb01",
+    "urban01",
+    "water01"
+  ],
+  "minimum_class_share": {
+    "suburb": 0.5,
+    "urban": 0.6,
+    "water": 0.6
+  },
+  "draws": {
+    "suburb": {
+      "eligible_starts": 1714,
+      "selected": {
+        "terrain": "suburb",
+        "campaign": "2022-10-19-14-14-59",
+        "first": 175800,
+        "last": 176450,
+        "chunk": 13,
+        "bounds": [
+          362950,
+          5669750,
+          364050,
+          5670550
+        ],
+        "tiles": [
+          [
+            362,
+            5669
+          ],
+          [
+            362,
+            5670
+          ],
+          [
+            363,
+            5669
+          ],
+          [
+            363,
+            5670
+          ],
+          [
+            364,
+            5669
+          ],
+          [
+            364,
+            5670
+          ]
+        ],
+        "seconds": 13,
+        "minimum_share": 0.552661,
+        "median_share": 0.63906,
+        "maximum_share": 0.688208,
+        "all_primary_samples": 0,
+        "start_timestamp_us": 1666185229614970
+      }
+    },
+    "urban": {
+      "eligible_starts": 23,
+      "selected": {
+        "terrain": "urban",
+        "campaign": "2022-02-23-11-45-35",
+        "first": 95000,
+        "last": 95650,
+        "chunk": 5,
+        "bounds": [
+          364950,
+          5621600,
+          366550,
+          5623200
+        ],
+        "tiles": [
+          [
+            364,
+            5621
+          ],
+          [
+            364,
+            5622
+          ],
+          [
+            364,
+            5623
+          ],
+          [
+            365,
+            5621
+          ],
+          [
+            365,
+            5622
+          ],
+          [
+            365,
+            5623
+          ],
+          [
+            366,
+            5621
+          ],
+          [
+            366,
+            5622
+          ],
+          [
+            366,
+            5623
+          ]
+        ],
+        "seconds": 13,
+        "minimum_share": 0.819122,
+        "median_share": 0.85203,
+        "maximum_share": 0.921931,
+        "all_primary_samples": 0,
+        "start_timestamp_us": 1645615050399924
+      }
+    },
+    "water": {
+      "eligible_starts": 95,
+      "selected": {
+        "terrain": "water",
+        "campaign": "2022-02-23-11-45-35",
+        "first": 75100,
+        "last": 75750,
+        "chunk": 3,
+        "bounds": [
+          372850,
+          5609150,
+          374150,
+          5610550
+        ],
+        "tiles": [
+          [
+            372,
+            5609
+          ],
+          [
+            372,
+            5610
+          ],
+          [
+            373,
+            5609
+          ],
+          [
+            373,
+            5610
+          ],
+          [
+            374,
+            5609
+          ],
+          [
+            374,
+            5610
+          ]
+        ],
+        "seconds": 13,
+        "minimum_share": 0.631284,
+        "median_share": 0.668522,
+        "maximum_share": 0.750673,
+        "all_primary_samples": 0,
+        "start_timestamp_us": 1645614652399994
+      }
+    }
+  }
+}

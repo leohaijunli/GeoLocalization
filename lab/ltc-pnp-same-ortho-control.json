@@ -1,0 +1,23 @@
+{
+  "schema": "ltc-same-ortho-planar-control-v1",
+  "cases": {
+    "forest03": {
+      "ortho_sha256": "6f2b6847a8fb1b9e8eab1fb7c93a84d369ba9a2e6166dbf4d2d879b4d91203b8",
+      "windows_searched": 9,
+      "inliers_min": 20,
+      "status": "visual_fix",
+      "pnp_inliers": 178,
+      "max_pnp_inliers": 178,
+      "horizontal_error_m": 0.1988392577841682
+    },
+    "water01": {
+      "ortho_sha256": "446a18e130a46ad7d9c3188d371043db154158bd3397b7c013192998a2fe7798",
+      "windows_searched": 6,
+      "inliers_min": 20,
+      "status": "no_match",
+      "pnp_inliers": null,
+      "max_pnp_inliers": 71,
+      "horizontal_error_m": null
+    }
+  }
+}

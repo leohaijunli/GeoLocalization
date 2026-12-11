@@ -1,0 +1,411 @@
+{
+  "schema": "ltc-forest-visual-v1",
+  "campaign": "2022-02-23-11-45-35",
+  "horizontal_crs": "EPSG:25832",
+  "case": "random-urban01",
+  "inputs_sha256": "6fef4311438cf521b4959f76a2f7e456d4ec66f50f3a0c16e7eaf7dfa433337c",
+  "map_sha256": "2257e6f8052c05dd8a2473c644434dfb0aa5e192135785ef5df3019d24fea126",
+  "code_sha256": "69dd8216f4f0fd9b15a3719768a75ed5d51ea7ad7b908ab96027ddfe5fcebaf1",
+  "model_sha256": {
+    "raco_aliked_extractor_k512.onnx": "83209276023a54ff4e820cb69900aed4ecc3cc39b072411ff20fe0062e4c2026",
+    "lightglue_matcher_k512.onnx": "4e5348ecffd09e428ae3368a44e5b6c8800a45ae2d2b3a72691a6504dc2138fe"
+  },
+  "method": {
+    "reference_windows": 25,
+    "tile_m": 550,
+    "max_stride_m": 275,
+    "query_long_edge_px": 448,
+    "tile_edge_px": 640,
+    "quarter_turns_ccw": [
+      0,
+      2,
+      1,
+      3
+    ],
+    "inliers_min": 10,
+    "inlier_ratio_min": 0.3,
+    "hull_min": 0.1,
+    "ransac_reprojection_px": 8.0,
+    "median_reprojection_px": 4.0,
+    "ambiguous_distance_m": 25.0,
+    "ambiguous_inliers_fraction": 0.72,
+    "onnxruntime": "1.23.2",
+    "opencv": "4.12.0"
+  },
+  "rows": [
+    {
+      "frame": 95000,
+      "timestamp_us": 1645615050399924,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "max_pairs": 170,
+      "max_pnp_inliers": 133,
+      "verified_windows_and_rotations": 16,
+      "camera_pose": {
+        "enu_m": [
+          366155.58472270385,
+          5622256.335566115,
+          666.1633533529204
+        ],
+        "r_world_camera": [
+          [
+            -0.13425963328365043,
+            0.9909439281025936,
+            0.002117127096065135
+          ],
+          [
+            0.9894974221129775,
+            0.1339475536760656,
+            0.05434063393049847
+          ],
+          [
+            0.05356493724733402,
+            0.009390645387751789,
+            -0.9985202117518156
+          ]
+        ],
+        "inliers": 133,
+        "hull_fraction": 0.460250550111353,
+        "median_px": 3.1652378612292003
+      }
+    },
+    {
+      "frame": 95050,
+      "timestamp_us": 1645615051399920,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "max_pairs": 162,
+      "max_pnp_inliers": 127,
+      "verified_windows_and_rotations": 16,
+      "camera_pose": {
+        "enu_m": [
+          366132.75320471125,
+          5622262.626481491,
+          670.3437016808766
+        ],
+        "r_world_camera": [
+          [
+            -0.16776606120511095,
+            0.9857728289399613,
+            -0.010318838666658735
+          ],
+          [
+            0.9858013581362705,
+            0.16782778673386223,
+            0.005432890271088329
+          ],
+          [
+            0.00708738346694027,
+            -0.009260870570241187,
+            -0.9999320003239589
+          ]
+        ],
+        "inliers": 127,
+        "hull_fraction": 0.432280500780188,
+        "median_px": 2.9608625736366307
+      }
+    },
+    {
+      "frame": 95100,
+      "timestamp_us": 1645615052399917,
+      "cov_forest": 0.0,
+      "status": "ambiguous",
+      "max_pairs": 190,
+      "max_pnp_inliers": 141,
+      "verified_windows_and_rotations": 16,
+      "camera_pose": null
+    },
+    {
+      "frame": 95150,
+      "timestamp_us": 1645615053399916,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "max_pairs": 193,
+      "max_pnp_inliers": 152,
+      "verified_windows_and_rotations": 15,
+      "camera_pose": {
+        "enu_m": [
+          366058.8562393279,
+          5622257.111142099,
+          672.0960316851053
+        ],
+        "r_world_camera": [
+          [
+            -0.1423297947503761,
+            0.989816642397916,
+            0.002289969089680514
+          ],
+          [
+            0.9895347377373711,
+            0.14223302649951486,
+            0.024305739729953535
+          ],
+          [
+            0.023732516456284637,
+            0.005725434909604041,
+            -0.9997019491117081
+          ]
+        ],
+        "inliers": 152,
+        "hull_fraction": 0.520255375223011,
+        "median_px": 3.1904181605529756
+      }
+    },
+    {
+      "frame": 95200,
+      "timestamp_us": 1645615054399915,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "max_pairs": 190,
+      "max_pnp_inliers": 145,
+      "verified_windows_and_rotations": 11,
+      "camera_pose": {
+        "enu_m": [
+          366022.1980066953,
+          5622244.83132799,
+          672.101141743625
+        ],
+        "r_world_camera": [
+          [
+            -0.12410129611492748,
+            0.9922657718073868,
+            0.0027397813937380666
+          ],
+          [
+            0.9828989477787617,
+            0.12255029652002158,
+            0.13744483721936326
+          ],
+          [
+            0.13604604646220955,
+            0.019750010692277158,
+            -0.9905056336637653
+          ]
+        ],
+        "inliers": 145,
+        "hull_fraction": 0.5231225619954111,
+        "median_px": 3.0662478698768774
+      }
+    },
+    {
+      "frame": 95250,
+      "timestamp_us": 1645615055399934,
+      "cov_forest": 0.0,
+      "status": "ambiguous",
+      "max_pairs": 167,
+      "max_pnp_inliers": 115,
+      "verified_windows_and_rotations": 9,
+      "camera_pose": null
+    },
+    {
+      "frame": 95300,
+      "timestamp_us": 1645615056399932,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "max_pairs": 147,
+      "max_pnp_inliers": 113,
+      "verified_windows_and_rotations": 12,
+      "camera_pose": {
+        "enu_m": [
+          365944.4715592931,
+          5622224.467452836,
+          668.8313168826043
+        ],
+        "r_world_camera": [
+          [
+            -0.23688953169508442,
+            0.9706955853259956,
+            -0.04041571973757803
+          ],
+          [
+            0.9507846146274564,
+            0.24018103798711954,
+            0.19575925413412648
+          ],
+          [
+            0.19972973329227417,
+            0.007946673521227868,
+            -0.9798188016255577
+          ]
+        ],
+        "inliers": 113,
+        "hull_fraction": 0.37603941178557043,
+        "median_px": 3.0079943971330367
+      }
+    },
+    {
+      "frame": 95350,
+      "timestamp_us": 1645615057399938,
+      "cov_forest": 0.0,
+      "status": "ambiguous",
+      "max_pairs": 152,
+      "max_pnp_inliers": 112,
+      "verified_windows_and_rotations": 14,
+      "camera_pose": null
+    },
+    {
+      "frame": 95400,
+      "timestamp_us": 1645615058399938,
+      "cov_forest": 0.0,
+      "status": "ambiguous",
+      "max_pairs": 136,
+      "max_pnp_inliers": 109,
+      "verified_windows_and_rotations": 15,
+      "camera_pose": null
+    },
+    {
+      "frame": 95450,
+      "timestamp_us": 1645615059399942,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "max_pairs": 147,
+      "max_pnp_inliers": 114,
+      "verified_windows_and_rotations": 15,
+      "camera_pose": {
+        "enu_m": [
+          365840.4523408862,
+          5622190.303797905,
+          671.148140541651
+        ],
+        "r_world_camera": [
+          [
+            -0.3387360100594585,
+            0.9393691866093704,
+            -0.05332397901364812
+          ],
+          [
+            0.9089032170181256,
+            0.3413473660708868,
+            0.23953479448833614
+          ],
+          [
+            0.24321360484787913,
+            0.0326727244856795,
+            -0.9694223205041148
+          ]
+        ],
+        "inliers": 114,
+        "hull_fraction": 0.38134439065098685,
+        "median_px": 2.923485425558381
+      }
+    },
+    {
+      "frame": 95500,
+      "timestamp_us": 1645615060399950,
+      "cov_forest": 0.0,
+      "status": "ambiguous",
+      "max_pairs": 165,
+      "max_pnp_inliers": 129,
+      "verified_windows_and_rotations": 11,
+      "camera_pose": null
+    },
+    {
+      "frame": 95550,
+      "timestamp_us": 1645615061399940,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "max_pairs": 164,
+      "max_pnp_inliers": 117,
+      "verified_windows_and_rotations": 12,
+      "camera_pose": {
+        "enu_m": [
+          365767.94710131467,
+          5622160.643598155,
+          668.5868752269935
+        ],
+        "r_world_camera": [
+          [
+            -0.3989340113875842,
+            0.9110043713722934,
+            -0.10451167350484519
+          ],
+          [
+            0.8779717967768289,
+            0.41236337260661327,
+            0.24315010383910185
+          ],
+          [
+            0.26460759366026804,
+            0.0052425445226382955,
+            -0.9643419191885473
+          ]
+        ],
+        "inliers": 117,
+        "hull_fraction": 0.3696847226470448,
+        "median_px": 2.638591771821135
+      }
+    },
+    {
+      "frame": 95600,
+      "timestamp_us": 1645615062399960,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "max_pairs": 176,
+      "max_pnp_inliers": 117,
+      "verified_windows_and_rotations": 16,
+      "camera_pose": {
+        "enu_m": [
+          365734.51520381315,
+          5622138.6043853285,
+          668.2919528159396
+        ],
+        "r_world_camera": [
+          [
+            -0.4562785355976492,
+            0.8847857468601843,
+            -0.09467882606967001
+          ],
+          [
+            0.8581197916482013,
+            0.46567152312132654,
+            0.2162879001135099
+          ],
+          [
+            0.23545768438195516,
+            0.01744175183088144,
+            -0.971728081388285
+          ]
+        ],
+        "inliers": 117,
+        "hull_fraction": 0.4676423340303489,
+        "median_px": 2.702574624508609
+      }
+    },
+    {
+      "frame": 95650,
+      "timestamp_us": 1645615063399936,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "max_pairs": 146,
+      "max_pnp_inliers": 99,
+      "verified_windows_and_rotations": 16,
+      "camera_pose": {
+        "enu_m": [
+          365710.6718240819,
+          5622131.565912751,
+          667.9444337742165
+        ],
+        "r_world_camera": [
+          [
+            -0.48356405568829347,
+            0.8649093496530342,
+            -0.1345273984326396
+          ],
+          [
+            0.841743313838833,
+            0.5016486559075328,
+            0.19954152358290106
+          ],
+          [
+            0.24007081799733337,
+            -0.01674642973683821,
+            -0.9706109207283629
+          ]
+        ],
+        "inliers": 99,
+        "hull_fraction": 0.445088974778821,
+        "median_px": 3.360656721008268
+      }
+    }
+  ]
+}

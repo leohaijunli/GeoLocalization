@@ -1,0 +1,622 @@
+{
+  "schema": "ltc-forest-scores-v1",
+  "campaign": "2022-02-23-11-45-35",
+  "horizontal_crs": "EPSG:25832",
+  "case": "random-urban01",
+  "horizontal_target": "body position, compared to the publisher's RTK-GNSS/INS reference",
+  "frozen_visual": {
+    "file": "ltc-terrain-random-urban01-pnp10-visual.json",
+    "sha256": "a9d9be7e600e264b5f3b4a15cf4ec264e9a4c09a6641cd5dd7a2f0254fdc875b"
+  },
+  "frozen_trajectories_sha256": "7d504eaddf0296dbd9762d75e0dd701ed41cad80a92992f96467067c5affe2e0",
+  "code_sha256": "e7fdaaa45027d25cb0bf3c04b09cde1ec4daeeece1d1b25124bf2d37e865ff2f",
+  "reference": {
+    "url": "https://ltc.cvg.cit.tum.de/2022-02-23-11-45-35/ins.csv",
+    "source_bytes": 290361007,
+    "etag": "\"114e8eaf-654edb51fb3c0\"",
+    "normalized_slice_sha256": "2a992320e07df1ea3c4432030f05ff2a0e8c59d24d543669516df0f8529968e0",
+    "source_rows_with_margins": 2606,
+    "stated_status_type_at_camera_times": {
+      "4": 14
+    },
+    "max_reference_step_us": 5000,
+    "max_camera_to_nearest_reference_us": 85,
+    "median_stated_horizontal_axis_std_m": [
+      0.053,
+      0.057
+    ],
+    "reference_sampled_path_length_m": 487.88580876719453
+  },
+  "window_coverage_is_counted_for_all_frames": true,
+  "map_match_status_counts": {
+    "visual_fix": 9,
+    "ambiguous": 5
+  },
+  "natural": {
+    "summary": {
+      "visual_en_m": {
+        "outputs": 9,
+        "samples": 14,
+        "output_fraction": 0.6428571428571429,
+        "horizontal_error_on_outputs": {
+          "median_m": 4.262443253496901,
+          "rmse_m": 7.364613636971215,
+          "p95_m": 12.019764532700087,
+          "max_m": 12.069737802202642
+        },
+        "within_m_all_samples": {
+          "5": 5,
+          "10": 6,
+          "25": 9
+        }
+      },
+      "constant_velocity_en_m": {
+        "outputs": 14,
+        "samples": 14,
+        "output_fraction": 1.0,
+        "horizontal_error_on_outputs": {
+          "median_m": 5.191198552441801,
+          "rmse_m": 9.11790461406835,
+          "p95_m": 16.00851238071907,
+          "max_m": 23.32337945510673
+        },
+        "within_m_all_samples": {
+          "5": 7,
+          "10": 10,
+          "25": 14
+        }
+      },
+      "vision_imu_en_m": {
+        "outputs": 14,
+        "samples": 14,
+        "output_fraction": 1.0,
+        "horizontal_error_on_outputs": {
+          "median_m": 5.444277942279495,
+          "rmse_m": 8.872989832416158,
+          "p95_m": 15.979563115505485,
+          "max_m": 23.240667268782204
+        },
+        "within_m_all_samples": {
+          "5": 6,
+          "10": 11,
+          "25": 14
+        }
+      }
+    },
+    "fusion_status_counts": {
+      "visual_seed": 1,
+      "initialized": 1,
+      "imu_only": 5,
+      "vision_imu": 7
+    },
+    "on_shared_visual_timestamps": {
+      "samples": 9,
+      "visual_en_m": {
+        "median_m": 4.262443253496901,
+        "rmse_m": 7.364613636971215,
+        "p95_m": 12.019764532700087,
+        "max_m": 12.069737802202642
+      },
+      "vision_imu_en_m": {
+        "median_m": 4.117055290903308,
+        "rmse_m": 6.898328644084808,
+        "p95_m": 12.024368207943702,
+        "max_m": 12.069737802202642
+      }
+    },
+    "imu_only_vs_constant_velocity": {
+      "samples": 5,
+      "constant_velocity_en_m": {
+        "median_m": 6.4649923736296415,
+        "rmse_m": 11.625564739149,
+        "p95_m": 20.404787287997667,
+        "max_m": 23.32337945510673
+      },
+      "vision_imu_en_m": {
+        "median_m": 5.747688679315549,
+        "rmse_m": 11.609796184171698,
+        "p95_m": 20.19953207723512,
+        "max_m": 23.240667268782204
+      }
+    },
+    "imu_only_errors": {
+      "median_m": 5.747688679315549,
+      "rmse_m": 11.609796184171698,
+      "p95_m": 20.19953207723512,
+      "max_m": 23.240667268782204
+    },
+    "largest_imu_only_age_s": 2.000006000000001,
+    "rows": [
+      {
+        "frame": 95000,
+        "timestamp_us": 1645615050399924,
+        "t_s": 0.0,
+        "fusion_status": "visual_seed",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 12.069737802202642,
+          "constant_velocity_en_m": 12.069737802202642,
+          "vision_imu_en_m": 12.069737802202642
+        }
+      },
+      {
+        "frame": 95050,
+        "timestamp_us": 1645615051399920,
+        "t_s": 0.999996,
+        "fusion_status": "initialized",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 6.119953851386701,
+          "constant_velocity_en_m": 6.119953851386701,
+          "vision_imu_en_m": 6.119953851386701
+        }
+      },
+      {
+        "frame": 95100,
+        "timestamp_us": 1645615052399917,
+        "t_s": 1.999993,
+        "fusion_status": "imu_only",
+        "visual_withheld": false,
+        "map_match_status": "ambiguous",
+        "imu_age_s": 0.9999969999999999,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 23.32337945510673,
+          "vision_imu_en_m": 23.240667268782204
+        }
+      },
+      {
+        "frame": 95150,
+        "timestamp_us": 1645615053399916,
+        "t_s": 2.9999919999999998,
+        "fusion_status": "vision_imu",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 10.107831814254194,
+          "constant_velocity_en_m": 10.107831814254194,
+          "vision_imu_en_m": 11.956313816555294
+        }
+      },
+      {
+        "frame": 95200,
+        "timestamp_us": 1645615054399915,
+        "t_s": 3.9999909999999996,
+        "fusion_status": "vision_imu",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 3.497158947277509,
+          "constant_velocity_en_m": 3.497158947277509,
+          "vision_imu_en_m": 7.39129664663874
+        }
+      },
+      {
+        "frame": 95250,
+        "timestamp_us": 1645615055399934,
+        "t_s": 5.00001,
+        "fusion_status": "imu_only",
+        "visual_withheld": false,
+        "map_match_status": "ambiguous",
+        "imu_age_s": 1.000019,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 3.3099002443314953,
+          "vision_imu_en_m": 8.034991311046786
+        }
+      },
+      {
+        "frame": 95300,
+        "timestamp_us": 1645615056399932,
+        "t_s": 6.000007999999999,
+        "fusion_status": "vision_imu",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 4.262443253496901,
+          "constant_velocity_en_m": 4.262443253496901,
+          "vision_imu_en_m": 1.1124957708840628
+        }
+      },
+      {
+        "frame": 95350,
+        "timestamp_us": 1645615057399938,
+        "t_s": 7.000013999999999,
+        "fusion_status": "imu_only",
+        "visual_withheld": false,
+        "map_match_status": "ambiguous",
+        "imu_age_s": 1.000006,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 6.4649923736296415,
+          "vision_imu_en_m": 3.1277301589039257
+        }
+      },
+      {
+        "frame": 95400,
+        "timestamp_us": 1645615058399938,
+        "t_s": 8.000014,
+        "fusion_status": "imu_only",
+        "visual_withheld": false,
+        "map_match_status": "ambiguous",
+        "imu_age_s": 2.000006000000001,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 8.730418619561434,
+          "vision_imu_en_m": 5.747688679315549
+        }
+      },
+      {
+        "frame": 95450,
+        "timestamp_us": 1645615059399942,
+        "t_s": 9.000017999999999,
+        "fusion_status": "vision_imu",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 2.452700806774136,
+          "constant_velocity_en_m": 2.452700806774136,
+          "vision_imu_en_m": 3.278641537469526
+        }
+      },
+      {
+        "frame": 95500,
+        "timestamp_us": 1645615060399950,
+        "t_s": 10.000026,
+        "fusion_status": "imu_only",
+        "visual_withheld": false,
+        "map_match_status": "ambiguous",
+        "imu_age_s": 1.0000080000000011,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 1.678384050963355,
+          "vision_imu_en_m": 5.140867205243441
+        }
+      },
+      {
+        "frame": 95550,
+        "timestamp_us": 1645615061399940,
+        "t_s": 11.000015999999999,
+        "fusion_status": "vision_imu",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 2.540831912469129,
+          "constant_velocity_en_m": 2.540831912469129,
+          "vision_imu_en_m": 3.057487072206872
+        }
+      },
+      {
+        "frame": 95600,
+        "timestamp_us": 1645615062399960,
+        "t_s": 12.000036,
+        "fusion_status": "vision_imu",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 4.157964357226077,
+          "constant_velocity_en_m": 4.157964357226077,
+          "vision_imu_en_m": 4.117055290903308
+        }
+      },
+      {
+        "frame": 95650,
+        "timestamp_us": 1645615063399936,
+        "t_s": 13.000012,
+        "fusion_status": "vision_imu",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 11.944804628446253,
+          "constant_velocity_en_m": 11.944804628446253,
+          "vision_imu_en_m": 3.046280050175852
+        }
+      }
+    ]
+  },
+  "controlled_blackout": {
+    "summary": {
+      "visual_en_m": {
+        "outputs": 7,
+        "samples": 14,
+        "output_fraction": 0.5,
+        "horizontal_error_on_outputs": {
+          "median_m": 6.119953851386701,
+          "rmse_m": 8.141197195744,
+          "p95_m": 12.032257850075725,
+          "max_m": 12.069737802202642
+        },
+        "within_m_all_samples": {
+          "5": 3,
+          "10": 4,
+          "25": 7
+        }
+      },
+      "constant_velocity_en_m": {
+        "outputs": 13,
+        "samples": 14,
+        "output_fraction": 0.9285714285714286,
+        "horizontal_error_on_outputs": {
+          "median_m": 9.362737457269512,
+          "rmse_m": 10.259481324409528,
+          "p95_m": 16.57119446336426,
+          "max_m": 23.32337945510673
+        },
+        "within_m_all_samples": {
+          "5": 4,
+          "10": 8,
+          "25": 13
+        }
+      },
+      "vision_imu_en_m": {
+        "outputs": 13,
+        "samples": 14,
+        "output_fraction": 0.9285714285714286,
+        "horizontal_error_on_outputs": {
+          "median_m": 8.424430425887918,
+          "rmse_m": 10.28118348933401,
+          "p95_m": 16.538109588834452,
+          "max_m": 23.240667268782204
+        },
+        "within_m_all_samples": {
+          "5": 2,
+          "10": 10,
+          "25": 13
+        }
+      }
+    },
+    "fusion_status_counts": {
+      "visual_seed": 2,
+      "initialized": 2,
+      "imu_only": 6,
+      "vision_imu": 3,
+      "no_position": 1
+    },
+    "on_shared_visual_timestamps": {
+      "samples": 7,
+      "visual_en_m": {
+        "median_m": 6.119953851386701,
+        "rmse_m": 8.141197195744,
+        "p95_m": 12.032257850075725,
+        "max_m": 12.069737802202642
+      },
+      "vision_imu_en_m": {
+        "median_m": 7.39129664663874,
+        "rmse_m": 8.200356248217767,
+        "p95_m": 12.035710606508438,
+        "max_m": 12.069737802202642
+      }
+    },
+    "imu_only_vs_constant_velocity": {
+      "samples": 6,
+      "constant_velocity_en_m": {
+        "median_m": 9.581798202343217,
+        "rmse_m": 12.277260817848534,
+        "p95_m": 20.093414676793167,
+        "max_m": 23.32337945510673
+      },
+      "vision_imu_en_m": {
+        "median_m": 8.664392280440735,
+        "rmse_m": 12.270660421331689,
+        "p95_m": 19.63248379886386,
+        "max_m": 23.240667268782204
+      }
+    },
+    "imu_only_errors": {
+      "median_m": 8.664392280440735,
+      "rmse_m": 12.270660421331689,
+      "p95_m": 19.63248379886386,
+      "max_m": 23.240667268782204
+    },
+    "largest_imu_only_age_s": 5.000026999999999,
+    "rows": [
+      {
+        "frame": 95000,
+        "timestamp_us": 1645615050399924,
+        "t_s": 0.0,
+        "fusion_status": "visual_seed",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 12.069737802202642,
+          "constant_velocity_en_m": 12.069737802202642,
+          "vision_imu_en_m": 12.069737802202642
+        }
+      },
+      {
+        "frame": 95050,
+        "timestamp_us": 1645615051399920,
+        "t_s": 0.999996,
+        "fusion_status": "initialized",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 6.119953851386701,
+          "constant_velocity_en_m": 6.119953851386701,
+          "vision_imu_en_m": 6.119953851386701
+        }
+      },
+      {
+        "frame": 95100,
+        "timestamp_us": 1645615052399917,
+        "t_s": 1.999993,
+        "fusion_status": "imu_only",
+        "visual_withheld": false,
+        "map_match_status": "ambiguous",
+        "imu_age_s": 0.9999969999999999,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 23.32337945510673,
+          "vision_imu_en_m": 23.240667268782204
+        }
+      },
+      {
+        "frame": 95150,
+        "timestamp_us": 1645615053399916,
+        "t_s": 2.9999919999999998,
+        "fusion_status": "vision_imu",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 10.107831814254194,
+          "constant_velocity_en_m": 10.107831814254194,
+          "vision_imu_en_m": 11.956313816555294
+        }
+      },
+      {
+        "frame": 95200,
+        "timestamp_us": 1645615054399915,
+        "t_s": 3.9999909999999996,
+        "fusion_status": "vision_imu",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 3.497158947277509,
+          "constant_velocity_en_m": 3.497158947277509,
+          "vision_imu_en_m": 7.39129664663874
+        }
+      },
+      {
+        "frame": 95250,
+        "timestamp_us": 1645615055399934,
+        "t_s": 5.00001,
+        "fusion_status": "imu_only",
+        "visual_withheld": false,
+        "map_match_status": "ambiguous",
+        "imu_age_s": 1.000019,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 3.3099002443314953,
+          "vision_imu_en_m": 8.034991311046786
+        }
+      },
+      {
+        "frame": 95300,
+        "timestamp_us": 1645615056399932,
+        "t_s": 6.000007999999999,
+        "fusion_status": "imu_only",
+        "visual_withheld": true,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 2.0000169999999997,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 7.582902214739045,
+          "vision_imu_en_m": 8.540221388827435
+        }
+      },
+      {
+        "frame": 95350,
+        "timestamp_us": 1645615057399938,
+        "t_s": 7.000013999999999,
+        "fusion_status": "imu_only",
+        "visual_withheld": true,
+        "map_match_status": "ambiguous",
+        "imu_age_s": 3.0000229999999997,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 9.800858947416922,
+          "vision_imu_en_m": 8.80793338910882
+        }
+      },
+      {
+        "frame": 95400,
+        "timestamp_us": 1645615058399938,
+        "t_s": 8.000014,
+        "fusion_status": "imu_only",
+        "visual_withheld": true,
+        "map_match_status": "ambiguous",
+        "imu_age_s": 4.0000230000000006,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 10.403520341852486,
+          "vision_imu_en_m": 8.788563172054035
+        }
+      },
+      {
+        "frame": 95450,
+        "timestamp_us": 1645615059399942,
+        "t_s": 9.000017999999999,
+        "fusion_status": "imu_only",
+        "visual_withheld": true,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 5.000026999999999,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": 9.362737457269512,
+          "vision_imu_en_m": 8.424430425887918
+        }
+      },
+      {
+        "frame": 95500,
+        "timestamp_us": 1645615060399950,
+        "t_s": 10.000026,
+        "fusion_status": "no_position",
+        "visual_withheld": false,
+        "map_match_status": "ambiguous",
+        "imu_age_s": null,
+        "errors_m": {
+          "visual_en_m": null,
+          "constant_velocity_en_m": null,
+          "vision_imu_en_m": null
+        }
+      },
+      {
+        "frame": 95550,
+        "timestamp_us": 1645615061399940,
+        "t_s": 11.000015999999999,
+        "fusion_status": "visual_seed",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 2.540831912469129,
+          "constant_velocity_en_m": 2.540831912469129,
+          "vision_imu_en_m": 2.540831912469129
+        }
+      },
+      {
+        "frame": 95600,
+        "timestamp_us": 1645615062399960,
+        "t_s": 12.000036,
+        "fusion_status": "initialized",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 4.157964357226077,
+          "constant_velocity_en_m": 4.157964357226077,
+          "vision_imu_en_m": 4.157964357226077
+        }
+      },
+      {
+        "frame": 95650,
+        "timestamp_us": 1645615063399936,
+        "t_s": 13.000012,
+        "fusion_status": "vision_imu",
+        "visual_withheld": false,
+        "map_match_status": "visual_fix",
+        "imu_age_s": 0.0,
+        "errors_m": {
+          "visual_en_m": 11.944804628446253,
+          "constant_velocity_en_m": 11.944804628446253,
+          "vision_imu_en_m": 8.139981070298553
+        }
+      }
+    ]
+  }
+}

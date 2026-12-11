@@ -1,0 +1,233 @@
+{
+  "schema": "ltc-vision-imu-replay-v1",
+  "fps": 24,
+  "size": [
+    1920,
+    1080
+  ],
+  "method": "vision + IMU fused positions; 20-inlier visual baseline; RTK is scoring only",
+  "cases": {
+    "forest": {
+      "file": "ltc-forest-vision-imu.en.mp4",
+      "terrain": "forest",
+      "case": "forest02",
+      "campaign": "2022-06-14-10-16-48",
+      "sample_group": "summer follow-up",
+      "size": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "frames": 372,
+      "duration_s": 15.5,
+      "method": "vision + IMU (fused 20-inlier baseline)",
+      "query_frames": [
+        341800,
+        341850,
+        341900,
+        341950,
+        342000,
+        342050,
+        342100,
+        342150,
+        342200,
+        342250,
+        342300,
+        342350,
+        342400,
+        342450
+      ],
+      "status_counts": {
+        "ambiguous": 2,
+        "visual_fix": 12
+      },
+      "summary": {
+        "outputs": 14,
+        "samples": 14,
+        "output_fraction": 1.0,
+        "horizontal_error_on_outputs": {
+          "median_m": 6.913101335324129,
+          "rmse_m": 6.33994363791951,
+          "p95_m": 8.716636652707747,
+          "max_m": 9.528229799692093
+        },
+        "within_m_all_samples": {
+          "5": 6,
+          "10": 14,
+          "25": 14
+        }
+      },
+      "sha256": "8d1da718cd7feb3e85b6da9f5b4730c3b7237a5c49c155584068d0d05d00082b",
+      "trajectory_sha256": "084322ebb1e12c8f8f554af9bcca6161cdb387521e77834449194f158b0ddf56",
+      "scores_sha256": "17f27a3a90c907455186aa380362dc7850c638b4be2795e18595e76d8eb2acfc",
+      "map_sha256": "4013d45c4b0d505bf06ea3b625e12d1460612130488e221ff7fee917e89c7508",
+      "ins_slice_sha256": "7b6b379d89038534b0c73fee41c7d44a741e5f1ff91dd8348337e8735a948abc"
+    },
+    "suburb": {
+      "file": "ltc-suburb-vision-imu.en.mp4",
+      "terrain": "suburb",
+      "case": "suburb01",
+      "campaign": "2024-01-29-12-31-01",
+      "sample_group": "initial control",
+      "size": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "frames": 372,
+      "duration_s": 15.5,
+      "method": "vision + IMU (fused 20-inlier baseline)",
+      "query_frames": [
+        177300,
+        177350,
+        177400,
+        177450,
+        177500,
+        177550,
+        177600,
+        177650,
+        177700,
+        177750,
+        177800,
+        177850,
+        177900,
+        177950
+      ],
+      "status_counts": {
+        "visual_fix": 14
+      },
+      "summary": {
+        "outputs": 14,
+        "samples": 14,
+        "output_fraction": 1.0,
+        "horizontal_error_on_outputs": {
+          "median_m": 2.328257052057734,
+          "rmse_m": 2.794969992833547,
+          "p95_m": 4.486922016883749,
+          "max_m": 4.773144543960477
+        },
+        "within_m_all_samples": {
+          "5": 14,
+          "10": 14,
+          "25": 14
+        }
+      },
+      "sha256": "b3a2272a6ab551c9eb0fcc8f5b26d87e8b1310922473c9807d178888293b7d88",
+      "trajectory_sha256": "044b408d0bf02bacdebbe4064008751c410fd2136e50f482e53fcff148f1d820",
+      "scores_sha256": "c7b82b707ac48c020492c1df173c8e66f942336a5e6995d94dbb326c1ffc40e7",
+      "map_sha256": "f08b3a8f63a675dc172515c96e5dacc771430ccfcfbc643714296cf080bfdafa",
+      "ins_slice_sha256": "b85c0248372baa1228b8a24373d9d7b114265b5bae515484a3fb69d4c4135b62"
+    },
+    "urban": {
+      "file": "ltc-urban-vision-imu.en.mp4",
+      "terrain": "urban",
+      "case": "urban01",
+      "campaign": "2024-01-29-12-31-01",
+      "sample_group": "initial control",
+      "size": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "frames": 372,
+      "duration_s": 15.5,
+      "method": "vision + IMU (fused 20-inlier baseline)",
+      "query_frames": [
+        166400,
+        166450,
+        166500,
+        166550,
+        166600,
+        166650,
+        166700,
+        166750,
+        166800,
+        166850,
+        166900,
+        166950,
+        167000,
+        167050
+      ],
+      "status_counts": {
+        "visual_fix": 14
+      },
+      "summary": {
+        "outputs": 14,
+        "samples": 14,
+        "output_fraction": 1.0,
+        "horizontal_error_on_outputs": {
+          "median_m": 2.0896207682390138,
+          "rmse_m": 2.35821268526375,
+          "p95_m": 3.711812658185076,
+          "max_m": 4.406984917682475
+        },
+        "within_m_all_samples": {
+          "5": 14,
+          "10": 14,
+          "25": 14
+        }
+      },
+      "sha256": "a7e68df42400e5d876a40409b71a4532fe065b81b90e855e1af9fd7638b1974d",
+      "trajectory_sha256": "74fcf628884ba76d820f4b825b3f6d712f0bde9a2c03b8b7a463efb926beb79a",
+      "scores_sha256": "5b28daa5233aaf0565fe0c51b9c59b9df515561864d4d10be3ba0942a23c9c17",
+      "map_sha256": "944a43d950ecaecaf7e2e7fe5bc9698af54d99b778684d4a04e8c71b9004d71c",
+      "ins_slice_sha256": "e7674bcf874603a02b99ec9a2a3e908ac4e6edac4861c084d69d819831d72a01"
+    },
+    "water": {
+      "file": "ltc-water-vision-imu.en.mp4",
+      "terrain": "water",
+      "case": "random-water01",
+      "campaign": "2022-02-23-11-45-35",
+      "sample_group": "random sample",
+      "size": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "frames": 372,
+      "duration_s": 15.5,
+      "method": "vision + IMU (fused 20-inlier baseline)",
+      "query_frames": [
+        75100,
+        75150,
+        75200,
+        75250,
+        75300,
+        75350,
+        75400,
+        75450,
+        75500,
+        75550,
+        75600,
+        75650,
+        75700,
+        75750
+      ],
+      "status_counts": {
+        "no_match": 11,
+        "visual_fix": 3
+      },
+      "summary": {
+        "outputs": 7,
+        "samples": 14,
+        "output_fraction": 0.5,
+        "horizontal_error_on_outputs": {
+          "median_m": 63.017477592121736,
+          "rmse_m": 80.1504839082079,
+          "p95_m": 129.19407484672422,
+          "max_m": 136.60009677401732
+        },
+        "within_m_all_samples": {
+          "5": 0,
+          "10": 0,
+          "25": 2
+        }
+      },
+      "sha256": "9dd564f6248c7cb8e626dd2d440d367a898061fd795504038bca08407468c6a5",
+      "trajectory_sha256": "1ecda4e164c74f6c28b9cf6396466e3f432a7c86190cb2f8a3e77ef145526db8",
+      "scores_sha256": "15f34f73e6e4f7eb0b425158b30a112f4dad8ef85aad7b553875e1fc9db37aff",
+      "map_sha256": "0434f64007af6473d84c530b10636f4e6e6fdf828493f3510494ef5ec083228a",
+      "ins_slice_sha256": "2486b79256b886a8383e9c8ffe09eaa0731c1eccb4240239e1a50c8ad7284122"
+    }
+  }
+}

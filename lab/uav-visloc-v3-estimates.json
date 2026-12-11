@@ -1,0 +1,1163 @@
+{
+  "schema": "trailfix-uav-visloc-estimates-v1",
+  "dataset": "https://doi.org/10.5281/zenodo.24442075",
+  "scope": "Independent single frames; search all windows in the known flight map only",
+  "method": {
+    "window_px": 1600,
+    "stride_px": 1000,
+    "query_factors": [
+      1.0,
+      0.66,
+      0.42,
+      0.28,
+      0.19,
+      0.13,
+      0.09
+    ],
+    "sift_features_query_map": [
+      3000,
+      6000
+    ],
+    "sift_contrast": 0.021,
+    "descriptor_ratio": 0.77,
+    "flann_kd_trees": 4,
+    "flann_checks": 48,
+    "ambiguity_inlier_fraction": 0.72,
+    "seed": 43,
+    "min_inliers": 20,
+    "min_inlier_ratio": 0.3,
+    "min_frame_hull_coverage": 0.1,
+    "max_median_residual_px": 2.5,
+    "output": "Image center, only inside the winning inlier hull and valid map pixels",
+    "opencv": "4.12.0",
+    "numpy": "2.2.6",
+    "code_sha256": {
+      "uav_visloc_check.py": "4dc86cc839f18ae6441dc9a0c5aceacd3e22d10c156f5b46d875c1009b16c4a9",
+      "matching.py": "bb7f7bac46caac7c4cba94301da4b6934cf77dda0328ffe76b73f50306106530"
+    }
+  },
+  "flights": {
+    "10": {
+      "archive": {
+        "file": "10.zip",
+        "bytes": 138104294,
+        "sha256": "f0cba55339b4357d3c5ca3e6dfc7f7552c5afe61fab7b4acc6c1937004440ae5"
+      },
+      "reference": {
+        "tiles": 540,
+        "encoding": "TIFF (JPG suffix)",
+        "tile_wh": [
+          470,
+          470
+        ],
+        "mosaic_wh": [
+          6580,
+          4935
+        ],
+        "valid_pixel_fraction": 1.0,
+        "edge_lonlat": [
+          115.7763559999999,
+          40.355092999999954
+        ],
+        "degrees_per_px_xy": [
+          2.6823904140753466e-06,
+          -2.6822926925334667e-06
+        ],
+        "max_csv_residual_deg": 1.2789769243681803e-13,
+        "windows": 30,
+        "indexed_windows": 30
+      },
+      "query_wh": [
+        [
+          1414,
+          1414
+        ]
+      ],
+      "rows": [
+        {
+          "frame": "10_0001.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0002.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0003.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0004.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0005.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0006.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0007.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0008.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0009.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0010.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0011.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0012.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0013.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0014.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0015.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0016.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0017.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0018.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0019.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0020.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0021.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0022.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0023.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0024.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0025.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0026.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0027.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0028.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0029.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0030.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0031.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0032.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0033.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0034.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0035.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0036.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0037.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0038.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0039.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0040.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0041.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0042.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0043.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0044.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0045.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0046.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0047.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0048.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0049.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0050.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0051.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0052.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0053.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0054.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0055.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0056.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0057.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0058.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0059.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0060.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0061.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0062.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0063.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0064.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0065.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0066.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0067.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0068.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0069.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0070.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0071.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0072.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0073.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0074.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0075.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0076.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0077.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0078.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0079.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0080.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0081.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0082.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0083.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0084.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0085.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0086.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0087.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0088.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0089.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0090.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0091.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0092.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0093.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0094.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0095.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0096.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0097.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0098.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0099.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0100.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0101.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0102.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0103.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0104.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0105.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0106.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0107.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0108.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0109.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0110.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0111.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0112.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0113.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0114.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0115.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0116.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0117.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0118.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0119.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0120.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0121.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0122.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0123.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0124.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0125.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0126.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0127.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0128.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0129.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0130.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0131.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0132.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0133.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0134.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0135.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0136.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0137.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0138.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0139.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0140.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0141.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0142.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0143.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "10_0144.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        }
+      ]
+    },
+    "18": {
+      "archive": {
+        "file": "18.zip",
+        "bytes": 16074612,
+        "sha256": "b7ecd2eb7e515a9e743e81455ae8500ce84ff7d0ee3a9f7fe85a842133a4e913"
+      },
+      "reference": {
+        "tiles": 48,
+        "encoding": "TIFF (JPG suffix)",
+        "tile_wh": [
+          270,
+          270
+        ],
+        "mosaic_wh": [
+          3375,
+          405
+        ],
+        "valid_pixel_fraction": 1.0,
+        "edge_lonlat": [
+          115.79106499999999,
+          40.34031200000001
+        ],
+        "degrees_per_px_xy": [
+          2.682414698161514e-06,
+          -3.0596205962014952e-06
+        ],
+        "max_csv_residual_deg": 1.4210854715202004e-14,
+        "windows": 3,
+        "indexed_windows": 3
+      },
+      "query_wh": [
+        [
+          1414,
+          1414
+        ]
+      ],
+      "rows": [
+        {
+          "frame": "18_0001.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0002.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0003.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0004.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0005.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0006.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0007.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0008.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0009.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0010.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0011.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0012.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0013.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0014.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0015.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0016.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0017.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0018.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0019.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0020.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0021.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0022.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0023.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0024.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0025.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0026.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0027.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0028.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0029.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        },
+        {
+          "frame": "18_0030.JPG",
+          "status": "no_match",
+          "estimate_lonlat": null,
+          "map_center_xy": null
+        }
+      ]
+    }
+  }
+}

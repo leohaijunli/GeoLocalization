@@ -1,0 +1,1518 @@
+{
+  "schema": "trailfix-uav-visloc-scores-v1",
+  "dataset": "https://doi.org/10.5281/zenodo.24442075",
+  "frozen_estimates": {
+    "file": "uav-visloc-v3-estimates.json",
+    "sha256": "1803033b91ebdcdf5a7ef7a342bf89b5633bf3a2d64106e8d9c5790de44447c9"
+  },
+  "scoring": "WGS84 ellipsoidal horizontal distance to the publisher's frame coordinates",
+  "threshold_denominator": "all query frames, including ones with no estimate",
+  "pyproj": "3.7.1",
+  "code_sha256": "1756088c308d4e2689a0f1e2eae3bbdc97eda118367123fdf41caf0ccb7da0a2",
+  "flights": {
+    "10": {
+      "reference_labels": {
+        "member": "10/10-UAV-coordinates.csv",
+        "sha256": "ce50a5628d75d9de3ae6a896e07f5169b590cd6419ac3ecce662027084fd16f8"
+      },
+      "summary": {
+        "frames": 144,
+        "status_counts": {
+          "candidate": 0,
+          "no_match": 144,
+          "ambiguous": 0,
+          "unsupported_center": 0
+        },
+        "output_fraction": 0.0,
+        "no_output_fraction": 1.0,
+        "labels_in_map_extent": 144,
+        "horizontal_error_m_on_outputs": null,
+        "within_m_inclusive": {
+          "5": {
+            "count": 0,
+            "fraction_of_all_frames": 0.0
+          },
+          "10": {
+            "count": 0,
+            "fraction_of_all_frames": 0.0
+          },
+          "25": {
+            "count": 0,
+            "fraction_of_all_frames": 0.0
+          },
+          "50": {
+            "count": 0,
+            "fraction_of_all_frames": 0.0
+          }
+        },
+        "outputs_over_50m": 0
+      },
+      "rows": [
+        {
+          "frame": "10_0001.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0002.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0003.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0004.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0005.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0006.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0007.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0008.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0009.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0010.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0011.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0012.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0013.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0014.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0015.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0016.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0017.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0018.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0019.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0020.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0021.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0022.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0023.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0024.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0025.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0026.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0027.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0028.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0029.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0030.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0031.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0032.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0033.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0034.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0035.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0036.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0037.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0038.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0039.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0040.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0041.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0042.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0043.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0044.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0045.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0046.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0047.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0048.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0049.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0050.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0051.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0052.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0053.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0054.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0055.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0056.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0057.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0058.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0059.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0060.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0061.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0062.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0063.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0064.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0065.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0066.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0067.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0068.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0069.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0070.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0071.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0072.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0073.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0074.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0075.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0076.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0077.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0078.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0079.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0080.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0081.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0082.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0083.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0084.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0085.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0086.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0087.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0088.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0089.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0090.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0091.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0092.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0093.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0094.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0095.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0096.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0097.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0098.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0099.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0100.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0101.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0102.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0103.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0104.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0105.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0106.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0107.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0108.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0109.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0110.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0111.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0112.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0113.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0114.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0115.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0116.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0117.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0118.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0119.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0120.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0121.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0122.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0123.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0124.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0125.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0126.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0127.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0128.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0129.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0130.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0131.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0132.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0133.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0134.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0135.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0136.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0137.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0138.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0139.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0140.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0141.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0142.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0143.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "10_0144.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        }
+      ]
+    },
+    "18": {
+      "reference_labels": {
+        "member": "18/18-UAV-coordinates.csv",
+        "sha256": "8433812d24ef85378f3d29d975018a23a6acd4137798c5ab5a0ba5d9579d849b"
+      },
+      "summary": {
+        "frames": 30,
+        "status_counts": {
+          "candidate": 0,
+          "no_match": 30,
+          "ambiguous": 0,
+          "unsupported_center": 0
+        },
+        "output_fraction": 0.0,
+        "no_output_fraction": 1.0,
+        "labels_in_map_extent": 30,
+        "horizontal_error_m_on_outputs": null,
+        "within_m_inclusive": {
+          "5": {
+            "count": 0,
+            "fraction_of_all_frames": 0.0
+          },
+          "10": {
+            "count": 0,
+            "fraction_of_all_frames": 0.0
+          },
+          "25": {
+            "count": 0,
+            "fraction_of_all_frames": 0.0
+          },
+          "50": {
+            "count": 0,
+            "fraction_of_all_frames": 0.0
+          }
+        },
+        "outputs_over_50m": 0
+      },
+      "rows": [
+        {
+          "frame": "18_0001.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0002.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0003.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0004.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0005.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0006.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0007.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0008.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0009.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0010.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0011.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0012.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0013.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0014.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0015.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0016.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0017.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0018.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0019.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0020.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0021.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0022.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0023.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0024.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0025.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0026.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0027.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0028.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0029.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        },
+        {
+          "frame": "18_0030.JPG",
+          "status": "no_match",
+          "label_in_map_extent": true,
+          "horizontal_error_m": null,
+          "east_error_m": null,
+          "north_error_m": null
+        }
+      ]
+    }
+  },
+  "combined": {
+    "frames": 174,
+    "status_counts": {
+      "candidate": 0,
+      "no_match": 174,
+      "ambiguous": 0,
+      "unsupported_center": 0
+    },
+    "output_fraction": 0.0,
+    "no_output_fraction": 1.0,
+    "labels_in_map_extent": 174,
+    "horizontal_error_m_on_outputs": null,
+    "within_m_inclusive": {
+      "5": {
+        "count": 0,
+        "fraction_of_all_frames": 0.0
+      },
+      "10": {
+        "count": 0,
+        "fraction_of_all_frames": 0.0
+      },
+      "25": {
+        "count": 0,
+        "fraction_of_all_frames": 0.0
+      },
+      "50": {
+        "count": 0,
+        "fraction_of_all_frames": 0.0
+      }
+    },
+    "outputs_over_50m": 0
+  }
+}
