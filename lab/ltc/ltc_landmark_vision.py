@@ -22,9 +22,9 @@ import cv2
 import numpy as np
 from rasterio import Affine
 
-from lab import ltc_forest_vision as vision
-from lab.ltc_forest_cases import MAP_CRS, WATER, case_for
-from lab.ltc_forest_score import BRANCHES, compare, immutable_json, parse_reference, timeline
+from . import ltc_forest_vision as vision
+from .ltc_forest_cases import MAP_CRS, WATER, case_for
+from .ltc_forest_score import BRANCHES, compare, immutable_json, parse_reference, timeline
 from lab.uav_visloc_check import fingerprint, write_json
 
 

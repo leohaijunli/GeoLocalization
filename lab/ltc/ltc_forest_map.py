@@ -11,8 +11,8 @@ from rasterio.enums import Resampling
 from rasterio.transform import from_origin
 from rasterio.windows import Window, from_bounds
 
-from lab.ltc_forest_cases import CASES, MAP_CRS, ORIGINAL
-from lab.ltc_forest_inputs import fetch_file
+from .ltc_forest_cases import CASES, MAP_CRS, ORIGINAL
+from .ltc_forest_inputs import fetch_file
 from lab.uav_visloc_check import fingerprint, write_json
 
 

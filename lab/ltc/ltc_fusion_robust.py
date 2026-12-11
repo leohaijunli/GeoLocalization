@@ -1,6 +1,6 @@
 """Independent robust fusion experiment for the LTC vision + IMU replay.
 
-This module does **not** replace the frozen fusion in ``lab.ltc_forest_fusion``.
+This module does **not** replace the frozen fusion in ``lab.ltc.ltc_forest_fusion``.
 It takes a frozen visual observation file (or a new landmark-scored one) and
 adds three things that the frozen baseline lacks:
 
@@ -25,12 +25,12 @@ import numpy as np
 from scipy.stats import chi2
 from scipy.spatial.transform import Rotation
 
-from lab.ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
-from lab.ltc_forest_fusion import (
+from .ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
+from .ltc_forest_fusion import (
     ANGLE_STD, GRAVITY, INIT_DISTANCE_S, MAX_COAST_S, ORIGIN, POSITION_STD, Filter,
     body_fix, exp, imu_noise, load_imu, output_position, skew,
 )
-from lab.ltc_forest_score import immutable_json, timeline
+from .ltc_forest_score import immutable_json, timeline
 from lab.uav_visloc_check import fingerprint, write_json
 
 
@@ -243,7 +243,24 @@ def _prune(hypotheses):
     return kept
 
 
-def replay(visual, imu, noise, t_bc, blackout=None, origin=None):
+def navigation_health(fusion_status, age_s, state):
+    """Separate output availability from confidence; no RTK is used here."""
+    variance = None if state is None else float(np.trace(state.cov[:2, :2]))
+    sigma = math.sqrt(variance) if variance is not None and math.isfinite(variance) and variance >= 0 else None
+    if fusion_status == "no_position":
+        status = "unavailable"
+    elif fusion_status == "visual_seed":
+        status = "initializing"
+    elif sigma is None or (fusion_status == "imu_only" and age_s > MAX_COAST_S):
+        status = "unreliable"
+    elif fusion_status == "imu_only":
+        status = "degraded"
+    else:
+        status = "visual_aided"
+    return {"status": status, "visual_age_s": age_s, "horizontal_sigma_m": sigma}
+
+
+def replay(visual, imu, noise, t_bc, blackout=None, origin=None, *, camera_rotations=None, continuous_imu=False):
     origin = ORIGIN if origin is None else origin
     t0 = visual[0]["timestamp_us"]
     seeds = []
@@ -255,7 +272,8 @@ def replay(visual, imu, noise, t_bc, blackout=None, origin=None):
         hidden = blackout is not None and blackout[0] <= frame <= blackout[1]
         fixes = [] if hidden else _body_fixes(row, t, t_bc, origin)
 
-        hypotheses = [h for h in hypotheses if t - h.state.last <= MAX_COAST_S]
+        if not continuous_imu:
+            hypotheses = [h for h in hypotheses if t - h.state.last <= MAX_COAST_S]
         status, p, age, nis, weight = "no_position", None, None, None, None
         init_method, refit = None, False
         primary = row.get("camera_pose")
@@ -290,10 +308,17 @@ def replay(visual, imu, noise, t_bc, blackout=None, origin=None):
         })
         if len(fixes) > 1:
             rows[-1]["visual_candidates"] = len(fixes)
+        if continuous_imu:
+            state = hypotheses[0].state if hypotheses else None
+            rows[-1]["navigation_health"] = navigation_health(status, age, state)
+        if camera_rotations is not None:
+            # The display uses the attitude of the same branch that emitted the position.
+            attitude = None if p is None else (hypotheses[0].state.r if hypotheses else seeds[0].r)
+            camera_rotations.append(None if attitude is None else attitude @ t_bc[:3, :3])
     return rows
 
 
-def fuse(data, visual, expected_sha256, out):
+def fuse(data, visual, expected_sha256, out, *, primary_only=False, continuous_imu=False):
     if out.exists():
         raise FileExistsError(out)
     obs = immutable_json(visual, expected_sha256)
@@ -323,15 +348,20 @@ def fuse(data, visual, expected_sha256, out):
     imu = load_imu(imu_path, ids[0][1])
     origin = np.array([*case.bounds[:2], 0.])
     noise = imu_noise(specs["imu_noise.json"])
-    main = replay(obs["rows"], imu, noise, t_bc, origin=origin)
-    gap = replay(obs["rows"], imu, noise, t_bc, case.blackout, origin=origin)
+    rows = obs["rows"]
+    if primary_only:
+        rows = [{k: v for k, v in row.items() if k != "candidates"} for row in rows]
+    main = replay(rows, imu, noise, t_bc, origin=origin, continuous_imu=continuous_imu)
+    gap = replay(rows, imu, noise, t_bc, case.blackout, origin=origin, continuous_imu=continuous_imu)
     report = {
         "schema": "ltc-robust-trajectories-v1", "campaign": case.campaign, "horizontal_crs": MAP_CRS,
         **({} if case == ORIGINAL else {"case": case.name}),
         "frozen_visual": {"file": visual.name, "sha256": expected_sha256.lower()},
         "code_sha256": fingerprint(Path(__file__)), "imu_sha256": fingerprint(imu_path),
         "parameters": {"initial_pose_and_velocity": "IMU-preintegrated pair, then robust multi-fix fit",
-                       "max_seed_sep_s": INIT_DISTANCE_S, "max_coast_s": MAX_COAST_S,
+                        "max_seed_sep_s": INIT_DISTANCE_S, "max_coast_s": None if continuous_imu else MAX_COAST_S,
+                        **({"unreliable_after_visual_s": MAX_COAST_S} if continuous_imu else {}),
+                        **({"primary_candidate_only": True} if primary_only else {}),
                        "refit_window_s": INIT_WINDOW_S, "refit_fix_counts": [3, 4],
                        "position_std_m": POSITION_STD.tolist(), "attitude_std_deg": math.degrees(ANGLE_STD),
                        "inlier_reference": INLIER_REF, "hull_reference": HULL_REF,
@@ -357,5 +387,9 @@ if __name__ == "__main__":
     parser.add_argument("--visual", type=Path, required=True)
     parser.add_argument("--expected-sha256", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--primary-only", action="store_true", help="Use only each frame's selected visual candidate")
+    parser.add_argument("--continuous-imu", action="store_true",
+                        help="Keep initialized IMU estimates after visual loss and record separate navigation health")
     args = parser.parse_args()
-    fuse(args.data, args.visual, args.expected_sha256, args.out)
+    fuse(args.data, args.visual, args.expected_sha256, args.out,
+         primary_only=args.primary_only, continuous_imu=args.continuous_imu)

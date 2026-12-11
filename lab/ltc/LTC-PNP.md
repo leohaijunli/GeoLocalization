@@ -16,7 +16,7 @@
 | 匀速外推 | 86 → 94 | 37 → 37 | 61 → 64 | 77 → 84 |
 | 视觉＋IMU | 85 → 90 | 46 → 46 | 65 → 65 | 76 → 81 |
 
-纯视觉未匹配从 54 帧减为 46 帧，因歧义拒绝从 7 帧增为 9 帧。10 点版新增 7 个视觉解（2 个在 10 m 内、1 个超过 25 m），也因歧义少了 1 个原先通过的解。若目标是 5–10 m 定位，结果不支持把默认门槛统一降到 10。[九段逐案对照及评分指纹](ltc-pnp-comparison.json)
+纯视觉未匹配从 54 帧减为 46 帧，因歧义拒绝从 7 帧增为 9 帧。10 点版新增 7 个视觉解（2 个在 10 m 内、1 个超过 25 m），也因歧义少了 1 个原先通过的解。若目标是 5–10 m 定位，结果不支持把默认门槛统一降到 10。[九段逐案对照及评分指纹](results/ltc-pnp-comparison.json)
 
 下列各段的输出和命中数均以该段的全部 14 帧为分母；误差标注「不变」表示保留两位小数后相同。
 
@@ -52,7 +52,7 @@
 - 郊区未匹配从 5 帧减为 4 帧。新增视觉解有 15 个内点、误差 28.16 m；纯视觉的命中数没增加。市区仍有 5 帧因歧义被拒，三组的命中数不变。
 - 水域由 11 帧未匹配变为 8 帧未匹配、1 帧歧义拒绝。新增 3 个视觉解（误差 7.30、11.30、22.43 m），但少了 1 个原来通过的 24 内点解。三个新视觉解的位置和姿态联合残差都超过融合验收阈值，均未用于更新；融合仍是 7/14 帧输出、0/14 帧在 10 m 内。匀速组新增的 3 个输出时刻误差均超过 25 m。
 
-[森林首段逐帧评分（10 点）](ltc-forest-pnp10-scores.json) · 随机三段逐帧评分（10 点）：[郊区](ltc-terrain-random-suburb01-pnp10-scores.json)、[市区](ltc-terrain-random-urban01-pnp10-scores.json)、[水域](ltc-terrain-random-water01-pnp10-scores.json)。
+[森林首段逐帧评分（10 点）](results/ltc-forest-pnp10-scores.json) · 随机三段逐帧评分（10 点）：[郊区](results/ltc-terrain-random-suburb01-pnp10-scores.json)、[市区](results/ltc-terrain-random-urban01-pnp10-scores.json)、[水域](results/ltc-terrain-random-water01-pnp10-scores.json)。
 
 ### 初始对照（非随机）
 
@@ -68,16 +68,16 @@
 
 ## 同源底图诊断
 
-在 `forest03` 和 `water01` 的固定底图中心各生成一张同源正射裁片，设平面海拔 100 m、相机高出地表 300 m、焦距 1200 px、无畸变，双线性重采样为 1600 × 1100 的正下视图。继续用 20 内点及其余原有条件验收。森林裁片通过（178 个内点，合成水平误差 0.20 m）；水域裁片最多有 71 个内点，但仍未通过完整几何验收。这个检查不使用实飞参考位置，也不进入实飞统计。水域的拒绝不能简单归因于航拍与底图拍摄时间不同，也不能仅从最大内点数判断原因。[合成诊断数据](ltc-pnp-same-ortho-control.json)
+在 `forest03` 和 `water01` 的固定底图中心各生成一张同源正射裁片，设平面海拔 100 m、相机高出地表 300 m、焦距 1200 px、无畸变，双线性重采样为 1600 × 1100 的正下视图。继续用 20 内点及其余原有条件验收。森林裁片通过（178 个内点，合成水平误差 0.20 m）；水域裁片最多有 71 个内点，但仍未通过完整几何验收。这个检查不使用实飞参考位置，也不进入实飞统计。水域的拒绝不能简单归因于航拍与底图拍摄时间不同，也不能仅从最大内点数判断原因。[合成诊断数据](results/ltc-pnp-same-ortho-control.json)
 
-演示视频统一采用 **20 内点基线**，因此不把 10 内点新增的低精度输出当成改善：[视觉＋IMU 逐地形演示](../demo/LTC-REPLAY.md)中的森林、郊区、市区、水域四段轨迹和导航偏差可直接回看。
+演示视频不使用 10 内点分支；森林、郊区、市区采用 20 内点基线视觉结果，水域采用仍保留 20 内点门槛的岸线方案：[视觉＋IMU 逐地形演示](demo/LTC-REPLAY.md)。
 
 ## 复现
 
 使用[森林续测](LTC-FOREST-MORE.md#复现入口)和[郊区、市区、水域](LTC-TERRAINS.md#复现)的输入；视觉命令加 `--min-inliers 10`，并把线程数设为 `--threads 3`，将该实验的三个结果文件分别命名为 `*-pnp10-visual.json`、`*-pnp10-trajectories.json`、`*-pnp10-scores.json`，不覆盖旧结果。20 点基线与桌面匹配器的默认行为不变。内存受限时逐段运行，不同时启动多组 ONNX 推理。
 
 ```powershell
-python -X utf8 -B -m lab.ltc_pnp_compare --case forest01 forest02 forest03 suburb01 urban01 water01 random-suburb01 random-urban01 random-water01 --out lab/ltc-pnp-comparison.json
+python -X utf8 -B -m lab.ltc.ltc_pnp_compare --case forest01 forest02 forest03 suburb01 urban01 water01 random-suburb01 random-urban01 random-water01 --out <新汇总文件>
 ```
 
 汇总会核对两组的航段、查询帧、地图、模型、IMU、融合配置与参考切片指纹。它只读冻结好的文件，不重新读取 INS。

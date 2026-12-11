@@ -11,8 +11,8 @@ import numpy as np
 import scipy
 from scipy.spatial.transform import Rotation
 
-from lab.ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
-from lab.ltc_forest_inputs import IMU_AXES
+from .ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
+from .ltc_forest_inputs import IMU_AXES
 from lab.uav_visloc_check import fingerprint, write_json
 
 
@@ -145,7 +145,7 @@ def output_position(p, origin):
     return (p[:2] + origin[:2]).tolist() if p is not None else None
 
 
-def replay(visual, imu, noise, t_bc, blackout=None, origin=ORIGIN):
+def replay(visual, imu, noise, t_bc, blackout=None, origin=ORIGIN, *, camera_rotations=None):
     t0 = visual[0]["timestamp_us"]
     seed = state = None
     cv_last = cv_velocity = None
@@ -196,6 +196,10 @@ def replay(visual, imu, noise, t_bc, blackout=None, origin=ORIGIN):
             "constant_velocity_en_m": output_position(cv_p, origin), "constant_velocity_age_s": cv_age,
             "visual_innovation_nis": nis,
         })
+        if camera_rotations is not None:
+            # Display-only attitude at the camera timestamp, including inertial coast.
+            rotation = None if p is None else (state.r if state is not None else fix.r) @ t_bc[:3, :3]
+            camera_rotations.append(rotation)
     return rows
 
 

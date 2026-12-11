@@ -14,7 +14,7 @@
 | 市区 | `random-urban01` | `2022-02-23-11-45-35` · `95000–95650` | 23 | 81.91%／85.20% | 1600 × 1600 m |
 | 水域 | `random-water01` | `2022-02-23-11-45-35` · `75100–75750` | 95 | 63.13%／66.85% | 1300 × 1400 m |
 
-[冻结的随机抽样和候选计数](ltc-terrain-random-selection.json) · [随机航段的影像、IMU 和底图指纹](ltc-terrain-random-inputs.json)。三段各有 14 个 1 Hz 查询，正射图均拍于 2023‑03‑02。搜索框按视场大小选取，因此框大小可不同；搜索窗口大小、匹配门槛和融合配置不变。随机水域段首末图都可见河岸和岸边建筑，不是无遮挡开阔水面的测试。没有用地类掩码限制匹配区域，也没有删掉难匹配的帧。
+[冻结的随机抽样和候选计数](results/ltc-terrain-random-selection.json) · [随机航段的影像、IMU 和底图指纹](results/ltc-terrain-random-inputs.json)。三段各有 14 个 1 Hz 查询，正射图均拍于 2023‑03‑02。搜索框按视场大小选取，因此框大小可不同；搜索窗口大小、匹配门槛和融合配置不变。随机水域段首末图都可见河岸和岸边建筑，不是无遮挡开阔水面的测试。没有用地类掩码限制匹配区域，也没有删掉难匹配的帧。
 
 ### 20 内点基线：随机三段实测
 
@@ -35,9 +35,9 @@
 - 随机郊区有 **5 帧未匹配**；随机市区有 **5 帧因定位歧义被拒**。两段的 5 m 命中率都没有复现下文初始对照的成绩。市区两种外推均给出 14/14 帧；在 5 个共同的惯性外推时刻，匀速和 IMU 的水平 RMSE 为 11.63 m 和 11.61 m，差异很小。
 - 随机水域初始 3 帧有视觉解，随后 **11 帧未匹配**。三种方法均无 10 m 内命中。在两种外推都有输出、且融合仅靠 IMU 推算的 5 个时刻，水平 RMSE 为匀速 80.62 m、IMU 94.16 m；不能靠比较各自所有输出的 RMSE 判断 IMU 有改善，因为两者输出的时刻并不完全相同。
 
-[随机三段汇总](ltc-terrain-random-summary.json) · [郊区逐帧评分](ltc-terrain-random-suburb01-scores.json) · [市区逐帧评分](ltc-terrain-random-urban01-scores.json) · [水域逐帧评分](ltc-terrain-random-water01-scores.json)。
+[随机三段汇总](results/ltc-terrain-random-summary.json) · [郊区逐帧评分](results/ltc-terrain-random-suburb01-scores.json) · [市区逐帧评分](results/ltc-terrain-random-urban01-scores.json) · [水域逐帧评分](results/ltc-terrain-random-water01-scores.json)。
 
-[视觉＋IMU 逐地形演示视频](../demo/LTC-REPLAY.md)把本页和初始对照的四段结果各渲成一段回放：郊区、市区用初始对照段，水域用随机段 `random-water01`，森林用夏段 `forest02`；画面上同时显示融合轨迹、对 RTK 的逐秒导航偏差和 RTK 参考轨迹，onboard image 右下角再嵌一张北向小轨迹图并用箭头和方位角标出运动方向。
+[视觉＋IMU 逐地形演示视频与评分](demo/LTC-REPLAY.md)把四段各渲成一段回放：郊区、市区用初始对照段，森林用夏段 `forest02`，水域用 `random-water01`。四段统一使用稳健融合、连续 IMU 和导航健康；只有水域启用[方案 A 岸线筛选（首选候选）](LTC-WATER-LANDMARK.md)。其他三段沿用冻结的视觉输入，不回写本页基线。
 
 ## 水域为什么没有利用河道走向和两岸建筑特征
 
@@ -49,7 +49,7 @@
 - **两岸建筑在底图和航拍中的外观并不总是一致。** 2023 年正射底图与 2022 年机载俯视图的视角、遮挡、植被和光照可能不同，沿岸稀疏且重复的建筑也可能产生相似但错误的对应。这些是可能因素，本实验未逐项消融。
 - **实测门槛没有通过。** 随机水域段前 3 帧（`75100`、`75150`、`75200`）有视觉解，PnP 内点为 35／33／24，凸包覆盖约 32%–37%；其余 11 帧的 RANSAC 内点可达 23–80，但 `verified_windows_and_rotations=0`，即没有任何一个窗口同时通过内点比例、覆盖、相机中心落在凸包内、姿态和高度等全部验收条件。演示视频把这些被拒点画成红色，正是为了显示“匹配到了局部特征，但没有形成可接受的几何解”。
 
-这里没有为了救水域而放宽门槛、加入地类掩码或使用逐帧参考坐标；结论只针对本段、本配置和 20 内点基线。逐帧匹配证据见 [水域匹配证据](ltc-match-evidence-random-water01.json)。
+这里没有为了救水域而放宽门槛、加入地类掩码或使用逐帧参考坐标；结论只针对本段、本配置和 20 内点基线。逐帧匹配证据见 [水域匹配证据](results/ltc-match-evidence-random-water01.json)。
 
 ### 误差为什么持续增大：惯性外推，不是河道匹配
 
@@ -89,7 +89,7 @@
 
 郊区和市区的匀速组没有遇到自然缺测，结果和纯视觉相同。另在同样的影像上人为遮掉第 6–9 秒的四个视觉更新，只比较这四个时刻：郊区的水平 RMSE 从匀速外推的 **28.44 m** 降为 IMU 的 **1.94 m**，市区从 **23.84 m** 降为 **9.45 m**。这是受控断档，不算自然漏配。初始水域段虽然可见岸线，最多只有 16 个 PnP 内点，未通过 20 个内点门槛；没有视觉初始定位，IMU 不输出绝对轨迹。
 
-[初始对照汇总](ltc-terrain-summary.json) · [郊区逐帧评分](ltc-terrain-suburb01-scores.json) · [市区逐帧评分](ltc-terrain-urban01-scores.json) · [水域逐帧评分](ltc-terrain-water01-scores.json)
+[初始对照汇总](results/ltc-terrain-summary.json) · [郊区逐帧评分](results/ltc-terrain-suburb01-scores.json) · [市区逐帧评分](results/ltc-terrain-urban01-scores.json) · [水域逐帧评分](results/ltc-terrain-water01-scores.json)
 
 | 地貌 | 案例 | 航次和图像编号 | 全段地类占比下限／中位数 | 固定搜索框 |
 |---|---|---|---:|---:|
@@ -101,12 +101,12 @@
 - 用六个公开航次的地类、相机时标、画面覆盖范围及两份州测绘目录筛查，优先采用较小且能容纳全部视场的固定框，再按瓦片数、最小地类占比、航次与帧号排序，每类取一段。搜索框来自发布视场范围；逐帧视场、位置、航向和地类均不用于缩小各帧的搜索。水域样本不是纯水面：发布标签全段最高为 78.99%，首末实拍图均可看到河岸和岸边建筑或路面。
 - 三段各自使用 2023 年 Geobasis NRW DOP10（0.20 m/px 灰度重采样）和 2025 年摄影测量 bDOM50（0.50 m/px，三个裁区的栅格均无空缺）。郊区和市区底图摄于 2023‑03‑02，水域底图摄于 2023‑06‑01。每段均有 2,606 个 200 Hz IMU 记录，包括首末时刻之外的少量包围样本。窗口尺寸、匹配器和 PnP 门槛、初始化与约 5 秒的惯性推算上限不变。不读机载 LiDAR、IMU 日志中的已有融合姿态或参考轨迹来初始化。冻结视觉和轨迹文件后才读取发布者的 `ins.csv`，只评水平误差。缺测保留在命中率分母中。
 
-[影像、IMU、底图来源与数据指纹](ltc-terrain-inputs.json)
+[影像、IMU、底图来源与数据指纹](results/ltc-terrain-inputs.json)
 
 ## 复现
 
-按照 [森林续测](LTC-FOREST-MORE.md#复现入口) 的命令，在 `$case` 换入上表案例，`$metadata` 设为缓存根目录下对应航次目录（`2022-02-23-11-45-35` 使用原始缓存根目录）。逐帧匹配和融合可离线运行；只有数据准备和未缓存的评分需要联网。地图源文件、模型和冻结结果均校验 SHA‑256。分别用 `python -X utf8 -B -m lab.ltc_forest_summary --group random-terrain --out <新文件>` 和 `--group terrain` 汇总随机、非随机结果，不混在一起。
+按照 [森林续测](LTC-FOREST-MORE.md#复现入口) 的命令，在 `$case` 换入上表案例，`$metadata` 设为缓存根目录下对应航次目录（`2022-02-23-11-45-35` 使用原始缓存根目录）。逐帧匹配和融合可离线运行；只有数据准备和未缓存的评分需要联网。地图源文件、模型和冻结结果均校验 SHA‑256。分别用 `python -X utf8 -B -m lab.ltc.ltc_forest_summary --group random-terrain --out <新文件>` 和 `--group terrain` 汇总随机、非随机结果，不混在一起。
 
-要复核随机抽样，运行 `python -X utf8 -B -m lab.ltc_scene_selection --cache <缓存> --seconds 13 --seed 20261211 --out <新文件>`（省略种子则打印初始非随机排序）。它只读取 [LTC 各航次](https://ltc.cvg.cit.tum.de/) 的 `camera.csv`、`meta/semantic_coverage.csv` 和 `meta/image_bounding_boxes.csv`（按文件名存入该航次的缓存目录；首个航次放在缓存根目录），以及保存为 `hist_2023.xml`、`nrw_dsm.xml` 的 [DOP 目录](https://www.opengeodata.nrw.de/produkte/geobasis/lusat/hist/hist_dop/hist_dop_jp2_f10/hist_dop_2023/epsg_25832/index.xml)和 [bDOM 目录](https://www.opengeodata.nrw.de/produkte/geobasis/hm/bdom50_las/bdom50_las/index.xml)。它不读取 `ins.csv` 或图像匹配结果。
+要复核随机抽样，运行 `python -X utf8 -B -m lab.ltc.ltc_scene_selection --cache <缓存> --seconds 13 --seed 20261211 --out <新文件>`（省略种子则打印初始非随机排序）。它只读取 [LTC 各航次](https://ltc.cvg.cit.tum.de/) 的 `camera.csv`、`meta/semantic_coverage.csv` 和 `meta/image_bounding_boxes.csv`（按文件名存入该航次的缓存目录；首个航次放在缓存根目录），以及保存为 `hist_2023.xml`、`nrw_dsm.xml` 的 [DOP 目录](https://www.opengeodata.nrw.de/produkte/geobasis/lusat/hist/hist_dop/hist_dop_jp2_f10/hist_dop_2023/epsg_25832/index.xml)和 [bDOM 目录](https://www.opengeodata.nrw.de/produkte/geobasis/hm/bdom50_las/bdom50_las/index.xml)。它不读取 `ins.csv` 或图像匹配结果。
 
 数据署名同 [森林报告](LTC-FOREST.md#实飞片段与底图)：LTC / © 2026 Fraunhofer FKIE（CC BY 4.0）、CORINE © GeoBasis-DE / BKG (2025)（dl-de/by‑2.0）、DOP 与 bDOM © Geobasis NRW（dl-de/zero‑2.0）。

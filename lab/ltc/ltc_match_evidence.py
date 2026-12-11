@@ -13,9 +13,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from lab import ltc_forest_vision as vision
-from lab.ltc_forest_cases import CASES, MAP_CRS
-from lab.ltc_forest_summary import case_files
+from . import RESULTS_DIR, ltc_forest_vision as vision
+from .ltc_forest_cases import CASES, MAP_CRS
+from .ltc_forest_summary import case_files
 from lab.uav_visloc_check import fingerprint, write_json
 
 
@@ -177,10 +177,10 @@ def main(folder, cache, models, out_prefix, names, threads, minimum_inliers=20):
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--folder", type=Path, default=Path("lab"))
+    parser.add_argument("--folder", type=Path, default=RESULTS_DIR)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--models", type=Path, required=True)
-    parser.add_argument("--out-prefix", type=Path, default=Path("lab/ltc-match-evidence"))
+    parser.add_argument("--out-prefix", type=Path, default=RESULTS_DIR / "ltc-match-evidence")
     parser.add_argument("--case", nargs="+", choices=DEMO, default=list(DEMO))
     parser.add_argument("--threads", type=int, default=4,
                         help="Keep 4 to reproduce the frozen 20-inlier baseline descriptors")

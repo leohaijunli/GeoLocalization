@@ -11,22 +11,21 @@ import cv2
 import numpy as np
 from rasterio.transform import from_origin
 
-from lab import ltc_forest_vision as vision
-from lab import ltc_match_evidence as match_evidence
-from lab.ltc_demo_video import bearing, motion, scaled, track_inset
-from lab.ltc_forest_cases import AUTUMN, CASES, MAP_CRS, ORIGINAL, SUBURB, SUMMER, URBAN, WATER, case_for
-from lab.ltc_forest_inputs import fetch_file
-from lab.ltc_forest_map import map_grid, snapped_window
-from lab.ltc_forest_score import METHODS, compare, score
-from lab.ltc_forest_summary import case_files, case_group, continuity, controlled_comparison, join_scores
-from lab.ltc_pnp_compare import compare_case, compare_method, variant_files
-from lab.ltc_scene_selection import PIXELS, candidates, draw_each, fixed_box
+from lab.ltc import RESULTS_DIR, ltc_forest_vision as vision, ltc_match_evidence as match_evidence
+from lab.ltc.ltc_demo_video import CYAN, GOLD, bearing, camera_panel, draw_camera_track, motion, scaled
+from lab.ltc.ltc_forest_cases import AUTUMN, CASES, MAP_CRS, ORIGINAL, SUBURB, SUMMER, URBAN, WATER, case_for
+from lab.ltc.ltc_forest_inputs import fetch_file
+from lab.ltc.ltc_forest_map import map_grid, snapped_window
+from lab.ltc.ltc_forest_score import METHODS, compare, score
+from lab.ltc.ltc_forest_summary import case_files, case_group, continuity, controlled_comparison, join_scores
+from lab.ltc.ltc_pnp_compare import compare_case, compare_method, variant_files
+from lab.ltc.ltc_scene_selection import PIXELS, candidates, draw_each, fixed_box
 from lab.uav_visloc_check import fingerprint, write_json
 
 
 HAS_SCIPY = find_spec("scipy") is not None
 if HAS_SCIPY:
-    from lab import ltc_forest_fusion as fusion
+    from lab.ltc import ltc_forest_fusion as fusion
 
 
 class ForestTests(unittest.TestCase):
@@ -150,19 +149,60 @@ class ForestTests(unittest.TestCase):
                 self.assertAlmostEqual(angle, degrees, places=9)
                 self.assertEqual(point, name)
 
-    def test_demo_track_inset_only_paints_inside_the_camera_panel_corner(self):
+    def test_demo_track_and_arrow_share_the_cross_and_follow_camera_axes(self):
+        query = np.full((1100, 1600, 3), 91, np.uint8)
+        observation = {"status": "no_match", "camera_pose": None}
+        x, y = centre = 266, 185
+        # An eastward displacement moves down in this rotated nadir camera.
+        rotation = np.array([[0., 1., 0.], [1., 0., 0.], [0., 0., -1.]])
+        past = [[0., 20.], [60., 20.], [160., 20.]]
+        panel = camera_panel(query, observation, None, past + [[160., 400.]], 2, centre, rotation)
+        np.testing.assert_array_equal(panel, camera_panel(query, observation, None, past, 2, centre, rotation))
+        np.testing.assert_array_equal(panel[y - 22, x], GOLD)
+        self.assertTrue(np.all(panel[y, x] > 225))  # white cross overlays the junction
+        np.testing.assert_array_equal(panel[y + 23, x], CYAN)
+        self.assertTrue((panel[-130:, -150:] == 91).all())  # no lower-right inset
+
+    def test_demo_camera_track_stops_at_gaps_and_omits_a_stationary_arrow(self):
+        centre = 264, 185
+        rotation = np.diag([1., -1., -1.])
+        positions = [[0., 0.], [180., 0.], None, [40., 0.], [100., 0.], [100., 0.]]
+        for index, axes in ((0, rotation), (2, rotation), (3, rotation), (4, None)):
+            with self.subTest(index=index):
+                panel = np.zeros((363, 528, 3), np.uint8)
+                draw_camera_track(panel, positions, index, centre, axes)
+                self.assertFalse(panel.any())
         panel = np.zeros((363, 528, 3), np.uint8)
-        before = panel.copy()
-        track_inset(panel, [[0., 0.], [10., 10.]], [[0., 0.], [5., 5.]], 1, (5., 5.))
-        left = 528 - 150 - 10
-        top = 363 - 128 - 10
-        self.assertTrue(np.array_equal(panel[:, :left], before[:, :left]))
-        self.assertTrue(np.array_equal(panel[:top], before[:top]))
-        self.assertGreater(int(panel[top:, left:].sum()), 0)
+        draw_camera_track(panel, positions, 5, centre, rotation)
+        np.testing.assert_array_equal(panel[185, 244], GOLD)
+        self.assertFalse(panel[:, :225].any())  # earlier run is not connected to the resumed trail
+        self.assertFalse(np.any(np.all(panel == CYAN, axis=2)))
+
+    @unittest.skipUnless(HAS_SCIPY, "LTC IMU experiment needs optional SciPy")
+    def test_demo_camera_rotation_uses_current_imu_attitude_during_coast(self):
+        t_bc = np.eye(4)
+        t_bc[:3, :3] = fusion.exp([.20, .12, 0.])
+        initial_rotation = np.diag([1., -1., -1.])
+        observations = [{"frame": i, "timestamp_us": i * 1_000_000, "cov_forest": 1.,
+                         "status": "visual_fix" if i < 2 else "no_match",
+                         "camera_pose": {"enu_m": (fusion.ORIGIN + [i, 1., 200.]).tolist(),
+                                         "r_world_camera": initial_rotation.tolist()} if i < 2 else None}
+                        for i in range(3)]
+        t = np.arange(-.01, 2.02, .005)
+        imu = fusion.IMU(t, np.tile([0., 0., .14, 0., 0., 9.81], (len(t), 1)))
+        rotations = []
+        noise = np.eye(15) * 1e-8
+        result = fusion.replay(observations, imu, noise, t_bc, camera_rotations=rotations)
+        self.assertEqual(result, fusion.replay(observations, imu, noise, t_bc))
+        self.assertEqual(result[2]["fusion_status"], "imu_only")
+        np.testing.assert_allclose(rotations[1], initial_rotation, rtol=0, atol=1e-10)
+        mount = t_bc[:3, :3]
+        np.testing.assert_allclose(rotations[2], initial_rotation @ mount.T @ fusion.exp([0., 0., .14]) @ mount,
+                                   rtol=0, atol=1e-10)
 
     def test_pnp_variant_files_sit_beside_the_frozen_baseline(self):
-        base = case_files(Path("lab"), ORIGINAL)
-        trial = variant_files(Path("lab"), ORIGINAL)
+        base = case_files(RESULTS_DIR, ORIGINAL)
+        trial = variant_files(RESULTS_DIR, ORIGINAL)
         self.assertEqual([p.name for p in trial],
                          ["ltc-forest-pnp10-visual.json", "ltc-forest-pnp10-trajectories.json",
                           "ltc-forest-pnp10-scores.json"])
@@ -187,13 +227,13 @@ class ForestTests(unittest.TestCase):
         tracks = {"parameters": {}, "imu_sha256": "imu"}
         base = dict(inputs, method={"inliers_min": 20, "inlier_ratio_min": .30}), tracks, scores, "baseline"
         trial = dict(inputs, method={"inliers_min": 10, "inlier_ratio_min": .30}), tracks, scores, "trial"
-        with patch("lab.ltc_pnp_compare.load_run", side_effect=(base, trial)):
-            self.assertEqual(compare_case(Path("lab"), ORIGINAL)["methods"][METHODS[0]]["pnp10"]["outputs"], 0)
+        with patch("lab.ltc.ltc_pnp_compare.load_run", side_effect=(base, trial)):
+            self.assertEqual(compare_case(RESULTS_DIR, ORIGINAL)["methods"][METHODS[0]]["pnp10"]["outputs"], 0)
         for change in ({"map_sha256": "different-map"}, {"method": {"inliers_min": 10, "inlier_ratio_min": .20}}):
-            with self.subTest(change=change), patch("lab.ltc_pnp_compare.load_run",
+            with self.subTest(change=change), patch("lab.ltc.ltc_pnp_compare.load_run",
                                                   side_effect=(base, (dict(trial[0], **change), *trial[1:]))):
                 with self.assertRaisesRegex(ValueError, "same frames, map, reference and settings"):
-                    compare_case(Path("lab"), ORIGINAL)
+                    compare_case(RESULTS_DIR, ORIGINAL)
 
     def test_score_keeps_missing_samples_and_compares_shared_times(self):
         rows = [{"frame": i, "timestamp_us": i, "t_s": float(i), "fusion_status": status, "map_match_status": status,
@@ -295,8 +335,7 @@ class ForestTests(unittest.TestCase):
                                  if case_group(other) != "random-terrain"))
 
     def test_fixed_random_cases_match_the_frozen_draw(self):
-        lab = Path(__file__).resolve().parents[1] / "lab"
-        frozen = json.loads((lab / "ltc-terrain-random-selection.json").read_bytes())
+        frozen = json.loads((RESULTS_DIR / "ltc-terrain-random-selection.json").read_bytes())
         for case in CASES.values():
             if case_group(case) != "random-terrain":
                 continue

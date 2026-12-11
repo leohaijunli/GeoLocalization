@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 
 import numpy as np
 
-from lab.ltc_forest_cases import CASES, FOREST, STEP, TERRAINS
+from .ltc_forest_cases import CASES, FOREST, STEP, TERRAINS
 from lab.uav_visloc_check import write_json
 
 

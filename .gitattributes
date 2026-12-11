@@ -10,6 +10,7 @@
 demo/** -text
 examples/** -text
 lab/*.json -text
+lab/ltc/**/*.json -text
 *.mp4 binary
 *.blend binary
 *.png binary

@@ -30,7 +30,7 @@
 
 航拍数据及标定：© 2026 Fraunhofer FKIE，[CC BY 4.0](https://ltc.cvg.cit.tum.de/LICENSE.txt)，参考 [LTC 论文](https://media.eventhosts.cc/Conferences/ECCV2026/pdfs/10923.pdf)。地类源：© GeoBasis-DE / BKG (2025)，[dl-de/by‑2.0](https://www.govdata.de/dl-de/by-2-0)，LTC 已投影到画面坐标。正射图和表面模型：© Geobasis NRW，[dl-de/zero‑2.0](https://www.govdata.de/dl-de/zero-2-0)。原始影像、传感器日志和底图留在本地缓存，不随项目分发。
 
-[输入与底图清单](ltc-forest-inputs.json) · [冻结的视觉观测](ltc-forest-visual.json) · [冻结的逐秒轨迹](ltc-forest-trajectories.json) · [逐秒评分与汇总](ltc-forest-scores.json)。
+[输入与底图清单](results/ltc-forest-inputs.json) · [冻结的视觉观测](results/ltc-forest-visual.json) · [冻结的逐秒轨迹](results/ltc-forest-trajectories.json) · [逐秒评分与汇总](results/ltc-forest-scores.json)。
 
 ## 试验协议
 
@@ -48,9 +48,9 @@
 python -m pip install requests==2.32.5 scipy==1.16.3 onnxruntime==1.23.2 laspy==2.6.1 lazrs==0.7.0
 $cache = Join-Path $env:LOCALAPPDATA 'Temp\opencode\trailfix-ltc'
 $data = Join-Path $cache 'forest-repeat'
-python -X utf8 -B -m lab.ltc_forest_inputs --cache $cache --out $data --fetch-metadata
+python -X utf8 -B -m lab.ltc.ltc_forest_inputs --cache $cache --out $data --fetch-metadata
 if ($LASTEXITCODE -ne 0) { throw 'Camera/IMU staging failed.' }
-python -X utf8 -B -m lab.ltc_forest_map --cache $cache --out $data --fetch-tiles
+python -X utf8 -B -m lab.ltc.ltc_forest_map --cache $cache --out $data --fetch-tiles
 if ($LASTEXITCODE -ne 0) { throw 'Map staging failed.' }
 $models = @{
     'raco_aliked_extractor_k512.onnx' = 'https://huggingface.co/kornia/raco-aliked/resolve/8f251612206a539335b62671c970bd80911495e3/'
@@ -65,14 +65,14 @@ foreach ($name in $models.Keys) {
     }
 }
 $visual = Join-Path $cache 'repeat-forest-visual.json'
-python -X utf8 -B -m lab.ltc_forest_vision --data $data --models $cache --out $visual --threads 4
+python -X utf8 -B -m lab.ltc.ltc_forest_vision --data $data --models $cache --out $visual --threads 4
 if ($LASTEXITCODE -ne 0) { throw 'Visual estimation failed.' }
 $vhash = (Get-FileHash -Algorithm SHA256 $visual).Hash.ToLowerInvariant()
 $track = Join-Path $cache 'repeat-forest-trajectories.json'
-python -X utf8 -B -m lab.ltc_forest_fusion --data $data --visual $visual --expected-sha256 $vhash --out $track
+python -X utf8 -B -m lab.ltc.ltc_forest_fusion --data $data --visual $visual --expected-sha256 $vhash --out $track
 if ($LASTEXITCODE -ne 0) { throw 'Fusion failed.' }
 $thash = (Get-FileHash -Algorithm SHA256 $track).Hash.ToLowerInvariant()
-python -X utf8 -B -m lab.ltc_forest_score --visual $visual --trajectories $track --expected-sha256 $thash --out (Join-Path $cache 'repeat-forest-scores.json')
+python -X utf8 -B -m lab.ltc.ltc_forest_score --visual $visual --trajectories $track --expected-sha256 $thash --out (Join-Path $cache 'repeat-forest-scores.json')
 ```
 
 缓存已存在时不会重新下载。地图源数据与模型有固定 SHA‑256；本地影像成员通过 ZIP CRC 校验，参与本次估计的输入各自另存 SHA‑256。输出不会覆盖已有文件。用 `python -X utf8 -B -m unittest discover -s tests -p test_ltc_forest.py` 可运行本实验的合成几何、惯性传播与评分锁定测试。

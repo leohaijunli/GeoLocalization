@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 import rasterio
 
-from lab.ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
+from .ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
 from lab.uav_visloc_check import fingerprint, write_json
 from trailfix.matching import MIN_HULL_COVERAGE, MIN_INLIERS, MIN_INLIER_RATIO
 

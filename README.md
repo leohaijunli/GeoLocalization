@@ -16,15 +16,15 @@
 
 [UAV‑VisLoc v3 实飞单帧定位](lab/UAV-VISLOC.md)：公开航拍图对卫星参考图的水平误差与漏配率；在已知航区离线评估，不使用惯导融合。
 
-[Leaving the City 森林上空定位](lab/LTC-FOREST.md)：同一批图像匹配观测下，对比纯视觉、视觉＋IMU 和视觉匀速外推。
+[Leaving the City 专区](lab/ltc/README.md) · [技术说明与外部对照](lab/ltc/TECHNICAL.md)：实飞回放代码、飞行高度与速度、地图、机载传感器和论文对比。
 
-[Leaving the City 郊区、市区与水域](lab/LTC-TERRAINS.md)：同一套视觉与惯性方法，随机抽样和初始对照分别记录。
+[Leaving the City 森林上空定位](lab/ltc/LTC-FOREST.md) · [郊区、市区与水域](lab/ltc/LTC-TERRAINS.md)：同一批视觉观测下比较纯视觉、视觉＋IMU 和匀速外推。
 
-[LTC PnP 内点门槛对照](lab/LTC-PNP.md)：同一批航段上比较 20 和 10 个内点。
+[LTC PnP 内点门槛对照](lab/ltc/LTC-PNP.md)：同一批航段上比较 20 和 10 个内点。
 
-[LTC 视觉＋IMU 演示视频](demo/LTC-REPLAY.md)：森林、郊区、市区、水域各一段；机载画面叠加匹配点、轨迹和运动方向，另外显示 RTK 参考轨迹及导航偏差。
+[LTC 视觉＋IMU 演示视频与评分](lab/ltc/demo/LTC-REPLAY.md)：森林、郊区、市区、水域均采用稳健融合，视觉更新中断时继续 IMU 推算并显示导航健康。机载画面直接显示轨迹和运动方向；仅水域启用方案 A 岸线筛选（首选候选）。
 
-[LTC 水域岸线验证与稳健融合](lab/LTC-WATER-LANDMARK.md)：同一随机水域段的独立对照，不改变演示视频或冻结基线。
+[LTC 水域岸线验证与稳健融合](lab/ltc/LTC-WATER-LANDMARK.md)：对比岸线方案、首选候选和只换融合器的结果；冻结基线不变。
 
 [Morice River 固定相机八字与直飞](examples/bc/GUIDE-RIGID.md)：真实正射影像和 DTM、30 秒／24 fps MP4、Blender 工程和全程视觉定位数据。
 

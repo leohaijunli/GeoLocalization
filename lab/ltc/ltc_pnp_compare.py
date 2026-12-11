@@ -3,9 +3,10 @@
 from argparse import ArgumentParser
 from pathlib import Path
 
-from lab.ltc_forest_cases import CASES, MAP_CRS, case_for
-from lab.ltc_forest_score import METHODS, error_stats, frozen_rows, immutable_json, summarize, timeline
-from lab.ltc_forest_summary import case_files
+from . import RESULTS_DIR
+from .ltc_forest_cases import CASES, MAP_CRS, case_for
+from .ltc_forest_score import METHODS, error_stats, frozen_rows, immutable_json, summarize, timeline
+from .ltc_forest_summary import case_files
 from lab.uav_visloc_check import fingerprint, write_json
 
 
@@ -81,7 +82,7 @@ def compare_case(folder, case):
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--folder", type=Path, default=Path("lab"))
+    parser.add_argument("--folder", type=Path, default=RESULTS_DIR)
     parser.add_argument("--case", nargs="+", choices=CASES, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()

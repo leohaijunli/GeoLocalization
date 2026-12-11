@@ -11,7 +11,7 @@ from threading import Lock
 from zipfile import ZipFile, ZIP_STORED
 import zlib
 
-from lab.ltc_forest_cases import CASES, FOREST, MAP_CRS, ORIGINAL
+from .ltc_forest_cases import CASES, FOREST, MAP_CRS, ORIGINAL
 from lab.uav_visloc_check import fingerprint, write_json
 
 

@@ -1,6 +1,6 @@
 # LTC 随机水域段：岸线验证与稳健融合
 
-这是 `random-water01`（`2022-02-23-11-45-35`，`75100–75750`）的独立离线实验。沿用[随机地形抽样](LTC-TERRAINS.md)种子 `20261211` 选中的航段、固定底图区和全部 14 张 1 Hz 查询。冻结的 20 内点基线、[10 内点对照](LTC-PNP.md)、桌面匹配器与[演示视频](../demo/LTC-REPLAY.md)均不改。RTK/INS 只在视觉和融合轨迹写出、记录指纹后读取；不用它选窗口、做位姿关联或修正偏移。本航段已用于基线诊断，本次比较不是独立盲测，也不是其他河段的精度保证。
+这是 `random-water01`（`2022-02-23-11-45-35`，`75100–75750`）的独立离线实验。沿用[随机地形抽样](LTC-TERRAINS.md)种子 `20261211` 选中的航段、固定底图区和全部 14 张 1 Hz 查询。冻结的 20 内点基线、[10 内点对照](LTC-PNP.md)与桌面匹配器均不改。[水域演示视频](demo/ltc-water-vision-imu.en.mp4)采用方案 A＋稳健融合（首选候选），并显示连续 IMU 与导航健康。RTK/INS 只用于事后评分，不参与窗口选择、位姿关联或健康状态。本航段不是独立盲测，也不是其他河段的精度保证。
 
 ## 方案 A：水体与岸线给已有候选验真
 
@@ -22,10 +22,10 @@
 
 | 航段 | 输出 基线 → 稳健 | ≤5／10／25 m 命中数 基线 → 稳健 | RMSE（m）基线 → 稳健 | 最大误差（m）基线 → 稳健 |
 | --- | ---: | ---: | ---: | ---: |
-| [`forest02`](ltc-robust-forest02-scores.json) | 14 → 14 | 6／14／14 → 5／14／14 | 6.34 → 5.82 | 9.53 → 7.99 |
-| [`suburb01`](ltc-robust-suburb01-scores.json) | 14 → 14 | 14／14／14 → 14／14／14 | 2.79 → 2.91 | 4.77 → 4.76 |
-| [`urban01`](ltc-robust-urban01-scores.json) | 14 → 14 | 14／14／14 → 14／14／14 | 2.36 → 2.28 | 4.41 → 4.45 |
-| [`random-water01`](ltc-robust-random-water01-scores.json) | 7 → 8 | 0／0／2 → 3／5／8 | 80.15 → 10.91 | 136.60 → 18.25 |
+| [`forest02`](results/ltc-robust-forest02-scores.json) | 14 → 14 | 6／14／14 → 5／14／14 | 6.34 → 5.82 | 9.53 → 7.99 |
+| [`suburb01`](results/ltc-robust-suburb01-scores.json) | 14 → 14 | 14／14／14 → 14／14／14 | 2.79 → 2.91 | 4.77 → 4.76 |
+| [`urban01`](results/ltc-robust-urban01-scores.json) | 14 → 14 | 14／14／14 → 14／14／14 | 2.36 → 2.28 | 4.41 → 4.45 |
+| [`random-water01`](results/ltc-robust-random-water01-scores.json) | 7 → 8 | 0／0／2 → 3／5／8 | 80.15 → 10.91 | 136.60 → 18.25 |
 
 水域在两方法共有位置的 7 帧上，RMSE 从 **80.15 m 降为 11.58 m**。`75200` 的视觉更新经自适应协方差后 NIS 为 53.26，以 0.65 的 Huber 权重接受；随后用已获得的三次定位重拟合速度。`75400` 的惯性外推误差从 136.60 m 降为 0.18 m，`75450` 多输出一帧（3.70 m），`75500` 起仍有 6 帧无位置。接近零的单次外推误差不能说明原始视觉偏置消失；头两帧仍差约 17–18 m。这组输入每帧至多一个已通过门槛的视觉解，改善不归功于多假设分支。
 
@@ -44,11 +44,19 @@
 - **相比只换稳健融合，组合方案用精度换覆盖。** 与冻结融合相比，组合方案在共同输出的 7 帧上将 RMSE 从 80.15 m 降到 17.65 m；与只换稳健融合相比，在共同输出的 8 帧上却从 10.91 m 升到 16.54 m。组合方案在 `75550` 将 62.27 m 的视觉误差压到 35.32 m，但到下一次无视觉更新的 `75650` 增至 42.09 m。
 - **多假设在本段未优于只用首选。** 在线最多保留过 3 个分支，但与只输入每帧首选位姿的消融相比，RMSE 从 18.86 m 升到 22.10 m。首选消融只从 `replay` 输入行移除 `candidates`，不变更 `camera_pose`、IMU 或门槛。先保留岸线作粗筛，不把它或多假设当作消除偏置的依据；是否能用桥梁、道路交叉口约束沿河位置，还需另立对照。
 
-[方案 A 候选和拒绝计数](ltc-landmark-random-water01-visual.json) · [组合轨迹](ltc-landmark-random-water01-trajectories.json) · [逐帧评分](ltc-landmark-random-water01-scores.json) · [仅首选轨迹](ltc-landmark-primary-only-ablation-trajectories.json) · [仅首选评分](ltc-landmark-primary-only-ablation-scores.json)
+[方案 A 候选和拒绝计数](results/ltc-landmark-random-water01-visual.json) · [组合轨迹](results/ltc-landmark-random-water01-trajectories.json) · [逐帧评分](results/ltc-landmark-random-water01-scores.json) · [仅首选轨迹](results/ltc-landmark-primary-only-ablation-trajectories.json) · [仅首选评分](results/ltc-landmark-primary-only-ablation-scores.json)
+
+## 连续 IMU 与导航健康
+
+初始化后，只要 IMU 数据有效，视觉无解或视觉更新被融合器拒绝时继续按加速度与角速度推算，并输出位置。**健康状态不截断轨迹。** 有视觉更新时标记「视觉辅助」；纯 IMU 时标记「降级」，距上次接受的视觉更新超过 **5.01 s** 时标记「不可靠」，仍保留推算结果。未初始化且没有视觉解时不输出坐标；IMU 时间或数据校验失败则拒绝运行，不补造数据。历史对照仍使用原来的 5.01 s 截断。
+
+逐帧健康记录含视觉更新年龄和滤波器的水平模型不确定度 `sqrt(P_EE + P_NN)`。它不读 RTK，不是实际误差，也不是经过覆盖率验证的置信区间；「视觉辅助」也不等于验证真实位置。视频中纯 IMU 用紫色虚线标记，实测偏差放在右栏另算。
+
+此片的 14 个位置与仅首选消融一致：12 帧有视觉解，`75500` 和 `75650` 纯 IMU，距上次更新均约 1 s；对应水平偏差是 **9.17 m** 和 **33.43 m**。全段 RMSE **18.86 m**。[含健康状态的冻结轨迹](results/ltc-landmark-primary-continuous-trajectories.json) · [评分](results/ltc-landmark-primary-continuous-scores.json)。
 
 ## 复现
 
-先按[地形报告](LTC-TERRAINS.md#复现)准备 `random-water01` 的图像、底图、标定和 IMU，使用冻结实验的 ONNX 模型。评分需要缓存的 `ins-slice.csv`，其换行规范化后的 SHA-256 必须与冻结评分记录一致；[视频复现入口](../demo/LTC-REPLAY.md#regenerate-locally)也会缓存同一份切片。`--threads 4`、`OPENBLAS_NUM_THREADS=1`；低内存机器请串行运行 ONNX。下面命令输出到新目录，估计不读取 `ins-slice.csv`。
+先按[地形报告](LTC-TERRAINS.md#复现)准备 `random-water01` 的图像、底图、标定和 IMU，使用冻结实验的 ONNX 模型。评分需要缓存的 `ins-slice.csv`，其换行规范化后的 SHA-256 必须与冻结评分记录一致；[视频复现入口](demo/LTC-REPLAY.md#regenerate-locally)也会缓存同一份切片。`--threads 4`、`OPENBLAS_NUM_THREADS=1`；低内存机器请串行运行 ONNX。下面命令输出到新目录，估计不读取 `ins-slice.csv`。
 
 ```powershell
 $cache = Join-Path $env:LOCALAPPDATA 'Temp\opencode\trailfix-ltc'
@@ -56,21 +64,23 @@ $data = Join-Path $cache 'random-water01'
 $out = Join-Path $cache 'landmark-repeat'
 New-Item -ItemType Directory -Path $out -ErrorAction Stop
 $env:OPENBLAS_NUM_THREADS = '1'
-$base = 'lab/ltc-terrain-random-water01-visual.json'
-$ref = (Get-Content 'lab/ltc-terrain-random-water01-scores.json' -Raw | ConvertFrom-Json).reference.normalized_slice_sha256
+$base = 'lab/ltc/results/ltc-terrain-random-water01-visual.json'
+$ref = (Get-Content 'lab/ltc/results/ltc-terrain-random-water01-scores.json' -Raw | ConvertFrom-Json).reference.normalized_slice_sha256
 $visual = Join-Path $out 'ltc-landmark-random-water01-visual.json'
-python -X utf8 -B -m lab.ltc_landmark_vision --data $data --models $cache --visual $base --out $visual --threads 4
+python -X utf8 -B -m lab.ltc.ltc_landmark_vision --data $data --models $cache --visual $base --out $visual --threads 4
 if ($LASTEXITCODE -ne 0) { throw 'Landmark estimation failed.' }
 $track = Join-Path $out 'ltc-landmark-random-water01-trajectories.json'
 $score = Join-Path $out 'ltc-landmark-random-water01-scores.json'
 $vhash = (Get-FileHash -Algorithm SHA256 $visual).Hash.ToLowerInvariant()
-python -X utf8 -B -m lab.ltc_fusion_robust --data $data --visual $visual --expected-sha256 $vhash --out $track
+python -X utf8 -B -m lab.ltc.ltc_fusion_robust --data $data --visual $visual --expected-sha256 $vhash --out $track
 if ($LASTEXITCODE -ne 0) { throw 'Robust fusion failed.' }
 $thash = (Get-FileHash -Algorithm SHA256 $track).Hash.ToLowerInvariant()
-python -X utf8 -B -m lab.ltc_landmark_vision --visual $visual --trajectories $track --expected-sha256 $thash `
+python -X utf8 -B -m lab.ltc.ltc_landmark_vision --visual $visual --trajectories $track --expected-sha256 $thash `
     --reference-cache (Join-Path $data 'ins-slice.csv') --reference-sha256 $ref --out $score
 ```
 
 稳健融合单独对照：跳过方案 A 的视觉命令，把 `$visual` 改成 `$base`，轨迹和评分文件改用 `ltc-robust-random-water01-*` 新路径，其余不变。
+
+复现视频所用分支时，在融合命令增加 `--primary-only --continuous-imu`，再用相同的只读参考切片评分。水域用方案 A 的 `$visual`；森林、郊区和市区改用各自的冻结 20 内点视觉文件，不开启岸线筛选。用新的轨迹与评分路径；[演示与评分总表](demo/LTC-REPLAY.md)不替换以上历史对照。
 
 数据来源：[Leaving the City（© 2026 Fraunhofer FKIE，CC BY 4.0）](https://ltc.cvg.cit.tum.de/LICENSE.txt)；DOP10 与 bDOM50 © Geobasis NRW（[dl-de/zero-2.0](https://www.govdata.de/dl-de/zero-2.0)）。实验只提交估计、候选诊断和评分，不提交原始传感器日志或底图。

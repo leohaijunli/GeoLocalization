@@ -49,15 +49,15 @@ Guide 的三维视觉实验另用 [Morice River 固定相机八字及直飞片](
 
 [UAV‑VisLoc v3 实飞定位](UAV-VISLOC.md)另测公开数据的 174 张实拍图：多尺度 SIFT 在两个航次的结果，以及航次 18 的 RaCo‑ALIKED + LightGlue 对照。在已知航区内搜索底图，冻结逐帧估计后再用发布方坐标评分。不做惯导融合，不改桌面匹配器，也不替代 BC 的独立实拍验收。
 
-[Leaving the City 森林上空定位](LTC-FOREST.md)对比纯视觉、匀速外推与加 IMU 的离线轨迹；[夏、秋两段独立林区续测](LTC-FOREST-MORE.md)沿用相同的模型和融合配置。
+[Leaving the City 专区](ltc/README.md)集中存放代码、成果和[技术说明](ltc/TECHNICAL.md)。[森林上空定位](ltc/LTC-FOREST.md)对比纯视觉、匀速外推与加 IMU 的离线轨迹；[夏、秋两段独立林区续测](ltc/LTC-FOREST-MORE.md)沿用相同的模型和融合配置。
 
-[Leaving the City 郊区、市区和水域](LTC-TERRAINS.md)把同一套方法用在低密度居民区、连续建成区和有可见岸线的河道。
+[Leaving the City 郊区、市区和水域](ltc/LTC-TERRAINS.md)把同一套方法用在低密度居民区、连续建成区和有可见岸线的河道。
 
-[LTC 水域岸线与稳健融合](LTC-WATER-LANDMARK.md)在同一随机水域段比较岸线粗筛、稳健融合及两者组合；与冻结基线分开评分。
+[LTC 水域岸线与稳健融合](ltc/LTC-WATER-LANDMARK.md)在同一随机水域段比较岸线粗筛、稳健融合及两者组合；与冻结基线分开评分。
 
-[LTC PnP 内点门槛对照](LTC-PNP.md)在相同航段上比较 20 与 10 个内点，区分新增定位和新增大误差。
+[LTC PnP 内点门槛对照](ltc/LTC-PNP.md)在相同航段上比较 20 与 10 个内点，区分新增定位和新增大误差。
 
-[LTC 视觉＋IMU 演示视频](../demo/LTC-REPLAY.md)按森林、郊区、市区、水域各出一段 1920 × 1080 回放，画面上同时给出融合轨迹、对 RTK 的逐秒导航偏差和 RTK 参考轨迹；左侧机载画面叠加 ALIKED 关键点、LightGlue 匹配点和 PnP 内点凸包，被拒候选标红，右下角北向小图显示轨迹和运动箭头。逐段统计与冻结评分一致。
+[LTC 视觉＋IMU 演示视频与评分](ltc/demo/LTC-REPLAY.md)按森林、郊区、市区、水域各出一段 1920 × 1080 回放。四段使用稳健融合、连续 IMU 和导航健康指标；纯 IMU 推算用紫色虚线。森林、郊区、市区保留原视觉结果，仅水域采用方案 A 岸线筛选（首选候选）。
 
 ## 复现
 

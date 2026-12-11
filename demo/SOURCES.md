@@ -30,3 +30,7 @@
 ## AMvalley01 real-flight research replay
 
 - [`amvalley01-three-view.en.mp4`](amvalley01-three-view.en.mp4) is a separate real-flight cut using UAVScenes' AMvalley01 and AMvalley02 keyframes from HKU's MARS-LVIG. See [attribution, license, and replay protocol](AMVALLEY01.md) and the [video verification manifest](amvalley01-three-view.en.json). Only the edited, attributed replay is bundled; the source dataset and tracking and scoring logs are not redistributed.
+
+## Leaving the City (LTC)
+
+The four LTC replay videos, attribution, and scoring links are in the [LTC experiment folder](../lab/ltc/README.md).

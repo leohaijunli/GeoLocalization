@@ -11,8 +11,8 @@ from pathlib import Path
 import numpy as np
 from pyproj import Transformer
 
-from lab.ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
-from lab.ltc_forest_inputs import Ranges, csv_window
+from .ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
+from .ltc_forest_inputs import Ranges, csv_window
 from lab.uav_visloc_check import fingerprint, write_json
 
 

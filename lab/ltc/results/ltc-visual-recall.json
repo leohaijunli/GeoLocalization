@@ -1,0 +1,586 @@
+{
+  "schema": "ltc-visual-recall-v1",
+  "scope": "Frozen visual-only poses in the four demo windows",
+  "position_threshold_m": 5.0,
+  "rotation_threshold_deg": 5.0,
+  "reference": "Nearest INS sample composed with the released T_bc, following pygeon's default rotation convention; height converted to the DHHN2016 map datum. Raw MSL is reported as a sensitivity check.",
+  "vertical_grid_sha256": "598f18324dea7f8e72421d18add7ac6228259adf91eeb335cc9c27d98484f7ac",
+  "cases": {
+    "forest": {
+      "case": "forest02",
+      "reference_sha256": "7b6b379d89038534b0c73fee41c7d44a741e5f1ff91dd8348337e8735a948abc",
+      "extrinsics_sha256": "150569ad50b65664bd5650f0254c6be290dd45262706f3ca7d18c8c72aa823ff",
+      "max_camera_to_ins_us": 46,
+      "visual": {
+        "file": "ltc-forest-forest02-visual.json",
+        "sha256": "9de18416621247e376132b7e7fdc70ba907a2d4022b574ca7f9ad9c2d16c6a38"
+      },
+      "queries": 14,
+      "visual_poses": 12,
+      "hits_5m_5deg": 5,
+      "r5_5": 0.35714285714285715,
+      "hits_5m_5deg_if_using_msl": 5,
+      "poses_with_rotation_within_5deg": 12,
+      "rows": [
+        {
+          "frame": 341800,
+          "status": "visual_fix",
+          "position_error_3d_m": 4.158619948754964,
+          "rotation_error_deg": 0.5260541829458036,
+          "position_error_if_using_msl_m": 4.146805827588971
+        },
+        {
+          "frame": 341850,
+          "status": "visual_fix",
+          "position_error_3d_m": 3.021713228877478,
+          "rotation_error_deg": 0.37036565182535025,
+          "position_error_if_using_msl_m": 2.99085374703539
+        },
+        {
+          "frame": 341900,
+          "status": "visual_fix",
+          "position_error_3d_m": 2.946428656156394,
+          "rotation_error_deg": 0.23455899841627337,
+          "position_error_if_using_msl_m": 3.053212771325702
+        },
+        {
+          "frame": 341950,
+          "status": "visual_fix",
+          "position_error_3d_m": 6.526437626109876,
+          "rotation_error_deg": 0.7422607526068742,
+          "position_error_if_using_msl_m": 6.462168616659095
+        },
+        {
+          "frame": 342000,
+          "status": "visual_fix",
+          "position_error_3d_m": 10.412649258272964,
+          "rotation_error_deg": 1.0639955306115678,
+          "position_error_if_using_msl_m": 10.343568374328255
+        },
+        {
+          "frame": 342050,
+          "status": "visual_fix",
+          "position_error_3d_m": 7.181909069560768,
+          "rotation_error_deg": 0.7598167198660831,
+          "position_error_if_using_msl_m": 7.100910160130187
+        },
+        {
+          "frame": 342100,
+          "status": "visual_fix",
+          "position_error_3d_m": 4.239012189872817,
+          "rotation_error_deg": 0.5011103056530906,
+          "position_error_if_using_msl_m": 4.2583684459405955
+        },
+        {
+          "frame": 342150,
+          "status": "visual_fix",
+          "position_error_3d_m": 10.123235864457982,
+          "rotation_error_deg": 1.1662093026205573,
+          "position_error_if_using_msl_m": 10.115253908618248
+        },
+        {
+          "frame": 342200,
+          "status": "visual_fix",
+          "position_error_3d_m": 6.5824764961392015,
+          "rotation_error_deg": 0.68794948336028,
+          "position_error_if_using_msl_m": 6.574430463654552
+        },
+        {
+          "frame": 342250,
+          "status": "visual_fix",
+          "position_error_3d_m": 9.196437615398901,
+          "rotation_error_deg": 0.9719540667340663,
+          "position_error_if_using_msl_m": 9.140543991344158
+        },
+        {
+          "frame": 342300,
+          "status": "ambiguous",
+          "position_error_3d_m": null,
+          "rotation_error_deg": null,
+          "position_error_if_using_msl_m": null
+        },
+        {
+          "frame": 342350,
+          "status": "visual_fix",
+          "position_error_3d_m": 7.433463925695716,
+          "rotation_error_deg": 0.7583920635807504,
+          "position_error_if_using_msl_m": 7.40421013372556
+        },
+        {
+          "frame": 342400,
+          "status": "ambiguous",
+          "position_error_3d_m": null,
+          "rotation_error_deg": null,
+          "position_error_if_using_msl_m": null
+        },
+        {
+          "frame": 342450,
+          "status": "visual_fix",
+          "position_error_3d_m": 3.644734412656959,
+          "rotation_error_deg": 0.41620149441276755,
+          "position_error_if_using_msl_m": 3.675779482617171
+        }
+      ]
+    },
+    "suburb": {
+      "case": "suburb01",
+      "reference_sha256": "b85c0248372baa1228b8a24373d9d7b114265b5bae515484a3fb69d4c4135b62",
+      "extrinsics_sha256": "53aa90fd1e035b4fb7787582bec39cac5d416bc253c49b2a7f4dcbf510564586",
+      "max_camera_to_ins_us": 40,
+      "visual": {
+        "file": "ltc-terrain-suburb01-visual.json",
+        "sha256": "dd7b44c61a5c6017ba9ce415d965896ebd66fcd9976b9d849066f224e10c9675"
+      },
+      "queries": 14,
+      "visual_poses": 14,
+      "hits_5m_5deg": 10,
+      "r5_5": 0.7142857142857143,
+      "hits_5m_5deg_if_using_msl": 10,
+      "poses_with_rotation_within_5deg": 14,
+      "rows": [
+        {
+          "frame": 177300,
+          "status": "visual_fix",
+          "position_error_3d_m": 2.402062607009071,
+          "rotation_error_deg": 0.42221975765251196,
+          "position_error_if_using_msl_m": 2.3737723509860515
+        },
+        {
+          "frame": 177350,
+          "status": "visual_fix",
+          "position_error_3d_m": 1.9486870904560674,
+          "rotation_error_deg": 0.388973334325766,
+          "position_error_if_using_msl_m": 1.9180954015280232
+        },
+        {
+          "frame": 177400,
+          "status": "visual_fix",
+          "position_error_3d_m": 5.298557605757472,
+          "rotation_error_deg": 0.9783847477550135,
+          "position_error_if_using_msl_m": 5.332969016243625
+        },
+        {
+          "frame": 177450,
+          "status": "visual_fix",
+          "position_error_3d_m": 1.77631089215536,
+          "rotation_error_deg": 0.4235724322615975,
+          "position_error_if_using_msl_m": 1.7375255668576393
+        },
+        {
+          "frame": 177500,
+          "status": "visual_fix",
+          "position_error_3d_m": 4.504543894761668,
+          "rotation_error_deg": 0.6524962014872038,
+          "position_error_if_using_msl_m": 4.5484412498892794
+        },
+        {
+          "frame": 177550,
+          "status": "visual_fix",
+          "position_error_3d_m": 5.477352521492214,
+          "rotation_error_deg": 1.0245880259278468,
+          "position_error_if_using_msl_m": 5.5234259157627905
+        },
+        {
+          "frame": 177600,
+          "status": "visual_fix",
+          "position_error_3d_m": 4.331416748922266,
+          "rotation_error_deg": 0.7787944126379358,
+          "position_error_if_using_msl_m": 4.389696567339708
+        },
+        {
+          "frame": 177650,
+          "status": "visual_fix",
+          "position_error_3d_m": 7.645426672519281,
+          "rotation_error_deg": 1.230650049995126,
+          "position_error_if_using_msl_m": 7.691937790601172
+        },
+        {
+          "frame": 177700,
+          "status": "visual_fix",
+          "position_error_3d_m": 4.289979072696473,
+          "rotation_error_deg": 0.7240026436122257,
+          "position_error_if_using_msl_m": 4.339833088971671
+        },
+        {
+          "frame": 177750,
+          "status": "visual_fix",
+          "position_error_3d_m": 3.5923536171859265,
+          "rotation_error_deg": 0.6872449533813707,
+          "position_error_if_using_msl_m": 3.659408547363698
+        },
+        {
+          "frame": 177800,
+          "status": "visual_fix",
+          "position_error_3d_m": 9.785914502500548,
+          "rotation_error_deg": 1.755180551616956,
+          "position_error_if_using_msl_m": 9.821746852007305
+        },
+        {
+          "frame": 177850,
+          "status": "visual_fix",
+          "position_error_3d_m": 0.9912582663154818,
+          "rotation_error_deg": 0.18488164065636215,
+          "position_error_if_using_msl_m": 1.030787937602514
+        },
+        {
+          "frame": 177900,
+          "status": "visual_fix",
+          "position_error_3d_m": 2.9843409128653877,
+          "rotation_error_deg": 0.4342178778457391,
+          "position_error_if_using_msl_m": 3.0404212283007466
+        },
+        {
+          "frame": 177950,
+          "status": "visual_fix",
+          "position_error_3d_m": 2.0177786574145284,
+          "rotation_error_deg": 0.3380154564258898,
+          "position_error_if_using_msl_m": 2.081597739130322
+        }
+      ]
+    },
+    "urban": {
+      "case": "urban01",
+      "reference_sha256": "e7674bcf874603a02b99ec9a2a3e908ac4e6edac4861c084d69d819831d72a01",
+      "extrinsics_sha256": "53aa90fd1e035b4fb7787582bec39cac5d416bc253c49b2a7f4dcbf510564586",
+      "max_camera_to_ins_us": 34,
+      "visual": {
+        "file": "ltc-terrain-urban01-visual.json",
+        "sha256": "c3b6dee2394bf43085c6c7ed53b81b610975e11642ce81c4ad8c0fa5ec58d549"
+      },
+      "queries": 14,
+      "visual_poses": 14,
+      "hits_5m_5deg": 10,
+      "r5_5": 0.7142857142857143,
+      "hits_5m_5deg_if_using_msl": 10,
+      "poses_with_rotation_within_5deg": 14,
+      "rows": [
+        {
+          "frame": 166400,
+          "status": "visual_fix",
+          "position_error_3d_m": 1.278122084355182,
+          "rotation_error_deg": 0.1880145244898069,
+          "position_error_if_using_msl_m": 1.2799266322188374
+        },
+        {
+          "frame": 166450,
+          "status": "visual_fix",
+          "position_error_3d_m": 2.3345321061343594,
+          "rotation_error_deg": 0.37815723827723285,
+          "position_error_if_using_msl_m": 2.3242976921962266
+        },
+        {
+          "frame": 166500,
+          "status": "visual_fix",
+          "position_error_3d_m": 2.8955827452225757,
+          "rotation_error_deg": 0.5579044459002311,
+          "position_error_if_using_msl_m": 2.8891841191445313
+        },
+        {
+          "frame": 166550,
+          "status": "visual_fix",
+          "position_error_3d_m": 1.8443192530161985,
+          "rotation_error_deg": 0.3916940741042481,
+          "position_error_if_using_msl_m": 1.8475014451337812
+        },
+        {
+          "frame": 166600,
+          "status": "visual_fix",
+          "position_error_3d_m": 1.7524836774806618,
+          "rotation_error_deg": 0.3483986052474111,
+          "position_error_if_using_msl_m": 1.7576908731754775
+        },
+        {
+          "frame": 166650,
+          "status": "visual_fix",
+          "position_error_3d_m": 6.705999326383858,
+          "rotation_error_deg": 1.055534473341841,
+          "position_error_if_using_msl_m": 6.69985719333987
+        },
+        {
+          "frame": 166700,
+          "status": "visual_fix",
+          "position_error_3d_m": 2.0844367067212497,
+          "rotation_error_deg": 0.3793337943066731,
+          "position_error_if_using_msl_m": 2.0851432253340016
+        },
+        {
+          "frame": 166750,
+          "status": "visual_fix",
+          "position_error_3d_m": 0.7588684709844008,
+          "rotation_error_deg": 0.292184545539106,
+          "position_error_if_using_msl_m": 0.7440226731009513
+        },
+        {
+          "frame": 166800,
+          "status": "visual_fix",
+          "position_error_3d_m": 1.407986683743748,
+          "rotation_error_deg": 0.31322259343327746,
+          "position_error_if_using_msl_m": 1.4023441422724483
+        },
+        {
+          "frame": 166850,
+          "status": "visual_fix",
+          "position_error_3d_m": 1.2740687166434366,
+          "rotation_error_deg": 0.3455629041340309,
+          "position_error_if_using_msl_m": 1.2698839973897493
+        },
+        {
+          "frame": 166900,
+          "status": "visual_fix",
+          "position_error_3d_m": 7.545509609029631,
+          "rotation_error_deg": 1.0755546071271855,
+          "position_error_if_using_msl_m": 7.545484404571325
+        },
+        {
+          "frame": 166950,
+          "status": "visual_fix",
+          "position_error_3d_m": 0.8437359309748671,
+          "rotation_error_deg": 0.26838023869686317,
+          "position_error_if_using_msl_m": 0.8444142010971822
+        },
+        {
+          "frame": 167000,
+          "status": "visual_fix",
+          "position_error_3d_m": 6.752130525986388,
+          "rotation_error_deg": 0.7416726291727299,
+          "position_error_if_using_msl_m": 6.757159744643798
+        },
+        {
+          "frame": 167050,
+          "status": "visual_fix",
+          "position_error_3d_m": 8.939788252055509,
+          "rotation_error_deg": 1.3864764815719244,
+          "position_error_if_using_msl_m": 8.940710547702812
+        }
+      ]
+    },
+    "water": {
+      "case": "random-water01",
+      "reference_sha256": "2486b79256b886a8383e9c8ffe09eaa0731c1eccb4240239e1a50c8ad7284122",
+      "extrinsics_sha256": "ebac0f6a5f6957dc3534f00577728b8f61e1a5049ef932f73d6521ba4a230456",
+      "max_camera_to_ins_us": 28,
+      "visual": {
+        "file": "ltc-landmark-random-water01-visual.json",
+        "sha256": "fa0b6f394e3572830bb8eb75e00795665f399cb302eadf6ff82666980b6dbb6e"
+      },
+      "queries": 14,
+      "visual_poses": 12,
+      "hits_5m_5deg": 2,
+      "r5_5": 0.14285714285714285,
+      "hits_5m_5deg_if_using_msl": 2,
+      "poses_with_rotation_within_5deg": 11,
+      "rows": [
+        {
+          "frame": 75100,
+          "status": "visual_fix",
+          "position_error_3d_m": 17.52876973467508,
+          "rotation_error_deg": 2.4159342340160785,
+          "position_error_if_using_msl_m": 17.521136446474966
+        },
+        {
+          "frame": 75150,
+          "status": "visual_fix",
+          "position_error_3d_m": 18.270153103373463,
+          "rotation_error_deg": 1.9813767615498805,
+          "position_error_if_using_msl_m": 18.28930585347005
+        },
+        {
+          "frame": 75200,
+          "status": "visual_fix",
+          "position_error_3d_m": 16.27641663685158,
+          "rotation_error_deg": 2.3127504688242833,
+          "position_error_if_using_msl_m": 16.280939892545156
+        },
+        {
+          "frame": 75250,
+          "status": "landmark_recovery",
+          "position_error_3d_m": 20.811867067129523,
+          "rotation_error_deg": 2.5794560313672505,
+          "position_error_if_using_msl_m": 20.64438964945209
+        },
+        {
+          "frame": 75300,
+          "status": "landmark_recovery",
+          "position_error_3d_m": 13.851350370040013,
+          "rotation_error_deg": 1.6615432505519927,
+          "position_error_if_using_msl_m": 13.717267338950002
+        },
+        {
+          "frame": 75350,
+          "status": "landmark_recovery",
+          "position_error_3d_m": 22.16712674547923,
+          "rotation_error_deg": 2.6084831917573252,
+          "position_error_if_using_msl_m": 21.99073150966053
+        },
+        {
+          "frame": 75400,
+          "status": "landmark_recovery",
+          "position_error_3d_m": 4.257785418510742,
+          "rotation_error_deg": 0.7484981828296117,
+          "position_error_if_using_msl_m": 4.340700443266439
+        },
+        {
+          "frame": 75450,
+          "status": "landmark_recovery",
+          "position_error_3d_m": 10.978056094508648,
+          "rotation_error_deg": 1.5467241236489837,
+          "position_error_if_using_msl_m": 11.079931509078943
+        },
+        {
+          "frame": 75500,
+          "status": "no_match",
+          "position_error_3d_m": null,
+          "rotation_error_deg": null,
+          "position_error_if_using_msl_m": null
+        },
+        {
+          "frame": 75550,
+          "status": "landmark_recovery",
+          "position_error_3d_m": 67.31899808991251,
+          "rotation_error_deg": 8.764108823571492,
+          "position_error_if_using_msl_m": 67.43616358977299
+        },
+        {
+          "frame": 75600,
+          "status": "landmark_recovery",
+          "position_error_3d_m": 26.51273384794534,
+          "rotation_error_deg": 3.1691162089654537,
+          "position_error_if_using_msl_m": 26.435570930871588
+        },
+        {
+          "frame": 75650,
+          "status": "no_match",
+          "position_error_3d_m": null,
+          "rotation_error_deg": null,
+          "position_error_if_using_msl_m": null
+        },
+        {
+          "frame": 75700,
+          "status": "landmark_recovery",
+          "position_error_3d_m": 17.939762426052877,
+          "rotation_error_deg": 1.8854343492465289,
+          "position_error_if_using_msl_m": 17.81900224699458
+        },
+        {
+          "frame": 75750,
+          "status": "landmark_recovery",
+          "position_error_3d_m": 4.348515272434473,
+          "rotation_error_deg": 0.7115413434652801,
+          "position_error_if_using_msl_m": 4.598522740499137
+        }
+      ],
+      "without_shoreline": {
+        "visual": {
+          "file": "ltc-terrain-random-water01-visual.json",
+          "sha256": "ac6a8bcfd1eed3fb77b5ab7faefec60e9d114d8de63cce1a8db3e29a4980e5f9"
+        },
+        "queries": 14,
+        "visual_poses": 3,
+        "hits_5m_5deg": 0,
+        "r5_5": 0.0,
+        "hits_5m_5deg_if_using_msl": 0,
+        "poses_with_rotation_within_5deg": 3,
+        "rows": [
+          {
+            "frame": 75100,
+            "status": "visual_fix",
+            "position_error_3d_m": 17.52876973467508,
+            "rotation_error_deg": 2.4159342340160785,
+            "position_error_if_using_msl_m": 17.521136446474966
+          },
+          {
+            "frame": 75150,
+            "status": "visual_fix",
+            "position_error_3d_m": 18.270153103373463,
+            "rotation_error_deg": 1.9813767615498805,
+            "position_error_if_using_msl_m": 18.28930585347005
+          },
+          {
+            "frame": 75200,
+            "status": "visual_fix",
+            "position_error_3d_m": 16.27641663685158,
+            "rotation_error_deg": 2.3127504688242833,
+            "position_error_if_using_msl_m": 16.280939892545156
+          },
+          {
+            "frame": 75250,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          },
+          {
+            "frame": 75300,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          },
+          {
+            "frame": 75350,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          },
+          {
+            "frame": 75400,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          },
+          {
+            "frame": 75450,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          },
+          {
+            "frame": 75500,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          },
+          {
+            "frame": 75550,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          },
+          {
+            "frame": 75600,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          },
+          {
+            "frame": 75650,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          },
+          {
+            "frame": 75700,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          },
+          {
+            "frame": 75750,
+            "status": "no_match",
+            "position_error_3d_m": null,
+            "rotation_error_deg": null,
+            "position_error_if_using_msl_m": null
+          }
+        ]
+      }
+    }
+  }
+}
