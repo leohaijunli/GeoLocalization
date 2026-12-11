@@ -22,7 +22,9 @@
 
 [LTC PnP 内点门槛对照](lab/LTC-PNP.md)：同一批航段上比较 20 和 10 个内点。
 
-[LTC 视觉＋IMU 演示视频](demo/LTC-REPLAY.md)：森林、郊区、市区、水域各一段 1920 × 1080 回放，画面含融合轨迹、对 RTK 的导航偏差和 RTK 参考轨迹。
+[LTC 视觉＋IMU 演示视频](demo/LTC-REPLAY.md)：森林、郊区、市区、水域各一段；机载画面叠加匹配点、轨迹和运动方向，另外显示 RTK 参考轨迹及导航偏差。
+
+[LTC 水域岸线验证与稳健融合](lab/LTC-WATER-LANDMARK.md)：同一随机水域段的独立对照，不改变演示视频或冻结基线。
 
 [Morice River 固定相机八字与直飞](examples/bc/GUIDE-RIGID.md)：真实正射影像和 DTM、30 秒／24 fps MP4、Blender 工程和全程视觉定位数据。
 

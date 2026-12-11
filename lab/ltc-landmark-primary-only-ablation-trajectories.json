@@ -1,0 +1,764 @@
+{
+  "schema": "ltc-robust-trajectories-v1",
+  "campaign": "2022-02-23-11-45-35",
+  "horizontal_crs": "EPSG:25832",
+  "case": "random-water01",
+  "frozen_visual": {
+    "file": "ltc-landmark-random-water01-visual.json",
+    "sha256": "fa0b6f394e3572830bb8eb75e00795665f399cb302eadf6ff82666980b6dbb6e"
+  },
+  "code_sha256": "172b0e086ab393a2c18d52d533fe90dc415340fb3af55c6b4058e3a7f7cda1fd",
+  "imu_sha256": "f85e4bd5ece2a2bf851128a278349412d04faeefb6c3ae37cedb32d0b47f0aff",
+  "parameters": {
+    "initial_pose_and_velocity": "IMU-preintegrated pair, then robust multi-fix fit",
+    "max_seed_sep_s": 3.1,
+    "max_coast_s": 5.01,
+    "refit_window_s": 4.0,
+    "refit_fix_counts": [
+      3,
+      4
+    ],
+    "position_std_m": [
+      3.0,
+      3.0,
+      6.0
+    ],
+    "attitude_std_deg": 2.0,
+    "inlier_reference": 40.0,
+    "hull_reference": 0.4,
+    "residual_reference_px": 4.0,
+    "variance_factor_caps": [
+      3.0,
+      3.0,
+      4.0
+    ],
+    "huber_nis": 22.457744484825323,
+    "hard_nis": 10000.0,
+    "max_hypotheses": 3,
+    "merge_distance_m": 15.0,
+    "hypothesis_log_weight_cutoff": 25.0,
+    "reference_ins_or_gnss_input": false,
+    "imu_resampling": "causal zero-order hold",
+    "gravity_grid_enu_mps2": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "blackout_frames_inclusive": [
+      75400,
+      75550
+    ]
+  },
+  "natural": [
+    {
+      "frame": 75100,
+      "timestamp_us": 1645614652399994,
+      "t_s": 0.0,
+      "cov_forest": 0.0,
+      "map_match_status": "visual_fix",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373556.01181339193,
+        5609526.332658038
+      ],
+      "vision_imu_en_m": [
+        373556.01181339193,
+        5609526.332658038
+      ],
+      "fusion_status": "visual_seed",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 0,
+      "velocity_init": null,
+      "velocity_refit": false
+    },
+    {
+      "frame": 75150,
+      "timestamp_us": 1645614653400000,
+      "t_s": 1.000006,
+      "cov_forest": 0.0,
+      "map_match_status": "visual_fix",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373570.16469490225,
+        5609581.107747665
+      ],
+      "vision_imu_en_m": [
+        373570.16469490225,
+        5609581.107747665
+      ],
+      "fusion_status": "initialized",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "imu_preintegrated_two_fix",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75200,
+      "timestamp_us": 1645614654400004,
+      "t_s": 2.00001,
+      "cov_forest": 0.0,
+      "map_match_status": "visual_fix",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373537.56180233305,
+        5609613.908138438
+      ],
+      "vision_imu_en_m": [
+        373557.7934431824,
+        5609623.284672925
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 53.258912861796745,
+      "observation_weight": 0.6493620732170448,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75250,
+      "timestamp_us": 1645614655400012,
+      "t_s": 3.000018,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373556.76700184215,
+        5609667.154062016
+      ],
+      "vision_imu_en_m": [
+        373553.4453547314,
+        5609666.922883851
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 1.8905144013917576,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75300,
+      "timestamp_us": 1645614656400017,
+      "t_s": 4.000023,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373546.2424152762,
+        5609711.076027618
+      ],
+      "vision_imu_en_m": [
+        373548.4564205867,
+        5609711.474413999
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 0.3205739639403246,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75350,
+      "timestamp_us": 1645614657400008,
+      "t_s": 5.000014,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373546.2857596084,
+        5609756.090426104
+      ],
+      "vision_imu_en_m": [
+        373545.69223476754,
+        5609755.978541537
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 0.7172827487189231,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75400,
+      "timestamp_us": 1645614658400028,
+      "t_s": 6.000033999999999,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373520.2487195237,
+        5609792.72866278
+      ],
+      "vision_imu_en_m": [
+        373533.72322856396,
+        5609797.353121331
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 16.649227024419638,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75450,
+      "timestamp_us": 1645614659400021,
+      "t_s": 7.000026999999999,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373510.6105820782,
+        5609830.349809346
+      ],
+      "vision_imu_en_m": [
+        373518.6265247274,
+        5609835.352092747
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 4.925276466800035,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75500,
+      "timestamp_us": 1645614660400020,
+      "t_s": 8.000026,
+      "cov_forest": 0.0,
+      "map_match_status": "no_match",
+      "visual_withheld": false,
+      "visual_en_m": null,
+      "vision_imu_en_m": [
+        373506.3494957942,
+        5609874.241871983
+      ],
+      "fusion_status": "imu_only",
+      "imu_age_s": 0.9999990000000007,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75550,
+      "timestamp_us": 1645614661400021,
+      "t_s": 9.000027,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373451.1358424929,
+        5609935.26969823
+      ],
+      "vision_imu_en_m": [
+        373477.2489705741,
+        5609921.528944585
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 28.629005847995405,
+      "observation_weight": 0.8856863154116291,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75600,
+      "timestamp_us": 1645614662400020,
+      "t_s": 10.000026,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373528.7815232756,
+        5609972.444751799
+      ],
+      "vision_imu_en_m": [
+        373479.5763284718,
+        5609970.609837553
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 89.64762491049498,
+      "observation_weight": 0.500511054736304,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75650,
+      "timestamp_us": 1645614663400012,
+      "t_s": 11.000017999999999,
+      "cov_forest": 0.0,
+      "map_match_status": "no_match",
+      "visual_withheld": false,
+      "visual_en_m": null,
+      "vision_imu_en_m": [
+        373474.6214380029,
+        5610016.829145584
+      ],
+      "fusion_status": "imu_only",
+      "imu_age_s": 0.9999919999999989,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75700,
+      "timestamp_us": 1645614664400019,
+      "t_s": 12.000024999999999,
+      "cov_forest": 2.784090909090909e-05,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373515.8654550903,
+        5610039.486527486
+      ],
+      "vision_imu_en_m": [
+        373501.23129123764,
+        5610046.880382651
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 34.74296598358526,
+      "observation_weight": 0.8039881034773081,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75750,
+      "timestamp_us": 1645614665400012,
+      "t_s": 13.000017999999999,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373493.82549336425,
+        5610079.536897798
+      ],
+      "vision_imu_en_m": [
+        373503.6431171349,
+        5610080.565946959
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 12.877762869497662,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    }
+  ],
+  "controlled_blackout": [
+    {
+      "frame": 75100,
+      "timestamp_us": 1645614652399994,
+      "t_s": 0.0,
+      "cov_forest": 0.0,
+      "map_match_status": "visual_fix",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373556.01181339193,
+        5609526.332658038
+      ],
+      "vision_imu_en_m": [
+        373556.01181339193,
+        5609526.332658038
+      ],
+      "fusion_status": "visual_seed",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 0,
+      "velocity_init": null,
+      "velocity_refit": false
+    },
+    {
+      "frame": 75150,
+      "timestamp_us": 1645614653400000,
+      "t_s": 1.000006,
+      "cov_forest": 0.0,
+      "map_match_status": "visual_fix",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373570.16469490225,
+        5609581.107747665
+      ],
+      "vision_imu_en_m": [
+        373570.16469490225,
+        5609581.107747665
+      ],
+      "fusion_status": "initialized",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "imu_preintegrated_two_fix",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75200,
+      "timestamp_us": 1645614654400004,
+      "t_s": 2.00001,
+      "cov_forest": 0.0,
+      "map_match_status": "visual_fix",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373537.56180233305,
+        5609613.908138438
+      ],
+      "vision_imu_en_m": [
+        373557.7934431824,
+        5609623.284672925
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 53.258912861796745,
+      "observation_weight": 0.6493620732170448,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75250,
+      "timestamp_us": 1645614655400012,
+      "t_s": 3.000018,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373556.76700184215,
+        5609667.154062016
+      ],
+      "vision_imu_en_m": [
+        373553.4453547314,
+        5609666.922883851
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 1.8905144013917576,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75300,
+      "timestamp_us": 1645614656400017,
+      "t_s": 4.000023,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373546.2424152762,
+        5609711.076027618
+      ],
+      "vision_imu_en_m": [
+        373548.4564205867,
+        5609711.474413999
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 0.3205739639403246,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75350,
+      "timestamp_us": 1645614657400008,
+      "t_s": 5.000014,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373546.2857596084,
+        5609756.090426104
+      ],
+      "vision_imu_en_m": [
+        373545.69223476754,
+        5609755.978541537
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 0.7172827487189231,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    },
+    {
+      "frame": 75400,
+      "timestamp_us": 1645614658400028,
+      "t_s": 6.000033999999999,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": true,
+      "visual_en_m": null,
+      "vision_imu_en_m": [
+        373547.499743148,
+        5609802.121230979
+      ],
+      "fusion_status": "imu_only",
+      "imu_age_s": 1.0000199999999992,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75450,
+      "timestamp_us": 1645614659400021,
+      "t_s": 7.000026999999999,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": true,
+      "visual_en_m": null,
+      "vision_imu_en_m": [
+        373549.9303534152,
+        5609847.969086776
+      ],
+      "fusion_status": "imu_only",
+      "imu_age_s": 2.000012999999999,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75500,
+      "timestamp_us": 1645614660400020,
+      "t_s": 8.000026,
+      "cov_forest": 0.0,
+      "map_match_status": "no_match",
+      "visual_withheld": true,
+      "visual_en_m": null,
+      "vision_imu_en_m": [
+        373552.75573897065,
+        5609893.646866666
+      ],
+      "fusion_status": "imu_only",
+      "imu_age_s": 3.000012,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75550,
+      "timestamp_us": 1645614661400021,
+      "t_s": 9.000027,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": true,
+      "visual_en_m": null,
+      "vision_imu_en_m": [
+        373555.57269309094,
+        5609939.279880935
+      ],
+      "fusion_status": "imu_only",
+      "imu_age_s": 4.000012999999999,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75600,
+      "timestamp_us": 1645614662400020,
+      "t_s": 10.000026,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373528.7815232756,
+        5609972.444751799
+      ],
+      "vision_imu_en_m": [
+        373534.514814047,
+        5609974.767541904
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 8.990784127676994,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75650,
+      "timestamp_us": 1645614663400012,
+      "t_s": 11.000017999999999,
+      "cov_forest": 0.0,
+      "map_match_status": "no_match",
+      "visual_withheld": false,
+      "visual_en_m": null,
+      "vision_imu_en_m": [
+        373532.71001255553,
+        5610018.529863802
+      ],
+      "fusion_status": "imu_only",
+      "imu_age_s": 0.9999919999999989,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": null,
+      "observation_weight": null,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75700,
+      "timestamp_us": 1645614664400019,
+      "t_s": 12.000024999999999,
+      "cov_forest": 2.784090909090909e-05,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373515.8654550903,
+        5610039.486527486
+      ],
+      "vision_imu_en_m": [
+        373520.73065703874,
+        5610045.549093374
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 12.288005465860357,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": false
+    },
+    {
+      "frame": 75750,
+      "timestamp_us": 1645614665400012,
+      "t_s": 13.000017999999999,
+      "cov_forest": 0.0,
+      "map_match_status": "landmark_recovery",
+      "visual_withheld": false,
+      "visual_en_m": [
+        373493.82549336425,
+        5610079.536897798
+      ],
+      "vision_imu_en_m": [
+        373505.19392217003,
+        5610082.439046184
+      ],
+      "fusion_status": "vision_imu",
+      "imu_age_s": 0.0,
+      "constant_velocity_en_m": null,
+      "constant_velocity_age_s": null,
+      "visual_innovation_nis": 16.014579996441334,
+      "observation_weight": 1.0,
+      "selected_branch_rejected_candidates": false,
+      "hypotheses": 1,
+      "velocity_init": "robust_multi_fix_refit",
+      "velocity_refit": true
+    }
+  ],
+  "ablation": "primary-camera-pose-only"
+}
