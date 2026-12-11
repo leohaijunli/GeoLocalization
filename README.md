@@ -20,7 +20,9 @@
 
 [English demo with continuous landmark links (MP4)](demo/straight-flight-three-view-all-links.en.mp4). The same straight-flight replay, with four matching pairs linked in all 720 frames.
 
-[实拍验证准备与数据清单](lab/REAL-VALIDATION.md)：已核验可离线读取的 BC 底图；待收集原始相机录像、匹配设置的标定和独立参考轨迹。
+[AMvalley01 实拍三视角（英文 MP4）](demo/amvalley01-three-view.en.mp4) · [方法、限制与来源](demo/AMVALLEY01.md)。同步查看实拍画面、跨航次匹配连线，以及叠在 LiDAR 地图上的轨迹和对 RTK 的逐秒水平误差。已知区域的离线研究回放，不是实时推理或同源仿真；成片采用 CC BY-NC-SA 4.0。
+
+[实拍验证准备与数据清单](lab/REAL-VALIDATION.md)：独立正射图、原始连续录像及不同航段的完整验收条件；AMvalley01 回放不替代这项验收。
 
 本工作站已准备启动器所需的隔离 Python 环境。其他 Windows 电脑初次设置时，在本目录用 PowerShell 运行（推荐 64 位 Python 3.11/3.12）。首次安装依赖需要联网，之后不需要：
 
