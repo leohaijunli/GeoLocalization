@@ -8,13 +8,13 @@ One English MP4 per terrain, plus the manifest that fingerprints every input and
 - Water — [`ltc-water-vision-imu.en.mp4`](ltc-water-vision-imu.en.mp4)
 - [Manifest and per-case statistics](ltc-vision-imu-replay.json)
 
-Each 1920 × 1080 H.264 file is **372 frames at 24 fps (15.5 s)**. Every second of flight advances one frozen fix; the final fix is held a little longer to read the totals. This is an **offline replay**, not live inference. Positions are the fused **vision + IMU** track of the **20-inlier** visual baseline. The publisher's RTK/INS track is used only to score the result after freezing; it never feeds the estimate.
+Each 1920 × 1080 H.264 file is **372 frames at 24 fps (15.5 s)**. Every second of flight advances one keyframe; the final keyframe is held a little longer to read the totals. This is an **offline replay**, not live inference. Positions are the fused **vision + IMU** track of the **20-inlier** visual baseline. The publisher's RTK/INS track is used only for scoring and visualization after freezing; it never feeds the estimate.
 
 ## What the three panels show
 
 | Panel | What it shows |
 | --- | --- |
-| **01 — Onboard image** | The real nadir keyframe at that second (1600 × 1100 source, one per fix). The cross is the optical centre. The badge reports whether a visual fix was accepted and how many PnP inliers it had. |
+| **01 — Onboard image** | The real nadir keyframe (1600 × 1100 source). The cross marks the image centre. The match overlay shows **green ALIKED keypoints**, **blue LightGlue query pairs**, **gold PnP inliers and hull** for an accepted fix, and **red** inliers and hull for a rejected candidate. The lower-right **north-up inset** shows the estimated ground track in gold and the RTK track in dashed mint. Its gold arrow and the bearing below the image show the estimated motion between consecutive fused positions, not camera heading. No arrow is drawn across missing positions or when there is no displacement. |
 | **02 — Map** | North-up NRW DOP10 orthophoto crop in metres. **Gold** is the fused vision + IMU track as it is emitted; **mint dashed** is the full RTK reference. The connector is the horizontal deviation at the current camera time. Grid and scale bar are in metres. |
 | **03 — Deviation** | Per-second horizontal error against RTK, current deviation, running RMS, and the frozen segment totals. Empty slots are fixes with no accepted position. |
 
@@ -29,11 +29,17 @@ Each 1920 × 1080 H.264 file is **372 frames at 24 fps (15.5 s)**. Every second 
 
 Threshold columns use **all 14 query frames as the denominator**, not only the accepted outputs. The water segment is the random-sample case; it did emit seven fused positions, but every one of them missed the 10 m threshold (only two landed within 25 m), so the frame stays in the video to show the failure rather than hide it. The forest summer segment is used because it localizes end to end; the autumn segment (`forest03`) rejects every frame and is documented in [the forest report](../lab/LTC-FOREST-MORE.md). The initial `water01` control produced no positions at all, which is why the random water segment is shown here.
 
-The video statistics are re-derived from the frozen trajectory file and checked against the frozen score row by row before encoding. The manifest records the SHA-256 of the trajectory, score, orthophoto, INS slice and encoded MP4 for each case.
+The video statistics are re-derived from the frozen trajectory file and checked against the frozen score row by row before encoding. The manifest records the SHA-256 of the trajectory, score, match evidence, orthophoto, INS slice and encoded MP4 for each case.
 
 ## Regenerate locally
 
-The renderer reads the frozen LTC artifacts and cached query images; it does not download the dataset or re-run matching.
+The renderer reads the frozen LTC artifacts, cached query images and the display-only match evidence. It does not download the dataset or change any estimate. Regenerate the evidence first if `lab/ltc-match-evidence-<case>.json` is missing:
+
+```powershell
+python -m lab.ltc_match_evidence --cache <trailfix-ltc> --models <trailfix-ltc> --case forest02 suburb01 urban01 random-water01 --threads 4
+```
+
+Then render the videos:
 
 ```powershell
 python -m lab.ltc_demo_video --cache <trailfix-ltc> --out <new-demo-dir> --ffmpeg <ffmpeg-with-libx264>

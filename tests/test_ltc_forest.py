@@ -12,6 +12,8 @@ import numpy as np
 from rasterio.transform import from_origin
 
 from lab import ltc_forest_vision as vision
+from lab import ltc_match_evidence as match_evidence
+from lab.ltc_demo_video import bearing, motion, scaled, track_inset
 from lab.ltc_forest_cases import AUTUMN, CASES, MAP_CRS, ORIGINAL, SUBURB, SUMMER, URBAN, WATER, case_for
 from lab.ltc_forest_inputs import fetch_file
 from lab.ltc_forest_map import map_grid, snapped_window
@@ -118,6 +120,45 @@ class ForestTests(unittest.TestCase):
         np.testing.assert_allclose(result[5]["vision_imu_en_m"], (fusion.ORIGIN + [10., 1, 0])[:2], rtol=0, atol=1e-8)
         result = fusion.replay(rows, imu, noise, np.eye(4), (0, 1))
         self.assertTrue(all(r["vision_imu_en_m"] is None for r in result))
+
+    def test_match_evidence_only_accepts_a_pose_that_reproduces_the_frozen_row(self):
+        pose = vision.Pose(np.array([10., 20., 30.]), np.eye(3), 42, .61, 1.75)
+        frozen = {"inliers": 42, "hull_fraction": .61, "median_px": 1.75, "enu_m": [10., 20., 30.]}
+        candidate = {"pose": pose}
+        self.assertEqual(match_evidence.pick([candidate], frozen), (candidate, True))
+        moved = vision.Pose(np.array([10.01, 20., 30.]), np.eye(3), 42, .61, 1.75)
+        self.assertEqual(match_evidence.pick([{"pose": moved}], frozen), ({"pose": moved}, False))
+
+    def test_demo_overlay_scales_onboard_pixels_to_the_camera_panel(self):
+        np.testing.assert_allclose(scaled([[0, 0], [1600, 1100]]), [[0, 0], [528, 363]], rtol=0, atol=1e-9)
+
+    def test_demo_motion_uses_only_previously_output_positions(self):
+        positions = [[0., 0.], [3., 4.], None, [6., 8.], [6., 8.]]
+        self.assertIsNone(motion(positions, 0))
+        self.assertEqual(motion(positions, 1), (3., 4.))
+        self.assertIsNone(motion(positions, 2))
+        self.assertIsNone(motion(positions, 3))
+        self.assertIsNone(motion(positions, 4))
+
+    def test_demo_bearing_is_north_up_and_clockwise(self):
+        for east, north, degrees, name in ((0., 10., 0., "N"), (7., 7., 45., "NE"), (10., 0., 90., "E"),
+                                           (7., -7., 135., "SE"), (0., -10., 180., "S"),
+                                           (-7., -7., 225., "SW"), (-10., 0., 270., "W"),
+                                           (-7., 7., 315., "NW")):
+            with self.subTest(name=name):
+                angle, point = bearing(east, north)
+                self.assertAlmostEqual(angle, degrees, places=9)
+                self.assertEqual(point, name)
+
+    def test_demo_track_inset_only_paints_inside_the_camera_panel_corner(self):
+        panel = np.zeros((363, 528, 3), np.uint8)
+        before = panel.copy()
+        track_inset(panel, [[0., 0.], [10., 10.]], [[0., 0.], [5., 5.]], 1, (5., 5.))
+        left = 528 - 150 - 10
+        top = 363 - 128 - 10
+        self.assertTrue(np.array_equal(panel[:, :left], before[:, :left]))
+        self.assertTrue(np.array_equal(panel[:top], before[:top]))
+        self.assertGreater(int(panel[top:, left:].sum()), 0)
 
     def test_pnp_variant_files_sit_beside_the_frozen_baseline(self):
         base = case_files(Path("lab"), ORIGINAL)

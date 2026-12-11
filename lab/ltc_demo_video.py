@@ -31,6 +31,7 @@ TOP = 314
 FPS, HOLD_FRAMES, FINAL_EXTRA = 24, 24, 36
 CAMERA_W, CAMERA_H = TILE, 363
 CHART_H = 270
+INSET_W, INSET_H, INSET_MARGIN = 150, 128, 10
 DEFAULT = (("forest", "forest02"), ("suburb", "suburb01"), ("urban", "urban01"), ("water", "random-water01"))
 TERRAIN_NAMES = {"forest": "Forest", "suburb": "Suburban", "urban": "Urban", "water": "Water"}
 SAMPLE_GROUP = {"forest02": "summer follow-up", "suburb01": "initial control", "urban01": "initial control",
@@ -42,6 +43,9 @@ INK = (238, 244, 233)
 SHADE = (29, 34, 19)
 DIM = (120, 132, 124)
 BAR = (178, 196, 186)
+KEYS = (128, 196, 118)        # BGR for every ALIKED keypoint
+GLUE = (238, 176, 72)         # BGR for the query endpoint of a LightGlue pair
+REJECT = (78, 118, 255)       # BGR for RANSAC points that failed the geometry gate
 
 
 def require(condition, message):
@@ -109,6 +113,27 @@ def reference_text(case, cache, stamps, record):
     return text
 
 
+def load_evidence(folder, case, visual_path, observations):
+    """Display-only ALIKED/LightGlue/PnP evidence; never feeds the scored positions."""
+    path = folder / f"ltc-match-evidence-{case.name}.json"
+    require(path.exists(), f"Missing match evidence for {case.name}: run lab.ltc_match_evidence")
+    evidence = json.loads(path.read_bytes())
+    require(evidence["schema"] == "ltc-match-evidence-v1" and evidence["case"] == case.name,
+            f"Unexpected match-evidence file: {path.name}")
+    require(evidence["visual_sha256"] == fingerprint(visual_path),
+            f"Match evidence was not derived from the frozen visual file: {case.name}")
+    require(evidence["method"]["inliers_min"] == 20,
+            f"Match evidence must use the 20-inlier baseline: {case.name}")
+    rows = observations["rows"]
+    by_frame = {item["frame"]: item for item in evidence["frames"]}
+    require(len(evidence["frames"]) == len(by_frame) == len(rows)
+            and all(by_frame.get(row["frame"], {}).get("status") == row["status"] for row in rows),
+            f"Match evidence covers different frames or match statuses: {case.name}")
+    require(all(by_frame[row["frame"]].get("exact") is True for row in rows if row["status"] == "visual_fix"),
+            f"Match evidence did not reproduce an accepted pose: {case.name}")
+    return by_frame
+
+
 def load_case(folder, cache, case):
     paths = case_files(folder, case)
     observations, replay, scores, digest = load_run(case, paths)
@@ -164,6 +189,8 @@ def load_case(folder, cache, case):
             "errors": errors, "reference": reference,
             "quality": quality, "summary": summarize(errors), "trajectory_sha256": fingerprint(paths[1]),
             "scores_sha256": digest, "query_paths": query_paths,
+            "evidence": load_evidence(folder, case, paths[0], observations),
+            "evidence_sha256": fingerprint(folder / f"ltc-match-evidence-{case.name}.json"),
             "ortho_path": data / "ortho.tif",
             "ins_slice_sha256": scores["reference"]["normalized_slice_sha256"],
             "status_counts": dict(sorted(Counter(row["status"] for row in observations["rows"]).items()))}
@@ -260,8 +287,105 @@ def map_panel(panel, extent, reference, estimates, index):
     return panel
 
 
-def camera_panel(query, observation, score):
+def scaled(points, limit=None):
+    """Map onboard pixel centres (1600 x 1100) to the 528 x 363 camera panel."""
+    points = np.asarray(points, dtype=float).reshape(-1, 2)
+    if limit is not None:
+        points = points[:limit]
+    return np.column_stack((points[:, 0] * CAMERA_W / 1600, points[:, 1] * CAMERA_H / 1100))
+
+
+def draw_evidence(image, evidence, status):
+    """Show what the matcher actually used on the onboard image."""
+    if not evidence:
+        return
+    keys = scaled(evidence.get("query_keypoints") or [])
+    for x, y in np.rint(keys).astype(int):
+        cv2.circle(image, (int(x), int(y)), 1, KEYS, -1, cv2.LINE_AA)
+    raw = np.asarray(evidence.get("raw_pairs") or [], dtype=float).reshape(-1, 4)
+    if len(raw):
+        for x, y in np.rint(scaled(raw[:, :2])).astype(int):
+            cv2.circle(image, (int(x), int(y)), 2, GLUE, 1, cv2.LINE_AA)
+    inliers = np.asarray(evidence.get("inlier_pairs") or [], dtype=float)
+    if not len(inliers):
+        return
+    points = scaled(inliers[:, :2])
+    accepted = status == "visual_fix"
+    colour = GOLD if accepted else REJECT
+    if len(points) >= 3:
+        hull = cv2.convexHull(np.float32(points))
+        cv2.polylines(image, [np.rint(hull).astype(np.int32)], True, colour, 2, cv2.LINE_AA)
+    for x, y in np.rint(points).astype(int):
+        cv2.circle(image, (int(x), int(y)), 3 if accepted else 2, colour, -1, cv2.LINE_AA)
+
+
+def motion(positions, index):
+    """East/north displacement since the previous frame, without bridging a gap."""
+    if index == 0 or positions[index] is None or positions[index - 1] is None:
+        return None
+    east, north = np.asarray(positions[index]) - np.asarray(positions[index - 1])
+    return (float(east), float(north)) if np.hypot(east, north) > 0 else None
+
+
+def bearing(east, north):
+    """Compass bearing in degrees and an eight-point name, north up."""
+    angle = float((np.degrees(np.arctan2(east, north)) + 360) % 360)
+    return angle, ("N", "NE", "E", "SE", "S", "SW", "W", "NW")[int((angle + 22.5) // 45) % 8]
+
+
+def track_inset(panel, reference, estimates, index, movement):
+    """Draw the ground track and its direction of motion inside the camera image."""
+    x0, y0 = CAMERA_W - INSET_W - INSET_MARGIN, CAMERA_H - INSET_H - INSET_MARGIN
+    sub = panel[y0:y0 + INSET_H, x0:x0 + INSET_W].copy()
+    shade = np.full_like(sub, SHADE)
+    sub = cv2.addWeighted(shade, .86, sub, .14, 0)
+    cv2.rectangle(sub, (0, 0), (INSET_W - 1, INSET_H - 1), (74, 96, 86), 1, cv2.LINE_AA)
+
+    left, top = 18, 26
+    side = INSET_H - top - 18
+    east0, north0, east1, north1 = fit_extent(
+        [xy[0] for xy in reference] + [xy[0] for xy in estimates if xy is not None],
+        [xy[1] for xy in reference] + [xy[1] for xy in estimates if xy is not None],
+        pad_fraction=.10, minimum_pad=10.)
+
+    def pixel(xy):
+        return (int(round(left + (xy[0] - east0) / (east1 - east0) * (side - 1))),
+                int(round(top + (north1 - xy[1]) / (north1 - north0) * (side - 1))))
+
+    dashed_polyline(sub, [pixel(xy) for xy in reference], MINT, 1, dash=5, gap=4)
+    previous = None
+    for k in range(index + 1):
+        current = estimates[k]
+        if current is None:
+            previous = None
+            continue
+        here = pixel(current)
+        if previous is not None:
+            cv2.line(sub, previous, here, SHADE, 4, cv2.LINE_AA)
+            cv2.line(sub, previous, here, GOLD, 2, cv2.LINE_AA)
+        previous = here
+    if estimates[index] is not None:
+        here = pixel(estimates[index])
+        cv2.circle(sub, here, 5, SHADE, -1, cv2.LINE_AA)
+        cv2.circle(sub, here, 4, GOLD, -1, cv2.LINE_AA)
+        if movement is not None:
+            unit = np.array([movement[0], -movement[1]], dtype=float)
+            unit /= np.linalg.norm(unit)
+            tip = (int(round(here[0] + unit[0] * 17)), int(round(here[1] + unit[1] * 17)))
+            cv2.arrowedLine(sub, here, tip, SHADE, 5, cv2.LINE_AA, tipLength=.42)
+            cv2.arrowedLine(sub, here, tip, GOLD, 3, cv2.LINE_AA, tipLength=.42)
+
+    cv2.putText(sub, "GROUND TRACK", (9, 15), cv2.FONT_HERSHEY_SIMPLEX, .38, INK, 1, cv2.LINE_AA)
+    cv2.arrowedLine(sub, (INSET_W - 16, 34), (INSET_W - 16, 16), INK, 1, cv2.LINE_AA, tipLength=.5)
+    cv2.putText(sub, "N", (INSET_W - 20, 15), cv2.FONT_HERSHEY_SIMPLEX, .30, INK, 1, cv2.LINE_AA)
+    panel[y0:y0 + INSET_H, x0:x0 + INSET_W] = sub
+    return panel
+
+
+def camera_panel(query, observation, evidence, reference, estimates, index, movement):
     image = cv2.resize(query, (CAMERA_W, CAMERA_H), interpolation=cv2.INTER_AREA)
+    draw_evidence(image, evidence, observation["status"])
+    track_inset(image, reference, estimates, index, movement)
     pose = observation["camera_pose"]
     if observation["status"] == "visual_fix":
         label, color = "VISUAL FIX", MINT
@@ -323,22 +447,22 @@ def story(t, final, summary):
                 "Frozen estimates scored only after freezing. RTK is the score, not a per-frame input. Short segment, not a terrain-wide claim.")
     if t < 4:
         return ("VISION + IMU ON A REAL LTC SEGMENT",
-                "Gold is the fused camera trajectory; mint dashed is the publisher's RTK/INS reference. One fix per second.")
+                 "Gold is the fused ground track; mint dashed is the publisher's RTK/INS reference. One image per second.")
     if t < 9:
         return ("EACH CONNECTOR IS THE NAVIGATION DEVIATION",
-                "A line runs from the fused position to RTK at the same camera time. Frames with no accepted fix stay empty.")
+                 "A line runs from the fused position to RTK at the same camera time. Frames with no position stay empty.")
     return ("THE MAP IS NORTH-UP, IN METRES",
             "The orthophoto crop follows both tracks. Gold grows only with positions already output; mint shows the whole reference.")
 
 
 def render(item, extent, ortho, query, step):
     case, errors, reference, estimates = item["case"], item["errors"], item["reference"], item["positions"]
-    observation, score = item["observations"]["rows"][step], item["estimates"][step]
+    observation = item["observations"]["rows"][step]
     summary = item["summary"]
     current = errors[step]
+    movement = motion(estimates, step)
     t = item["observations"]["rows"][step]["timestamp_us"]
     t_rel = (t - item["observations"]["rows"][0]["timestamp_us"]) / 1e6
-    total = 13.0
     final = step == 13
     board = Image.new("RGB", SIZE, "#102120")
     draw = ImageDraw.Draw(board)
@@ -372,11 +496,29 @@ def render(item, extent, ortho, query, step):
     text(x1, 700, state, 22, state_color, True)
     text(x1, 732, f"frame {observation['frame']}  /  t = {t_rel:.1f} s", 18)
     pose = observation["camera_pose"]
-    if pose is not None:
-        text(x1, 760, f"{pose['inliers']} PnP inliers  /  {pose['hull_fraction']:.0%} hull coverage", 15, "#bed4ca")
+    evidence = item["evidence"].get(observation["frame"])
+    if evidence:
+        keys = len(evidence.get("query_keypoints") or [])
+        text(x1, 758, f"ALIKED {keys} keys  /  LightGlue {evidence.get('pairs', 0)} pairs",
+             15, "#bed4ca")
+        if pose is not None:
+            text(x1, 784, f"PnP {pose['inliers']} inliers  /  hull {pose['hull_fraction']:.0%}"
+                          f"  /  median {pose['median_px']:.1f} px", 15, "#f9d269")
+        elif observation["status"] == "ambiguous":
+            text(x1, 784, f"{evidence.get('count') or 0} PnP points, ambiguous across windows", 15, "#f9d269")
+        elif evidence.get("count"):
+            text(x1, 784, f"{evidence['count']} PnP points in a rejected candidate", 15, "#ffb08a")
+        else:
+            text(x1, 784, "No pose passed the geometric gate", 15, "#bed4ca")
     else:
-        text(x1, 760, "No accepted visual fix at this timestamp", 15, "#bed4ca")
-    text(x1, 788, "Nadir keyframe 1600 x 1100  /  one image per second", 15, "#bed4ca")
+        text(x1, 758, "Match overlay unavailable for this frame", 15, "#bed4ca")
+    text(x1, 814, "Overlay: green ALIKED keys | blue LightGlue pairs", 13, "#9fb8ad")
+    text(x1, 836, "Gold: PnP inliers + hull | red: rejected points", 13, "#9fb8ad")
+    if movement is None:
+        text(x1, 860, "Estimated direction  --", 15, "#9fb8ad")
+    else:
+        angle, name = bearing(*movement)
+        text(x1, 860, f"Estimated direction  {round(angle) % 360:03d}\u00b0 {name}", 15, "#f9d269")
 
     text(x2, 852, "Gold: vision + IMU", 16, "#f9d269", True)
     text(x2 + 190, 852, "Mint dashed: RTK", 16, "#9ddbc1", True)
@@ -418,7 +560,7 @@ def render(item, extent, ortho, query, step):
         v is not None for v in errors) else 1.)
     image = cv2.cvtColor(np.asarray(board), cv2.COLOR_RGB2BGR)
 
-    camera = camera_panel(query, observation, score)
+    camera = camera_panel(query, observation, evidence, reference, estimates, step, movement)
     image[TOP:TOP + CAMERA_H, x1:x1 + CAMERA_W] = camera
     image[TOP:TOP + TILE, x2:x2 + TILE] = map_panel(ortho, extent, reference, estimates, step)
     return image
@@ -490,6 +632,7 @@ def encode(item, out_dir, ffmpeg):
             "status_counts": item["status_counts"],
             "summary": item["summary"], "sha256": fingerprint(path),
             "trajectory_sha256": item["trajectory_sha256"], "scores_sha256": item["scores_sha256"],
+            "match_evidence_sha256": item["evidence_sha256"],
             "map_sha256": item["map_info"]["ortho"]["sha256"],
             "ins_slice_sha256": item["ins_slice_sha256"]}
 
@@ -509,8 +652,10 @@ if __name__ == "__main__":
     opts.out.mkdir(parents=True, exist_ok=True)
     manifest = opts.out / "ltc-vision-imu-replay.json"
     require(not manifest.exists(), f"Choose a new manifest path: {manifest}")
-    report = {"schema": "ltc-vision-imu-replay-v1", "fps": FPS, "size": list(SIZE),
+    report = {"schema": "ltc-vision-imu-replay-v2", "fps": FPS, "size": list(SIZE),
               "method": "vision + IMU fused positions; 20-inlier visual baseline; RTK is scoring only",
+              "overlay": "onboard panel shows ALIKED keypoints, LightGlue query pairs, the PnP inlier hull, "
+                         "and a track inset with the motion arrow and bearing",
               "cases": {}}
     for terrain, name in selected:
         item = load_case(opts.folder, opts.cache, CASES[name])
