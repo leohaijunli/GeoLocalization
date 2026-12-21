@@ -1,0 +1,247 @@
+"""Pluggable matcher backends (SIFT, RaCo-ALIKED+LightGlue, SE2-LoFTR) & PnP."""
+
+from __future__ import annotations
+from hashlib import sha256
+import math
+from pathlib import Path
+from typing import Protocol, runtime_checkable
+import cv2
+import numpy as np
+from .types import Features, Pose, Surface
+
+MIN_INLIERS = 20
+MIN_INLIER_RATIO = .30
+MIN_HULL_COVERAGE = .10
+MAX_REPROJECT_PX = 8.
+MAX_MEDIAN_PX = 4.
+TILE_MODEL_PX = 640
+QUERY_MODEL_PX = 448
+RACO_ALIKED_MODELS = {
+    "raco_aliked_extractor_k512.onnx": (
+        "https://huggingface.co/kornia/raco-aliked/resolve/8f251612206a539335b62671c970bd80911495e3/",
+        "83209276023a54ff4e820cb69900aed4ecc3cc39b072411ff20fe0062e4c2026"),
+    "lightglue_matcher_k512.onnx": (
+        "https://huggingface.co/kornia/lightglue/resolve/68c04837a6fe52a082beb1fecded7438a99c8496/",
+        "4e5348ecffd09e428ae3368a44e5b6c8800a45ae2d2b3a72691a6504dc2138fe"),
+}
+
+
+def _file_sha256(path: Path) -> str:
+    h = sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+@runtime_checkable
+class MatcherBackend(Protocol):
+    model_id: str
+    model_sha256: dict[str, str]
+    runtime: str
+    rotation_equivariant: bool
+
+    def features(self, gray: np.ndarray, long_edge: int, turns: int = 0) -> Features: ...
+    def pairs(self, query: Features, ref: Features) -> tuple[np.ndarray, np.ndarray]: ...
+
+
+def source_pixels(xy, source_shape, model_wh, quarter_turns):
+    h, w = source_shape
+    rw, rh = (h, w) if quarter_turns % 2 else (w, h)
+    x, y = ((xy + .5) * (np.array([rw, rh]) / model_wh) - .5).T
+    if quarter_turns == 1:
+        x, y = w - 1 - y, x
+    elif quarter_turns == 2:
+        x, y = w - 1 - x, h - 1 - y
+    elif quarter_turns == 3:
+        x, y = y, h - 1 - x
+    return np.column_stack((x, y))
+
+
+def tile_starts(length, window, stride):
+    last = max(0, length - window)
+    n = max(1, math.ceil(last / stride))
+    return sorted({round(i * last / n) for i in range(n + 1)})
+
+
+def extract_reference_tiles(image, affine, matcher, tile_meters, stride_meters, tile_model_px=TILE_MODEL_PX):
+    h, w = image.shape
+    side, stride = round(tile_meters / affine.a), round(stride_meters / affine.a)
+    tiles = []
+    for v in tile_starts(h, side, stride):
+        for u in tile_starts(w, side, stride):
+            tile = matcher.features(image[v:v + side, u:u + side], tile_model_px)
+            x, y = affine * (tile.xy[:, 0] + u + .5, tile.xy[:, 1] + v + .5)
+            tile.xy = np.column_stack((x, y))
+            tiles.append(tile)
+    return tiles
+
+
+class SiftMatcherBackend:
+    model_id = "opencv-sift-v1"
+    rotation_equivariant = False
+
+    def __init__(self, ref_features=6000, query_features=3000, contrast_threshold=.021, ratio=.77):
+        self.ratio = ratio
+        self.runtime = f"opencv-{cv2.__version__}"
+        self.model_sha256 = {"opencv_sift": f"cv2-{cv2.__version__}-ct{contrast_threshold}"}
+        self._ref = cv2.SIFT_create(nfeatures=ref_features, contrastThreshold=contrast_threshold)
+        self._qry = cv2.SIFT_create(nfeatures=query_features, contrastThreshold=contrast_threshold)
+        self._bf = cv2.BFMatcher(cv2.NORM_L2)
+
+    def extract_with_mask(self, gray, mask=None) -> Features:
+        pts, desc = self._ref.detectAndCompute(gray, mask)
+        if desc is None or not len(pts):
+            e = np.empty((0, 2), np.float32)
+            return Features(e, e, np.empty((0, 128), np.float32))
+        xy = np.asarray([p.pt for p in pts], np.float32)
+        h, w = gray.shape[:2]
+        return Features(xy, xy / np.array([max(w, 1), max(h, 1)], np.float32), desc.astype(np.float32))
+
+    def features(self, gray, long_edge=0, turns=0) -> Features:
+        rot = gray if turns == 0 else np.ascontiguousarray(np.rot90(gray, turns))
+        h, w = rot.shape[:2]
+        if long_edge and max(h, w) > long_edge:
+            s = long_edge / max(h, w)
+            sw, sh = max(32, round(w * s)), max(32, round(h * s))
+            img = cv2.resize(rot, (sw, sh), interpolation=cv2.INTER_AREA)
+        else:
+            sw, sh, img = w, h, rot
+        pts, desc = self._qry.detectAndCompute(img, None)
+        if desc is None or not len(pts):
+            e = np.empty((0, 2), np.float32)
+            return Features(e, e, np.empty((0, 128), np.float32))
+        raw = np.asarray([p.pt for p in pts], np.float32)
+        xy = source_pixels(raw, gray.shape[:2], np.array([sw, sh], np.float32), turns).astype(np.float32)
+        return Features(xy, xy / np.array([max(gray.shape[1], 1), max(gray.shape[0], 1)], np.float32), desc.astype(np.float32))
+
+    def pairs(self, query: Features, ref: Features):
+        if not len(query.desc) or not len(ref.desc):
+            return np.empty((0, 2), np.float32), np.empty((0, 2), np.float32)
+        ratios = sorted((a.distance / b.distance, a.queryIdx, a.trainIdx)
+                        for p in self._bf.knnMatch(query.desc, ref.desc, k=2) if len(p) == 2
+                        for a, b in [p] if b.distance > 0 and a.distance < self.ratio * b.distance)
+        src, dst, sq, sr = [], [], set(), set()
+        for _, i, j in ratios:
+            xy, uv = query.xy[i], ref.xy[j]
+            qk, rk = (round(float(xy[0])), round(float(xy[1]))), (round(float(uv[0])), round(float(uv[1])))
+            if qk in sq or rk in sr:
+                continue
+            sq.add(qk); sr.add(rk); src.append(xy); dst.append(uv)
+        if not src:
+            return np.empty((0, 2), np.float32), np.empty((0, 2), np.float32)
+        return np.asarray(src, np.float32), np.asarray(dst, np.float32)
+
+
+class RaCoAlikedLightGlueMatcher:
+    model_id = "raco-aliked-k512-lightglue"
+    rotation_equivariant = False
+
+    def __init__(self, models: Path, threads: int = 4):
+        import onnxruntime as ort
+        self.runtime = ort.__version__
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads, opts.inter_op_num_threads, opts.log_severity_level = threads, 1, 3
+        self.model_sha256, sessions = {}, []
+        for name, (_, digest) in RACO_ALIKED_MODELS.items():
+            path = Path(models) / name
+            self.model_sha256[name] = _file_sha256(path)
+            if self.model_sha256[name] != digest:
+                raise ValueError(f"Unexpected ONNX model bytes: {name}")
+            sessions.append(ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"]))
+        self.extractor, self.matcher = sessions
+
+    def features(self, gray, long_edge, turns=0) -> Features:
+        rot = np.ascontiguousarray(np.rot90(gray, turns))
+        h, w = rot.shape
+        gw, gh = (max(32, round(v * long_edge / max(w, h) / 32) * 32) for v in (w, h))
+        img = cv2.resize(rot, (gw, gh), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        rgb = np.broadcast_to(img, (1, 3, gh, gw)).copy()
+        xy, norm, desc = self.extractor.run(["keypoints", "normalized_keypoints", "descriptors"], {"images": rgb})
+        return Features(source_pixels(xy[0], gray.shape, [gw, gh], turns), norm, desc)
+
+    def pairs(self, query: Features, ref: Features):
+        (indices,) = self.matcher.run(["matches0"], {
+            "normalized_keypoints": np.stack((query.normalized, ref.normalized)),
+            "descriptors": np.stack((query.desc, ref.desc))})
+        idx = indices[0]
+        keep = (idx >= 0) & (idx < len(ref.xy))
+        return query.xy[keep], ref.xy[idx[keep]]
+
+
+class Se2LoFtrMatcher:
+    """SE(2)-equivariant LoFTR ONNX ablation adapter (image0/image1 -> k0,k1,conf)."""
+
+    model_id = "se2-loftr-onnx"
+    rotation_equivariant = True
+
+    def __init__(self, model_path: Path, expected_sha256: str | None = None, threads: int = 4, min_confidence: float = .25):
+        import onnxruntime as ort
+        path = Path(model_path)
+        digest = _file_sha256(path)
+        if expected_sha256 and digest != expected_sha256.lower():
+            raise ValueError(f"SE2-LoFTR SHA256 mismatch: {digest}")
+        self.runtime, self.min_confidence, self.model_sha256 = ort.__version__, min_confidence, {path.name: digest}
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads, opts.inter_op_num_threads, opts.log_severity_level = threads, 1, 3
+        self.session = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
+
+    def _prep(self, gray, long_edge):
+        h, w = gray.shape
+        gw, gh = (max(32, round(v * long_edge / max(w, h) / 32) * 32) for v in (w, h))
+        return (cv2.resize(gray, (gw, gh), interpolation=cv2.INTER_AREA).astype(np.float32) / 255)[None, None], [gw, gh]
+
+    def pairs_dense(self, query_gray, ref_gray, ref_affine, query_long_edge=QUERY_MODEL_PX, ref_long_edge=TILE_MODEL_PX, turns=0):
+        rot = query_gray if turns == 0 else np.ascontiguousarray(np.rot90(query_gray, turns))
+        qt, qw = self._prep(rot, query_long_edge)
+        rt, rw = self._prep(ref_gray, ref_long_edge)
+        k0, k1, conf = self.session.run(["keypoints0", "keypoints1", "confidence"], {"image0": qt, "image1": rt})
+        keep = np.asarray(conf).reshape(-1) >= self.min_confidence
+        if not np.any(keep):
+            return np.empty((0, 2), np.float32), np.empty((0, 2), np.float32)
+        q_xy = source_pixels(np.asarray(k0)[keep], query_gray.shape, qw, turns)
+        r_px = source_pixels(np.asarray(k1)[keep], ref_gray.shape, rw, 0)
+        ex, ny = ref_affine * (r_px[:, 0] + .5, r_px[:, 1] + .5)
+        return q_xy.astype(np.float32), np.column_stack((ex, ny)).astype(np.float32)
+
+
+def solve_pose(source, xy, surface: Surface, camera: dict, bounds, minimum_inliers=MIN_INLIERS):
+    z, good = surface.heights(xy)
+    image = np.ascontiguousarray(source[good], dtype=np.float64)
+    n = len(image)
+    if n < minimum_inliers:
+        return None, 0
+    origin = np.array([*bounds[:2], 0.])
+    xyz = np.column_stack((xy[good], z)) - origin
+    k, dist = np.asarray(camera["K"]), np.asarray(camera["dist"])
+    ok, rv, tv, ii = cv2.solvePnPRansac(xyz, image, k, dist, iterationsCount=2500,
+                                        reprojectionError=MAX_REPROJECT_PX, confidence=.999,
+                                        flags=cv2.SOLVEPNP_AP3P)
+    if not ok or ii is None:
+        return None, 0
+    if len(ii) < minimum_inliers or len(ii) / n < MIN_INLIER_RATIO:
+        return None, len(ii)
+    keep = ii.ravel()
+    rv, tv = cv2.solvePnPRefineLM(xyz[keep], image[keep], k, dist, rv, tv)
+    proj, _ = cv2.projectPoints(xyz, rv, tv, k, dist)
+    residual = np.linalg.norm(proj.reshape((-1, 2)) - image, axis=1)
+    keep = np.flatnonzero(residual <= MAX_REPROJECT_PX)
+    count = len(keep)
+    if count < minimum_inliers or count / n < MIN_INLIER_RATIO or np.median(residual[keep]) > MAX_MEDIAN_PX:
+        return None, count
+    size = np.array([camera["width"], camera["height"]])
+    hull = cv2.convexHull(np.float32(image[keep]))
+    fraction = cv2.contourArea(hull) / np.prod(size)
+    cells = np.clip(np.floor(image[keep] * (3 / size)), 0, 2)
+    if (fraction < MIN_HULL_COVERAGE or len(np.unique(cells, axis=0)) < 4
+            or cv2.pointPolygonTest(hull, k[:2, 2].tolist(), False) < 0):
+        return None, count
+    rcw = cv2.Rodrigues(rv)[0]
+    r = rcw.T
+    p = origin - r @ tv.ravel()
+    depth = (xyz[keep] @ rcw[2]) + tv.ravel()[2]
+    if (not np.isfinite(p).all() or r[2, 2] > -.60 or (depth <= 0).any()
+            or not 65 < p[2] - np.median(z[keep]) < 850
+            or not (bounds[0] <= p[0] <= bounds[2] and bounds[1] <= p[1] <= bounds[3])):
+        return None, count
+    return Pose(p, r, count, float(fraction), float(np.median(residual[keep]))), count

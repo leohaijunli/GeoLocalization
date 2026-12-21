@@ -9,54 +9,16 @@ from pathlib import Path
 
 import numpy as np
 import scipy
-from scipy.spatial.transform import Rotation
-
 from .ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
 from .ltc_forest_inputs import IMU_AXES
 from lab.uav_visloc_check import fingerprint, write_json
+from trailfix.core.filter import (
+    ANGLE_STD, GRAVITY, H_POSE, INIT_DISTANCE_S, MAX_COAST_S, MAX_NIS,
+    POSITION_STD, R_POSE, Filter, Fix, IMU, exp, skew,
+)
 
 
 ORIGIN = np.array([*ORIGINAL.bounds[:2], 0.])  # Map origin, not a target position.
-GRAVITY = np.array([0., 0., -9.81])
-POSITION_STD = np.array([3., 3., 6.])
-ANGLE_STD = math.radians(2)
-INIT_DISTANCE_S = 3.1
-MAX_COAST_S = 5.01
-MAX_NIS = 22.458  # Chi-square quantile 0.999, 6 degrees of freedom.
-H_POSE = np.zeros((6, 15))
-H_POSE[:3, :3] = H_POSE[3:, 6:9] = np.eye(3)
-R_POSE = np.diag(np.r_[POSITION_STD, [ANGLE_STD]*3]**2)
-
-
-def skew(v):
-    x, y, z = v
-    return np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]])
-
-
-def exp(v):
-    return Rotation.from_rotvec(v).as_matrix()
-
-
-@dataclass
-class Fix:
-    t: float
-    p: np.ndarray
-    r: np.ndarray
-
-
-@dataclass
-class IMU:
-    t: np.ndarray
-    axes: np.ndarray
-
-    def intervals(self, start, stop):
-        if not self.t[0] <= start < stop <= self.t[-1]:
-            raise ValueError("IMU does not bracket visual timestamps")
-        left, right = self.t.searchsorted(start, side="right"), self.t.searchsorted(stop)
-        t = np.r_[start, self.t[left:right], stop]
-        # Zero-order hold: no IMU measurement after the output timestamp is used.
-        for step, value in zip(np.diff(t), self.axes[left-1:right]):
-            yield step, value[:3], value[3:]
 
 
 def load_imu(path, origin_us):
@@ -87,58 +49,6 @@ def body_fix(pose, t, t_bc, origin):
     r = np.asarray(pose["r_world_camera"]) @ t_bc[:3, :3].T
     camera = np.asarray(pose["enu_m"]) - origin
     return Fix(t, camera - r @ t_bc[:3, 3], r)
-
-
-class Filter:
-    """Inertial nominal state plus right-perturbation attitude error covariance."""
-
-    def __init__(self, fix, velocity):
-        self.t, self.last = fix.t, fix.t
-        self.p, self.v, self.r = fix.p.copy(), velocity.copy(), fix.r.copy()
-        self.ba, self.bg = np.zeros(3), np.zeros(3)
-        std = np.r_[POSITION_STD, [5.]*3, [ANGLE_STD]*3, [.15]*3, [.005]*3]
-        self.cov = np.diag(std**2)
-
-    def predict(self, imu, stop, noise):
-        eye = np.eye(15)
-        for dt, gyro, accel in imu.intervals(self.t, stop):
-            w, f = gyro - self.bg, accel - self.ba
-            mid = self.r @ exp(w * (dt * .5))
-            a = mid @ f + GRAVITY
-            self.p += self.v*dt + a*(.5*dt**2)
-            self.v += a*dt
-            self.r = self.r @ exp(w*dt)
-            jac = np.zeros((15, 15))
-            jac[:3, 3:6] = np.eye(3)
-            jac[3:6, 6:9], jac[3:6, 9:12] = -mid @ skew(f), -mid
-            jac[6:9, 6:9], jac[6:9, 12:15] = -skew(w), -np.eye(3)
-            small = jac * dt
-            a_discrete = eye + small + .5 * (small @ small)
-            # Sensor densities are isotropic, so rotating accelerometer noise leaves its covariance unchanged.
-            self.cov = a_discrete @ self.cov @ a_discrete.T + noise * dt
-        self.t = stop
-
-    def correct(self, fix):
-        residual = np.r_[fix.p - self.p, Rotation.from_matrix(self.r.T @ fix.r).as_rotvec()]
-        cov_observation = H_POSE @ self.cov @ H_POSE.T + R_POSE
-        weighted = np.linalg.solve(cov_observation, residual)
-        nis = float(residual @ weighted)
-        if nis > MAX_NIS:
-            return False, nis
-        gain = np.linalg.solve(cov_observation, H_POSE @ self.cov).T
-        dx = gain @ residual
-        self.p += dx[:3]
-        self.v += dx[3:6]
-        self.r = self.r @ exp(dx[6:9])
-        self.ba += dx[9:12]
-        self.bg += dx[12:15]
-        j = np.eye(15) - gain @ H_POSE
-        reset = np.eye(15)
-        reset[6:9, 6:9] -= .5 * skew(dx[6:9])
-        self.cov = reset @ (j @ self.cov @ j.T + gain @ R_POSE @ gain.T) @ reset.T
-        self.cov = .5 * (self.cov + self.cov.T)
-        self.last = fix.t
-        return True, nis
 
 
 def output_position(p, origin):

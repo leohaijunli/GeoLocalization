@@ -1,15 +1,16 @@
 """Single-frame, near-nadir 2D registration. It does not estimate camera pose."""
 
+from collections import OrderedDict
 from dataclasses import dataclass
+from hashlib import blake2b
 import math
 
 import cv2
 import numpy as np
 
+from .core.matcher import MIN_HULL_COVERAGE, MIN_INLIERS, MIN_INLIER_RATIO, SiftMatcherBackend
+from .core.types import Features
 
-MIN_INLIERS = 20
-MIN_INLIER_RATIO = .30
-MIN_HULL_COVERAGE = .10
 MAX_MEDIAN_RESIDUAL_PX = 2.5
 
 
@@ -126,21 +127,53 @@ def _distinct(best: Alignment, other: Alignment, frame_shape: tuple[int, int]) -
     return np.median(distances) > max(18, .12 * spacing)
 
 
-def match_frame(frame_rgb: np.ndarray, map_rgb: np.ndarray, map_valid: np.ndarray) -> Match:
-    q = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2GRAY)
-    ref = cv2.cvtColor(map_rgb, cv2.COLOR_RGB2GRAY)
-    feature_mask = cv2.erode(map_valid.astype(np.uint8), np.ones((9, 9), np.uint8))
-    points, desc = cv2.SIFT_create(nfeatures=6000, contrastThreshold=.021).detectAndCompute(ref, feature_mask)
-    if desc is None or len(points) < MIN_INLIERS:
-        return Match("no_match", "底图可区分的特征太少。请换有道路交汇、裸岩或岸线的正射底图。")
+@dataclass
+class ReferenceIndex:
+    features: Features
+    map_shape: tuple[int, int]
+    model_id: str
 
-    sift = cv2.SIFT_create(nfeatures=3000, contrastThreshold=.021)
-    detector = cv2.BFMatcher(cv2.NORM_L2)
+
+_REF_CACHE: OrderedDict[bytes, ReferenceIndex] = OrderedDict()
+
+
+def prepare_reference(map_rgb: np.ndarray, map_valid: np.ndarray, backend=None) -> ReferenceIndex:
+    matcher = backend or SiftMatcherBackend()
+    h = blake2b(digest_size=16)
+    h.update(matcher.model_id.encode("utf-8"))
+    h.update(f"{map_rgb.shape}:{map_rgb.dtype}".encode("ascii"))
+    h.update(np.ascontiguousarray(map_rgb).view(np.uint8))
+    h.update(np.ascontiguousarray(map_valid, dtype=np.uint8))
+    key = h.digest()
+    if key in _REF_CACHE:
+        _REF_CACHE.move_to_end(key)
+        return _REF_CACHE[key]
+    ref = cv2.cvtColor(map_rgb, cv2.COLOR_RGB2GRAY)
+    mask = cv2.erode(map_valid.astype(np.uint8), np.ones((9, 9), np.uint8))
+    index = ReferenceIndex(matcher.extract_with_mask(ref, mask), tuple(map_valid.shape), matcher.model_id)
+    _REF_CACHE[key] = index
+    if len(_REF_CACHE) > 4:
+        _REF_CACHE.popitem(last=False)
+    return index
+
+
+def match_frame(frame_rgb: np.ndarray, map_rgb: np.ndarray, map_valid: np.ndarray, *,
+                ref_index: ReferenceIndex | None = None, backend=None) -> Match:
+    matcher = backend or SiftMatcherBackend()
+    index = ref_index if ref_index is not None else prepare_reference(map_rgb, map_valid, matcher)
+    if len(index.features.desc) < MIN_INLIERS:
+        return Match("no_match", "底图可区分的特征太少。请换有道路交汇、裸岩或岸线的正射底图。")
+    q = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2GRAY)
+    h, w = q.shape
     candidates = []
     for factor in (1.0, .66, .42):
-        if (pairs := _pairs(sift, detector, q, points, desc, factor)) is None:
+        sw, sh = round(w * factor), round(h * factor)
+        if min(sw, sh) < 120:
             continue
-        source, dest = pairs
+        qf = matcher.features(q, long_edge=0 if factor == 1.0 else max(sw, sh))
+        if len(qf.desc) < MIN_INLIERS:
+            continue
+        source, dest = matcher.pairs(qf, index.features)
         primary, used = _fit(source, dest, q.shape, map_valid)
         if primary is not None:
             candidates.append(primary)

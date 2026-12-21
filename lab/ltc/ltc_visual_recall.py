@@ -49,6 +49,19 @@ def reference_at_keyframes(text, stamps, t_bc, transform):
             body @ t_bc[:3, :3], int(np.max(np.abs(times[nearest] - stamps))))
 
 
+FAR_CATASTROPHIC_M = 25.
+
+
+def latency_stats(rows):
+    vals = [float(r["latency_ms"]) for r in rows if r.get("latency_ms") is not None]
+    if not vals:
+        return {"latency_ms_p50": None, "latency_ms_p95": None, "latency_ms_mean": None}
+    arr = np.asarray(vals, dtype=float)
+    return {"latency_ms_p50": float(np.percentile(arr, 50)),
+            "latency_ms_p95": float(np.percentile(arr, 95)),
+            "latency_ms_mean": float(np.mean(arr))}
+
+
 def score_rows(rows, ref_nhn, ref_msl, ref_rotation):
     scored = []
     for row, nhn, msl, ref in zip(rows, ref_nhn, ref_msl, ref_rotation, strict=True):
@@ -61,12 +74,18 @@ def score_rows(rows, ref_nhn, ref_msl, ref_rotation):
             relative = ref.T @ np.asarray(pose["r_world_camera"])
             angular = float(np.degrees(Rotation.from_matrix(relative).magnitude()))
         scored.append({"frame": row["frame"], "status": row["status"], "position_error_3d_m": error,
-                       "rotation_error_deg": angular, "position_error_if_using_msl_m": msl_error})
+                       "rotation_error_deg": angular, "position_error_if_using_msl_m": msl_error,
+                       "latency_ms": row.get("latency_ms")})
     available = [row for row in scored if row["position_error_3d_m"] is not None]
     hits = sum(row["position_error_3d_m"] <= MAX_POSITION_M and row["rotation_error_deg"] <= MAX_ROTATION_DEG
                for row in available)
+    fa = len(available) - hits
     return {"queries": len(scored), "visual_poses": len(available), "hits_5m_5deg": hits,
-            "r5_5": hits / len(scored),
+            "r5_5": hits / len(scored), "false_accepts": fa,
+            "far_on_outputs": (fa / len(available)) if available else 0.0,
+            "far_all_queries": fa / len(scored),
+            "far_over_25m": sum(row["position_error_3d_m"] > FAR_CATASTROPHIC_M for row in available),
+            **latency_stats(scored),
             "hits_5m_5deg_if_using_msl": sum(row["position_error_if_using_msl_m"] <= MAX_POSITION_M
                                              and row["rotation_error_deg"] <= MAX_ROTATION_DEG for row in available),
             "poses_with_rotation_within_5deg": sum(row["rotation_error_deg"] <= MAX_ROTATION_DEG for row in available),
@@ -105,6 +124,14 @@ def compare(folder, cache, grid, out):
             result["without_shoreline"] = {"visual": track["frozen_visual"],
                                            **score_rows(baseline["rows"], nhn, msl, rotation)}
         report["cases"][terrain] = result
+    cs = list(report["cases"].values())
+    tq, tp, th = sum(c["queries"] for c in cs), sum(c["visual_poses"] for c in cs), sum(c["hits_5m_5deg"] for c in cs)
+    tfa, t25 = sum(c["false_accepts"] for c in cs), sum(c["far_over_25m"] for c in cs)
+    report["totals"] = {"queries": tq, "visual_poses": tp, "hits_5m_5deg": th,
+                        "r5_5": th / tq if tq else 0.0, "false_accepts": tfa,
+                        "far_on_outputs": tfa / tp if tp else 0.0,
+                        "far_all_queries": tfa / tq if tq else 0.0, "far_over_25m": t25,
+                        **latency_stats([r for c in cs for r in c["rows"]])}
     write_json(out, report)
 
 

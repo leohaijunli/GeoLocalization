@@ -182,7 +182,8 @@ class RobustReplayTests(unittest.TestCase):
         args = (rows, self.imu(acceleration=2.), np.zeros((15, 15)), np.eye(4))
         standard = robust.replay(*args, origin=np.zeros(3))
         continuous = robust.replay(*args, origin=np.zeros(3), continuous_imu=True)
-        self.assertEqual([{k: v for k, v in r.items() if k != "navigation_health"} for r in continuous[:3]], standard[:3])
+        self.assertEqual([{k: v for k, v in r.items() if k not in ("navigation_health", "guide_output")}
+                          for r in continuous[:3]], standard[:3])
         self.assertTrue(all(r["vision_imu_en_m"] is None for r in standard[3:]))
         self.assertEqual([r["fusion_status"] for r in continuous[3:]], ["imu_only"] * 3)
         self.assertTrue(all(r["visual_en_m"] is None for r in continuous[3:]))

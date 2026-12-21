@@ -22,9 +22,6 @@ import math
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import chi2
-from scipy.spatial.transform import Rotation
-
 from .ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
 from .ltc_forest_fusion import (
     ANGLE_STD, GRAVITY, INIT_DISTANCE_S, MAX_COAST_S, ORIGIN, POSITION_STD, Filter,
@@ -32,147 +29,14 @@ from .ltc_forest_fusion import (
 )
 from .ltc_forest_score import immutable_json, timeline
 from lab.uav_visloc_check import fingerprint, write_json
+from trailfix.core.filter import (
+    BASE_R_POSE, HARD_NIS, HUBER_NIS, HULL_CAP, HULL_REF, H_POSE, INIT_WINDOW_S,
+    INLIER_CAP, INLIER_REF, LOGDET_NOMINAL, RESIDUAL_CAP, RESIDUAL_REF_PX,
+    Hypothesis, RobustFilter, initial_velocity, navigation_health, observation_cov,
+    preintegrate, quality_scale, to_guide_output,
+)
 
-
-INIT_WINDOW_S = 4.0          # Maximum age of a fix used in the velocity refit.
-INLIER_REF = 40.0            # No inflation from count at or above 40 inliers.
-HULL_REF = .40               # No inflation from coverage at or above 40 %.
-RESIDUAL_REF_PX = 4.0
-INLIER_CAP = 3.0
-HULL_CAP = 3.0
-RESIDUAL_CAP = 2.0
-HUBER_NIS = chi2.ppf(.999, 6)          # 22.458, the frozen gate's scale.
-HARD_NIS = 1e4                        # Only an absurd residual is dropped outright.
-MAX_HYPOTHESES = 3
-MERGE_DISTANCE_M = 15.0
-HYPOTHESIS_DROPOUT = 25.0
-BASE_R_POSE = np.diag(np.r_[POSITION_STD, [ANGLE_STD]*3]**2)
-LOGDET_NOMINAL = np.linalg.slogdet(BASE_R_POSE)[1]
-H_POSE = np.zeros((6, 15))
-H_POSE[:3, :3] = H_POSE[3:, 6:9] = np.eye(3)
-
-
-def quality_scale(pose):
-    """Inflate the nominal pose covariance for a weak visual fix."""
-    inliers = max(float(pose.get("inliers") or 0), 1.0)
-    hull = max(float(pose.get("hull_fraction") or 0), 1e-3)
-    residual = max(float(pose.get("median_px") or 0), .1)
-    by_inliers = np.clip(INLIER_REF / inliers, 1.0, INLIER_CAP)
-    by_hull = np.clip(HULL_REF / hull, 1.0, HULL_CAP)
-    by_residual = np.clip(residual / RESIDUAL_REF_PX, 1.0, RESIDUAL_CAP)
-    return float(math.sqrt(by_inliers * by_hull) * by_residual)
-
-
-def observation_cov(pose):
-    return BASE_R_POSE * quality_scale(pose)**2
-
-
-def preintegrate(imu, attitude, t0, t1):
-    """Double-integrate specific force from t0 to t1 with a causal attitude."""
-    dp, dv, r = np.zeros(3), np.zeros(3), np.asarray(attitude, dtype=float).copy()
-    for dt, gyro, accel in imu.intervals(t0, t1):
-        middle = r @ exp(gyro * (dt * .5))
-        a = middle @ accel + GRAVITY
-        dp += dv * dt + a * (.5 * dt**2)
-        dv += a * dt
-        r = r @ exp(gyro * dt)
-    return dp, dv, r
-
-
-def _huber_fit(times, positions, displacements, iterations=8):
-    """Robust p(t) = p0 + v0 t + d(t); returns v0 and the final weights."""
-    times = np.asarray(times, dtype=float)
-    positions = np.asarray(positions, dtype=float)[:, :2]
-    displacements = np.asarray(displacements, dtype=float)[:, :2]
-    a = np.zeros((2 * len(times), 4))
-    b = np.zeros(2 * len(times))
-    for k, (t, p, d) in enumerate(zip(times, positions, displacements)):
-        a[2*k] = (1., 0., t, 0.)
-        a[2*k+1] = (0., 1., 0., t)
-        b[2*k:2*k+2] = p - d
-    weights = np.ones(len(times))
-    solution = np.linalg.lstsq(a, b, rcond=None)[0]
-    for _ in range(iterations):
-        residual = (a @ solution - b).reshape((-1, 2))
-        norm = np.linalg.norm(residual, axis=1)
-        scale = max(float(np.median(norm)), 1e-3)
-        weights = np.where(norm <= 2.5 * scale, 1.0, 2.5 * scale / np.maximum(norm, 1e-9))
-        w = np.sqrt(np.repeat(weights, 2))
-        solution = np.linalg.lstsq(a * w[:, None], b * w, rcond=None)[0]
-    return solution[2:4], weights
-
-
-def initial_velocity(fixes, imu):
-    """Velocity at the latest fix from IMU preintegration and a robust fit.
-
-    ``fixes`` must be ordered in time and end with the fix whose velocity is
-    wanted. With two fixes this is the IMU-preintegrated two-point difference;
-    with three or more it is a Huber-weighted fit over the whole window.
-    """
-    if len(fixes) < 2 or any(b.t <= a.t for a, b in zip(fixes, fixes[1:])):
-        raise ValueError("Velocity initialization needs at least two strictly ordered fixes")
-    t0 = fixes[0].t
-    transitions = [(0.0, np.zeros(3), np.zeros(3))]
-    for fix in fixes[1:]:
-        dp, dv, _ = preintegrate(imu, fixes[0].r, t0, fix.t)
-        transitions.append((fix.t - t0, dp, dv))
-    if len(fixes) >= 3:
-        velocity, _ = _huber_fit([x[0] for x in transitions],
-                                 [fix.p for fix in fixes],
-                                 [x[1] for x in transitions])
-        (dt, dp, dv) = transitions[-1]
-        vertical = (fixes[-1].p[2] - fixes[0].p[2] - dp[2]) / dt + dv[2]
-        return np.r_[velocity + transitions[-1][2][:2], vertical], "robust_multi_fix"
-    (dt, dp, dv) = transitions[-1]
-    return (fixes[-1].p - fixes[0].p - dp) / dt + dv, "imu_preintegrated_two_fix"
-
-
-class RobustFilter(Filter):
-    """Reuse frozen IMU propagation and change only the visual pose update."""
-
-    def clone(self):
-        copy = RobustFilter.__new__(RobustFilter)
-        copy.t, copy.last = self.t, self.last
-        copy.p, copy.v, copy.r = self.p.copy(), self.v.copy(), self.r.copy()
-        copy.ba, copy.bg = self.ba.copy(), self.bg.copy()
-        copy.cov = self.cov.copy()
-        return copy
-
-    def robust_correct(self, fix, r_pose, huber_nis=HUBER_NIS, hard_nis=HARD_NIS):
-        residual = np.r_[fix.p - self.p, Rotation.from_matrix(self.r.T @ fix.r).as_rotvec()]
-        innovation_cov = H_POSE @ self.cov @ H_POSE.T + r_pose
-        weighted = np.linalg.solve(innovation_cov, residual)
-        nis = float(residual @ weighted)
-        if not np.isfinite(nis) or nis > hard_nis:
-            return False, nis, 0.0
-        weight = 1.0 if nis <= huber_nis else math.sqrt(huber_nis / nis)
-        r_effective = r_pose / weight
-        innovation_cov = H_POSE @ self.cov @ H_POSE.T + r_effective
-        gain = np.linalg.solve(innovation_cov, H_POSE @ self.cov).T
-        dx = gain @ residual
-        self.p += dx[:3]
-        self.v += dx[3:6]
-        self.r = self.r @ exp(dx[6:9])
-        self.ba += dx[9:12]
-        self.bg += dx[12:15]
-        j = np.eye(15) - gain @ H_POSE
-        reset = np.eye(15)
-        reset[6:9, 6:9] -= .5 * skew(dx[6:9])
-        self.cov = reset @ (j @ self.cov @ j.T + gain @ r_effective @ gain.T) @ reset.T
-        self.cov = .5 * (self.cov + self.cov.T)
-        self.last = fix.t
-        return True, nis, weight
-
-
-@dataclass
-class Hypothesis:
-    state: RobustFilter
-    log_weight: float = 0.0
-    history: list = field(default_factory=list)
-    velocity_init: str = "imu_preintegrated_two_fix"
-    velocity_refit: bool = False
-    nis: float | None = None
-    weight: float | None = None
+MAX_HYPOTHESES, MERGE_DISTANCE_M, HYPOTHESIS_DROPOUT = 3, 15.0, 25.0
 
 
 def row_poses(row):
@@ -243,23 +107,6 @@ def _prune(hypotheses):
     return kept
 
 
-def navigation_health(fusion_status, age_s, state):
-    """Separate output availability from confidence; no RTK is used here."""
-    variance = None if state is None else float(np.trace(state.cov[:2, :2]))
-    sigma = math.sqrt(variance) if variance is not None and math.isfinite(variance) and variance >= 0 else None
-    if fusion_status == "no_position":
-        status = "unavailable"
-    elif fusion_status == "visual_seed":
-        status = "initializing"
-    elif sigma is None or (fusion_status == "imu_only" and age_s > MAX_COAST_S):
-        status = "unreliable"
-    elif fusion_status == "imu_only":
-        status = "degraded"
-    else:
-        status = "visual_aided"
-    return {"status": status, "visual_age_s": age_s, "horizontal_sigma_m": sigma}
-
-
 def replay(visual, imu, noise, t_bc, blackout=None, origin=None, *, camera_rotations=None, continuous_imu=False):
     origin = ORIGIN if origin is None else origin
     t0 = visual[0]["timestamp_us"]
@@ -311,6 +158,7 @@ def replay(visual, imu, noise, t_bc, blackout=None, origin=None, *, camera_rotat
         if continuous_imu:
             state = hypotheses[0].state if hypotheses else None
             rows[-1]["navigation_health"] = navigation_health(status, age, state)
+            rows[-1]["guide_output"] = to_guide_output(frame, stamp, status, age, state).to_dict()
         if camera_rotations is not None:
             # The display uses the attitude of the same branch that emitted the position.
             attitude = None if p is None else (hypotheses[0].state.r if hypotheses else seeds[0].r)
