@@ -145,7 +145,10 @@ class Stage10RobustnessTests(unittest.TestCase):
 
     @unittest.skipUnless(HAS_NUMPY and HAS_CV2, "requires numpy and cv2")
     def test_dsm_vo_gate_skips_after_repeated_invalid(self):
-        dsm = DsmVoBridge(None, np.eye(3), gate_after_invalid=3, gate_retry_interval=2)
+        dsm = DsmVoBridge(
+            None, np.eye(3), gate_after_invalid=3, gate_retry_interval=2,
+            low_texture_skip_fraction=0.0,
+        )
         blank = np.zeros((64, 64), dtype=np.uint8)
         p = np.array([0.0, 0.0, 10.0])
         r = np.eye(3)

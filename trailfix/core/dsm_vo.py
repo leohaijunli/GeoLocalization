@@ -19,6 +19,7 @@ import math
 import cv2
 import numpy as np
 
+from .scene_gate import low_texture_fraction
 from .types import Surface
 
 
@@ -254,6 +255,9 @@ class DsmVoBridge:
         min_vel_std_mps: float = 1.2,
         speed_noise_frac: float = 0.08,
         max_vel_std_mps: float = 15.0,
+        win_size: int = 31,
+        pyramid_levels: int = 4,
+        low_texture_skip_fraction: float = 0.35,
         gate_after_invalid: int = 6,
         gate_retry_interval: int = 6,
     ):
@@ -266,16 +270,21 @@ class DsmVoBridge:
         self.min_vel_std_mps = float(min_vel_std_mps)
         self.speed_noise_frac = float(speed_noise_frac)
         self.max_vel_std_mps = float(max_vel_std_mps)
+        self.low_texture_skip_fraction = float(low_texture_skip_fraction)
         self.gate_after_invalid = max(1, int(gate_after_invalid))
         self.gate_retry_interval = max(1, int(gate_retry_interval))
         self.attempts = 0
         self.valid_estimates = 0
         self.skipped_attempts = 0
+        self.skipped_low_texture = 0
         self._invalid_streak = 0
         self._skip_remaining = 0
+        # A 31 px window / 4 pyramid levels is required to follow the ~40 m/s
+        # LTC displacement between 1 Hz forest frames (21 px / 3 levels lost
+        # most KLT tracks as few_fb_tracks early in forest01).
         self._lk = dict(
-            winSize=(21, 21),
-            maxLevel=3,
+            winSize=(int(win_size), int(win_size)),
+            maxLevel=int(pyramid_levels),
             criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 0.01),
         )
 
@@ -301,6 +310,15 @@ class DsmVoBridge:
             self._skip_remaining -= 1
             self.skipped_attempts += 1
             return DsmVoEstimate(False, None, None, None, None, 0, 0, float("inf"), 0.0, float("inf"), dt, "gated_skip")
+        if self.low_texture_skip_fraction > 0.0:
+            texture_frac = low_texture_fraction(prev_gray)
+            if texture_frac >= self.low_texture_skip_fraction:
+                self.skipped_attempts += 1
+                self.skipped_low_texture += 1
+                return DsmVoEstimate(
+                    False, None, None, None, None, 0, 0,
+                    float("inf"), 0.0, float("inf"), dt, "low_texture_scene",
+                )
         self.attempts += 1
         est = self._estimate_raw(prev_gray, cur_gray, p_prev_cam, r_prev_wc, r_cur_wc, dt_s)
         if est.valid:
