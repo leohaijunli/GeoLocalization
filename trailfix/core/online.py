@@ -1,0 +1,268 @@
+"""Asynchronous online localization coordinator (real-time IMU+VO + delayed map fixes).
+
+Incorporates the empirical Stage 2-6 findings:
+- Blind global Top-K MNN pruning is UNSAFE on forest ambiguity (`forest02`: `amb->fix = 2`).
+- Therefore global search runs FULL pair evaluation (`global_full`) whenever uninitialized,
+  coasting too long, or uncertain (`sigma_xy > max_prior_sigma_m`).
+- Once tracked, the kinematic prior safely narrows matching to a single heading and local
+  tiles (`local_prior`, ~4 pairs instead of 24-100 pairs).
+- High-rate IMU + KLT/VO runs unblocked on the fast path; slow background map fixes are
+  fused at their historical timestamp via `DelayedStateBuffer` and re-propagated to `now`.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import math
+from typing import Literal
+
+import numpy as np
+
+from .filter import (
+    BASE_R_POSE, REACQ_AGE_S, DelayedStateBuffer, Fix, HeadingBiasEstimator, IMU,
+    RobustFilter, to_guide_output,
+)
+from .types import GuideOutput
+
+SearchMode = Literal["local_prior", "global_full"]
+
+
+@dataclass(frozen=True)
+class OnlineConfig:
+    max_horizon_s: float = 15.0
+    max_snapshots: int = 300
+    max_prior_age_s: float = 8.0
+    max_prior_sigma_m: float = 45.0
+    min_keyframe_interval_s: float = 1.0
+    reacq_age_s: float = REACQ_AGE_S
+
+
+@dataclass(frozen=True)
+class OnlinePrior:
+    """Snapshot of kinematic state used to narrow local map-tile search."""
+
+    t_s: float
+    position_m: np.ndarray
+    rotation_world_body: np.ndarray
+    cov_xy_m2: np.ndarray
+    sigma_xy_m: float
+
+
+@dataclass(frozen=True)
+class MapFixJob:
+    """Work item dispatched to a background map-matching worker."""
+
+    frame_id: int | str
+    timestamp_us: int
+    t_s: float
+    mode: SearchMode
+    prior: OnlinePrior | None
+
+
+@dataclass
+class OnlineStats:
+    fast_steps: int = 0
+    vo_updates: int = 0
+    local_prior_jobs: int = 0
+    global_full_jobs: int = 0
+    delayed_fixes_accepted: int = 0
+    delayed_fixes_rejected: int = 0
+    max_fix_lag_s: float = 0.0
+
+
+def horizontal_sigma_m(state: RobustFilter | None) -> float:
+    if state is None:
+        return float("inf")
+    tr = float(state.cov[0, 0] + state.cov[1, 1])
+    return math.sqrt(tr) if math.isfinite(tr) and tr >= 0.0 else float("inf")
+
+
+def choose_search_mode(
+    state: RobustFilter | None,
+    t_s: float,
+    cfg: OnlineConfig = OnlineConfig(),
+) -> SearchMode:
+    """Choose kinematically safe search mode: `local_prior` when tracked, else `global_full`.
+
+    Never uses blind MNN Top-K truncation during global search so ambiguous forest tiles
+    cannot silently flip into false `visual_fix` outputs.
+    """
+    if state is None:
+        return "global_full"
+    age_s = float(t_s) - float(state.last)
+    if age_s > cfg.max_prior_age_s:
+        return "global_full"
+    if horizontal_sigma_m(state) > cfg.max_prior_sigma_m:
+        return "global_full"
+    return "local_prior"
+
+
+class AsyncOnlineLocalizer:
+    """Coordinates non-blocking IMU+VO propagation with delayed background map fixes."""
+
+    def __init__(self, cfg: OnlineConfig = OnlineConfig()):
+        self.cfg = cfg
+        self.buffer = DelayedStateBuffer(
+            max_horizon_s=cfg.max_horizon_s,
+            max_snapshots=cfg.max_snapshots,
+        )
+        self.heading_bias = HeadingBiasEstimator()
+        self.state: RobustFilter | None = None
+        self.stats = OnlineStats()
+        self._last_dispatch_t: float | None = None
+
+    def initialize(self, fix: Fix, init_velocity: np.ndarray | None = None) -> None:
+        vel = np.zeros(3, dtype=float) if init_velocity is None else np.asarray(init_velocity, dtype=float)
+        self.state = RobustFilter(fix, vel)
+        self.buffer.record(self.state)
+        self._last_dispatch_t = float(fix.t)
+
+    def step_fast(
+        self,
+        frame_id: int | str,
+        timestamp_us: int,
+        t_s: float,
+        imu: IMU,
+        noise: np.ndarray,
+        *,
+        vo_vel: np.ndarray | None = None,
+        vo_cov: np.ndarray | None = None,
+    ) -> GuideOutput:
+        """Advance live state with IMU + optional VO velocity; never blocks on map matching."""
+        self.stats.fast_steps += 1
+        if self.state is None:
+            return to_guide_output(frame_id, timestamp_us, "initializing", None, None, source="online")
+
+        t_f = float(t_s)
+        if t_f > self.state.t:
+            self.state.predict(imu, t_f, noise)
+        if vo_vel is not None and vo_cov is not None:
+            ok, _, _ = self.state.correct_velocity(vo_vel, vo_cov, t_f)
+            if ok:
+                self.stats.vo_updates += 1
+        self.buffer.record(self.state)
+
+        age_s = t_f - float(self.state.last)
+        vo_age_s = None if self.state.last_vo is None else t_f - float(self.state.last_vo)
+        fusion_status = "vision_imu" if age_s <= self.cfg.max_prior_age_s else "imu_only"
+        return to_guide_output(
+            frame_id, timestamp_us, fusion_status, age_s, self.state,
+            vo_age_s=vo_age_s, source="online_fast",
+        )
+
+    def maybe_dispatch_job(
+        self,
+        frame_id: int | str,
+        timestamp_us: int,
+        t_s: float,
+        *,
+        force: bool = False,
+    ) -> MapFixJob | None:
+        """Rate-limited job builder for the background visual-localization worker."""
+        t_f = float(t_s)
+        if (
+            not force
+            and self._last_dispatch_t is not None
+            and (t_f - self._last_dispatch_t) < self.cfg.min_keyframe_interval_s
+        ):
+            return None
+
+        mode = choose_search_mode(self.state, t_f, self.cfg)
+        prior = None
+        if mode == "local_prior" and self.state is not None:
+            sigma = horizontal_sigma_m(self.state)
+            prior = OnlinePrior(
+                t_s=t_f,
+                position_m=self.state.p.copy(),
+                rotation_world_body=self.state.r.copy(),
+                cov_xy_m2=self.state.cov[:2, :2].copy(),
+                sigma_xy_m=sigma,
+            )
+            self.stats.local_prior_jobs += 1
+        else:
+            self.stats.global_full_jobs += 1
+        self._last_dispatch_t = t_f
+        return MapFixJob(
+            frame_id=frame_id,
+            timestamp_us=int(timestamp_us),
+            t_s=t_f,
+            mode=mode,
+            prior=prior,
+        )
+
+    def apply_delayed_fix(
+        self,
+        fix: Fix,
+        imu: IMU,
+        noise: np.ndarray,
+        *,
+        current_t: float | None = None,
+        r_pose: np.ndarray | None = None,
+        info_body: np.ndarray | None = None,
+        strong_reacq: bool = False,
+        single_candidate: bool = True,
+    ) -> tuple[bool, float, float]:
+        """Fuse a historical background fix at `fix.t` and re-propagate state to `current_t`.
+
+        Returns `(accepted, nis, weight)`.
+        """
+        if self.state is None:
+            self.initialize(fix)
+            self.stats.delayed_fixes_accepted += 1
+            return True, 0.0, 1.0
+
+        target_t = float(self.state.t if current_t is None else current_t)
+        lag_s = max(0.0, target_t - float(fix.t))
+        self.stats.max_fix_lag_s = max(self.stats.max_fix_lag_s, lag_s)
+
+        if strong_reacq:
+            # Find snapshot at/before fix.t and widen variance before updating if coasted.
+            cands = [(ts, s) for ts, s in self.buffer._items if ts <= float(fix.t)]
+            if cands:
+                _, snap = cands[-1]
+                coast_s = float(fix.t) - float(snap.last)
+                if coast_s >= self.cfg.reacq_age_s:
+                    widened = snap.clone()
+                    widened.inflate_for_reacquisition(coast_s)
+                    if float(fix.t) > widened.t:
+                        widened.predict(imu, float(fix.t), noise)
+                    pred_r_at_fix = widened.r.copy()
+                    if info_body is not None:
+                        ok, nis, weight, _ = widened.correct_information(fix, info_body)
+                    else:
+                        ok, nis, weight = widened.robust_correct(
+                            fix, BASE_R_POSE if r_pose is None else r_pose
+                        )
+                    if not ok:
+                        self.stats.delayed_fixes_rejected += 1
+                        return False, nis, 0.0
+                    if target_t > widened.t:
+                        widened.predict(imu, target_t, noise)
+                    self.state = widened
+                    self.buffer.record(self.state)
+                    if single_candidate:
+                        self.heading_bias.observe(pred_r_at_fix, fix.r)
+                    self.stats.delayed_fixes_accepted += 1
+                    return True, nis, weight
+
+        cands = [(ts, s) for ts, s in self.buffer._items if ts <= float(fix.t)]
+        pred_r_at_fix = None
+        if single_candidate and cands:
+            snap_pred = cands[-1][1].clone()
+            if float(fix.t) > snap_pred.t:
+                snap_pred.predict(imu, float(fix.t), noise)
+            pred_r_at_fix = snap_pred.r.copy()
+
+        ok, updated, nis, weight = self.buffer.apply_delayed_fix(
+            fix, imu, noise, r_pose=r_pose, info_body=info_body, current_t=target_t
+        )
+        if not ok or updated is None:
+            self.stats.delayed_fixes_rejected += 1
+            return False, nis, 0.0
+
+        if single_candidate and pred_r_at_fix is not None:
+            self.heading_bias.observe(pred_r_at_fix, fix.r)
+        self.state = updated
+        self.buffer.record(self.state)
+        self.stats.delayed_fixes_accepted += 1
+        return True, nis, weight
