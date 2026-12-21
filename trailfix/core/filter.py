@@ -368,7 +368,13 @@ class DelayedStateBuffer:
         t = float(state.t)
         self._items.append((t, state.clone()))
         cutoff = t - self.max_horizon_s
-        self._items = [(ts, s) for ts, s in self._items if ts >= cutoff][-self.max_snapshots:]
+        self._items = [(ts, s) for ts, s in self._items if ts >= cutoff]
+        if len(self._items) > self.max_snapshots:
+            # Preserve full horizon coverage under high-rate updates by decimating
+            # snapshots uniformly (always keeping the newest) instead of truncating
+            # the oldest end of the requested latency window.
+            keep = np.linspace(0, len(self._items) - 1, self.max_snapshots).round().astype(int)
+            self._items = [self._items[i] for i in sorted(set(keep.tolist()))]
 
     def apply_delayed_fix(self, fix: Fix, imu: IMU, noise: np.ndarray, *,
                           r_pose=None, info_body=None, current_t: float | None = None):

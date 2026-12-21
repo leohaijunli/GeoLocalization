@@ -254,6 +254,8 @@ class DsmVoBridge:
         min_vel_std_mps: float = 1.2,
         speed_noise_frac: float = 0.08,
         max_vel_std_mps: float = 15.0,
+        gate_after_invalid: int = 6,
+        gate_retry_interval: int = 6,
     ):
         self.surface = surface
         self.k_mat = np.asarray(k_mat, dtype=np.float64)
@@ -264,6 +266,13 @@ class DsmVoBridge:
         self.min_vel_std_mps = float(min_vel_std_mps)
         self.speed_noise_frac = float(speed_noise_frac)
         self.max_vel_std_mps = float(max_vel_std_mps)
+        self.gate_after_invalid = max(1, int(gate_after_invalid))
+        self.gate_retry_interval = max(1, int(gate_retry_interval))
+        self.attempts = 0
+        self.valid_estimates = 0
+        self.skipped_attempts = 0
+        self._invalid_streak = 0
+        self._skip_remaining = 0
         self._lk = dict(
             winSize=(21, 21),
             maxLevel=3,
@@ -271,6 +280,40 @@ class DsmVoBridge:
         )
 
     def estimate(
+        self,
+        prev_gray: np.ndarray,
+        cur_gray: np.ndarray,
+        p_prev_cam: np.ndarray,
+        r_prev_wc: np.ndarray,
+        r_cur_wc: np.ndarray,
+        dt_s: float,
+    ) -> DsmVoEstimate:
+        """Run DSM-VO with validity gating.
+
+        After `gate_after_invalid` consecutive failures (e.g. flat water / urban
+        scenes where raycast/KLT invariants never hold), skip computation for
+        `gate_retry_interval` calls and only periodically retry. This keeps
+        occasional forest recovery while avoiding a 125-180 ms/frame tax on
+        scenes where DSM-VO is known to be unavailable.
+        """
+        dt = float(dt_s)
+        if self._skip_remaining > 0:
+            self._skip_remaining -= 1
+            self.skipped_attempts += 1
+            return DsmVoEstimate(False, None, None, None, None, 0, 0, float("inf"), 0.0, float("inf"), dt, "gated_skip")
+        self.attempts += 1
+        est = self._estimate_raw(prev_gray, cur_gray, p_prev_cam, r_prev_wc, r_cur_wc, dt_s)
+        if est.valid:
+            self.valid_estimates += 1
+            self._invalid_streak = 0
+        else:
+            self._invalid_streak += 1
+            if self._invalid_streak >= self.gate_after_invalid:
+                self._skip_remaining = self.gate_retry_interval
+                self._invalid_streak = 0
+        return est
+
+    def _estimate_raw(
         self,
         prev_gray: np.ndarray,
         cur_gray: np.ndarray,

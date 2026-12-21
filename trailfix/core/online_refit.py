@@ -17,7 +17,7 @@ import math
 
 import numpy as np
 
-from .filter import BASE_R_POSE, Fix, IMU, RobustFilter, initial_velocity
+from .filter import BASE_R_POSE, Fix, IMU, RobustFilter, initial_velocity, observation_cov
 from .online import AsyncOnlineLocalizer, OnlineConfig
 from .types import GuideOutput
 
@@ -145,16 +145,26 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
         *,
         current_t: float | None = None,
         r_pose: np.ndarray | None = None,
+        pose_quality: dict | None = None,
         info_body: np.ndarray | None = None,
         strong_reacq: bool = False,
         single_candidate: bool = True,
     ) -> tuple[bool, float, float]:
+        if r_pose is None and pose_quality is not None:
+            r_pose = observation_cov(pose_quality)
         if self.state is None:
             self.initialize(fix)
             self.stats.delayed_fixes_accepted += 1
+            self._remember_accepted_fix(fix)
             return True, 0.0, 1.0
 
         target_t = float(self.state.t if current_t is None else current_t)
+        if self.buffer._items and float(fix.t) < self.buffer._items[0][0] - 1e-6:
+            self.stats.delayed_fixes_rejected += 1
+            self.stats.fixes_out_of_window += 1
+            self._out_of_window_reacq = True
+            return False, float("inf"), 0.0
+
         can_try_refit = (
             self.cfg.enable_refit
             and self.refit_count < 2
@@ -170,6 +180,7 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
             pre_lag = self.stats.max_fix_lag_s
             pre_hb_rad = self.heading_bias.bias_rad
             pre_hb_cnt = self.heading_bias.updates
+            n_seeds_before = len(self._seed_fixes)
 
             ok_refit, rebuilt, r_nis, r_weight, method = self._try_refit_velocity(
                 fix, imu, noise, target_t, r_pose=r_pose, info_body=info_body
@@ -177,11 +188,17 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
             if not ok_refit and self._last_refit_gate == "speed":
                 # A refit candidate was explicitly gated out as a gross speed outlier:
                 # do not let the fallback normal update fuse the poisoned fix either.
-                self.stats.delayed_fixes_rejected += 1
-                return False, float("inf"), 0.0
+                return self._record_gate_rejection("speed", float("inf"))
+            gate_ok, gate_nis, gate_reason = self._joint_fix_gate(
+                fix, imu, noise, r_pose=r_pose, info_body=info_body, strong_reacq=strong_reacq
+            )
+            if not gate_ok:
+                if len(self._seed_fixes) > n_seeds_before:
+                    self._seed_fixes.pop()
+                return self._record_gate_rejection(gate_reason, gate_nis)
             ok_norm, n_nis, n_weight = super().apply_delayed_fix(
                 fix, imu, noise,
-                current_t=current_t, r_pose=r_pose, info_body=info_body,
+                current_t=current_t, r_pose=r_pose, pose_quality=pose_quality, info_body=info_body,
                 strong_reacq=strong_reacq, single_candidate=single_candidate,
             )
             if ok_refit and rebuilt is not None and (not ok_norm or r_nis <= n_nis + 1e-6):
@@ -195,15 +212,21 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
                 self.heading_bias.updates = pre_hb_cnt
                 self.velocity_refit_method = method
                 self.refit_count += 1
+                self._remember_accepted_fix(fix)
                 return True, r_nis, r_weight
             # Keep normal delayed update result when refit did not improve NIS.
             if ok_refit:
                 self.refit_rejected_count += 1
             return ok_norm, n_nis, n_weight
 
+        gate_ok, gate_nis, gate_reason = self._joint_fix_gate(
+            fix, imu, noise, r_pose=r_pose, info_body=info_body, strong_reacq=strong_reacq
+        )
+        if not gate_ok:
+            return self._record_gate_rejection(gate_reason, gate_nis)
         return super().apply_delayed_fix(
             fix, imu, noise,
-            current_t=current_t, r_pose=r_pose, info_body=info_body,
+            current_t=current_t, r_pose=r_pose, pose_quality=pose_quality, info_body=info_body,
             strong_reacq=strong_reacq, single_candidate=single_candidate,
         )
 
@@ -222,11 +245,18 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
         r_prev_wc: np.ndarray | None = None,
         r_cur_wc: np.ndarray | None = None,
         dt_s: float | None = None,
+        has_fix: bool = False,
     ) -> GuideOutput:
-        """Advance state with IMU and optional DSM-raycast VO velocity update."""
+        """Advance state with IMU and optional DSM-raycast VO velocity update.
+
+        When `has_fix` is True a visual map fix for this frame is already being
+        applied, so VO is skipped entirely (saves 125-180 ms and avoids unused
+        velocity updates).
+        """
         vo_vel = vo_cov = None
         if (
-            dsm_vo is not None
+            not has_fix
+            and dsm_vo is not None
             and prev_gray is not None
             and cur_gray is not None
             and p_prev_cam is not None

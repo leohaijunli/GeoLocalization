@@ -19,8 +19,8 @@ from typing import Literal
 import numpy as np
 
 from .filter import (
-    BASE_R_POSE, REACQ_AGE_S, DelayedStateBuffer, Fix, HeadingBiasEstimator, IMU,
-    RobustFilter, to_guide_output,
+    BASE_R_POSE, H_POSE, REACQ_AGE_S, DelayedStateBuffer, Fix, HeadingBiasEstimator, IMU,
+    RobustFilter, log_so3, observation_cov, to_guide_output,
 )
 from .types import GuideOutput
 
@@ -29,12 +29,21 @@ SearchMode = Literal["local_prior", "global_full"]
 
 @dataclass(frozen=True)
 class OnlineConfig:
-    max_horizon_s: float = 15.0
+    # Background global map matching can take 6-27 s; a 15 s buffer silently
+    # dropped valid late fixes. 40 s covers the observed tail plus margin, and
+    # DelayedStateBuffer decimates snapshots to keep the whole horizon at high rate.
+    max_horizon_s: float = 40.0
     max_snapshots: int = 300
     max_prior_age_s: float = 8.0
     max_prior_sigma_m: float = 45.0
     min_keyframe_interval_s: float = 1.0
     reacq_age_s: float = REACQ_AGE_S
+    # Joint visual-fix gate (applied before ESKF/refit fusion).
+    fix_gate_max_speed_mps: float = 95.0
+    fix_gate_max_heading_deg: float = 25.0
+    fix_gate_reacq_max_heading_deg: float = 60.0
+    fix_gate_hard_nis: float = 100.0
+    fix_gate_min_dt_s: float = 0.2
 
 
 @dataclass(frozen=True)
@@ -67,6 +76,11 @@ class OnlineStats:
     global_full_jobs: int = 0
     delayed_fixes_accepted: int = 0
     delayed_fixes_rejected: int = 0
+    fixes_out_of_window: int = 0
+    fixes_gate_rejected: int = 0
+    gate_rejected_speed: int = 0
+    gate_rejected_nis: int = 0
+    gate_rejected_heading: int = 0
     max_fix_lag_s: float = 0.0
 
 
@@ -110,12 +124,85 @@ class AsyncOnlineLocalizer:
         self.state: RobustFilter | None = None
         self.stats = OnlineStats()
         self._last_dispatch_t: float | None = None
+        self._last_accepted_fix: tuple[float, np.ndarray] | None = None
+        self._out_of_window_reacq = False
 
     def initialize(self, fix: Fix, init_velocity: np.ndarray | None = None) -> None:
         vel = np.zeros(3, dtype=float) if init_velocity is None else np.asarray(init_velocity, dtype=float)
         self.state = RobustFilter(fix, vel)
         self.buffer.record(self.state)
         self._last_dispatch_t = float(fix.t)
+        self._remember_accepted_fix(fix)
+
+    def _remember_accepted_fix(self, fix: Fix) -> None:
+        self._last_accepted_fix = (float(fix.t), np.asarray(fix.p, dtype=float)[:2].copy())
+
+    def _joint_fix_gate(
+        self,
+        fix: Fix,
+        imu: IMU,
+        noise: np.ndarray,
+        *,
+        r_pose: np.ndarray | None = None,
+        info_body: np.ndarray | None = None,
+        strong_reacq: bool = False,
+    ) -> tuple[bool, float, str | None]:
+        """Gate a visual fix on speed, heading and Mahalanobis NIS before fusion.
+
+        Returns `(ok, nis, reason)`. `nis` is computed with the combined prior +
+        quality-scaled measurement covariance (not the loose hard gate inside
+        `robust_correct`).
+        """
+        cands = [(ts, s) for ts, s in self.buffer._items if ts <= float(fix.t)]
+        if not cands:
+            return True, 0.0, None
+        pred = cands[-1][1].clone()
+        if float(fix.t) > pred.t:
+            pred.predict(imu, float(fix.t), noise)
+
+        yaw_deg = abs(math.degrees(float(log_so3(pred.r.T @ fix.r)[2])))
+        max_heading = (
+            self.cfg.fix_gate_reacq_max_heading_deg
+            if strong_reacq
+            else self.cfg.fix_gate_max_heading_deg
+        )
+        if not math.isfinite(yaw_deg) or yaw_deg > max_heading:
+            return False, 0.0, "heading"
+
+        if self._last_accepted_fix is not None:
+            last_t, last_xy = self._last_accepted_fix
+            dt = float(fix.t) - float(last_t)
+            if dt >= float(self.cfg.fix_gate_min_dt_s):
+                speed = float(np.linalg.norm(np.asarray(fix.p, dtype=float)[:2] - last_xy)) / dt
+                if not math.isfinite(speed) or speed > float(self.cfg.fix_gate_max_speed_mps):
+                    return False, 0.0, "speed"
+
+        if strong_reacq or info_body is not None:
+            # Strong reacquisition is handled after covariance inflation; full
+            # information-matrix fixes are already regularised in robust_correct.
+            return True, 0.0, None
+
+        r_mat = BASE_R_POSE if r_pose is None else np.asarray(r_pose, dtype=float)
+        res = np.r_[np.asarray(fix.p, dtype=float) - pred.p, log_so3(pred.r.T @ fix.r)]
+        cov = H_POSE @ pred.cov @ H_POSE.T + r_mat
+        try:
+            nis = float(res @ np.linalg.solve(cov, res))
+        except np.linalg.LinAlgError:
+            nis = float("inf")
+        if not math.isfinite(nis) or nis > float(self.cfg.fix_gate_hard_nis):
+            return False, nis, "nis"
+        return True, nis, None
+
+    def _record_gate_rejection(self, reason: str | None, nis: float) -> tuple[bool, float, float]:
+        self.stats.delayed_fixes_rejected += 1
+        self.stats.fixes_gate_rejected += 1
+        if reason == "speed":
+            self.stats.gate_rejected_speed += 1
+        elif reason == "nis":
+            self.stats.gate_rejected_nis += 1
+        elif reason == "heading":
+            self.stats.gate_rejected_heading += 1
+        return False, nis if reason == "nis" else float("inf"), 0.0
 
     def step_fast(
         self,
@@ -160,12 +247,28 @@ class AsyncOnlineLocalizer:
     ) -> MapFixJob | None:
         """Rate-limited job builder for the background visual-localization worker."""
         t_f = float(t_s)
+        force_reacq = bool(self._out_of_window_reacq)
         if (
-            not force
+            not force_reacq
+            and not force
             and self._last_dispatch_t is not None
             and (t_f - self._last_dispatch_t) < self.cfg.min_keyframe_interval_s
         ):
             return None
+
+        if force_reacq:
+            self._out_of_window_reacq = False
+            mode = "global_full"
+            prior = None
+            self.stats.global_full_jobs += 1
+            self._last_dispatch_t = t_f
+            return MapFixJob(
+                frame_id=frame_id,
+                timestamp_us=int(timestamp_us),
+                t_s=t_f,
+                mode=mode,
+                prior=prior,
+            )
 
         mode = choose_search_mode(self.state, t_f, self.cfg)
         prior = None
@@ -198,14 +301,21 @@ class AsyncOnlineLocalizer:
         *,
         current_t: float | None = None,
         r_pose: np.ndarray | None = None,
+        pose_quality: dict | None = None,
         info_body: np.ndarray | None = None,
         strong_reacq: bool = False,
         single_candidate: bool = True,
     ) -> tuple[bool, float, float]:
         """Fuse a historical background fix at `fix.t` and re-propagate state to `current_t`.
 
+        `pose_quality` may be the raw pose dictionary (inliers/hull/median_px);
+        its quality-scaled covariance is used for both gating and fusion when
+        `r_pose` is not supplied explicitly.
+
         Returns `(accepted, nis, weight)`.
         """
+        if r_pose is None and pose_quality is not None:
+            r_pose = observation_cov(pose_quality)
         if self.state is None:
             self.initialize(fix)
             self.stats.delayed_fixes_accepted += 1
@@ -214,6 +324,20 @@ class AsyncOnlineLocalizer:
         target_t = float(self.state.t if current_t is None else current_t)
         lag_s = max(0.0, target_t - float(fix.t))
         self.stats.max_fix_lag_s = max(self.stats.max_fix_lag_s, lag_s)
+
+        if self.buffer._items and float(fix.t) < self.buffer._items[0][0] - 1e-6:
+            # Background worker returned a fix older than the retained history.
+            # Never silently drop it: count it and request one global reacq job.
+            self.stats.delayed_fixes_rejected += 1
+            self.stats.fixes_out_of_window += 1
+            self._out_of_window_reacq = True
+            return False, float("inf"), 0.0
+
+        gate_ok, gate_nis, gate_reason = self._joint_fix_gate(
+            fix, imu, noise, r_pose=r_pose, info_body=info_body, strong_reacq=strong_reacq
+        )
+        if not gate_ok:
+            return self._record_gate_rejection(gate_reason, gate_nis)
 
         if strong_reacq:
             # Find snapshot at/before fix.t and widen variance before updating if coasted.
@@ -242,6 +366,7 @@ class AsyncOnlineLocalizer:
                     self.buffer.record(self.state)
                     if single_candidate:
                         self.heading_bias.observe(pred_r_at_fix, fix.r)
+                    self._remember_accepted_fix(fix)
                     self.stats.delayed_fixes_accepted += 1
                     return True, nis, weight
 
@@ -264,5 +389,6 @@ class AsyncOnlineLocalizer:
             self.heading_bias.observe(pred_r_at_fix, fix.r)
         self.state = updated
         self.buffer.record(self.state)
+        self._remember_accepted_fix(fix)
         self.stats.delayed_fixes_accepted += 1
         return True, nis, weight
