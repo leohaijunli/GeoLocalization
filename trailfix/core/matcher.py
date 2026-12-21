@@ -7,13 +7,14 @@ from pathlib import Path
 from typing import Protocol, runtime_checkable
 import cv2
 import numpy as np
-from .types import Features, Pose, Surface
+from .types import Features, Pose, PriorHint, Surface
 
 MIN_INLIERS = 20
 MIN_INLIER_RATIO = .30
 MIN_HULL_COVERAGE = .10
 MAX_REPROJECT_PX = 8.
 MAX_MEDIAN_PX = 4.
+MAX_OBS_POS_SIGMA_M = 50.
 TILE_MODEL_PX = 640
 QUERY_MODEL_PX = 448
 RACO_ALIKED_MODELS = {
@@ -245,3 +246,226 @@ def solve_pose(source, xy, surface: Surface, camera: dict, bounds, minimum_inlie
             or not (bounds[0] <= p[0] <= bounds[2] and bounds[1] <= p[1] <= bounds[3])):
         return None, count
     return Pose(p, r, count, float(fraction), float(np.median(residual[keep]))), count
+
+
+def tile_bounds(image_shape, affine, tile_meters, stride_meters):
+    """World (xmin, ymin, xmax, ymax) box for each tile in extract_reference_tiles order."""
+    h, w = image_shape[:2]
+    side, stride = round(tile_meters / affine.a), round(stride_meters / affine.a)
+    boxes = []
+    for v in tile_starts(h, side, stride):
+        for u in tile_starts(w, side, stride):
+            x0, y0 = affine * (u, v)
+            x1, y1 = affine * (min(w, u + side), min(h, v + side))
+            boxes.append((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
+    return boxes
+
+
+def select_prior_rotation(r_world_camera) -> int:
+    """Nearest quarter-turn CCW aligning a nadir camera image with North-up ortho."""
+    r = np.asarray(r_world_camera, dtype=float)
+    scores = (
+        r[0, 0] - r[1, 1],    # 0 deg
+        r[0, 1] + r[1, 0],    # 90 deg CCW
+        -r[0, 0] + r[1, 1],   # 180 deg
+        -r[0, 1] - r[1, 0],   # 270 deg CCW
+    )
+    return int(max(range(4), key=lambda k: scores[k]))
+
+
+def project_ground_footprint(position_m, r_world_camera, camera: dict, surface: Surface | None = None, *,
+                             pad_m: float = 0.0, fallback_agl_m: float = 150.0):
+    """Project image corners and midpoints onto the DSM (or flat plane) to bound search."""
+    w, h = float(camera["width"]), float(camera["height"])
+    pts = np.array([
+        [0., 0.], [w * .5, 0.], [w - 1., 0.],
+        [0., h * .5], [w * .5, h * .5], [w - 1., h * .5],
+        [0., h - 1.], [w * .5, h - 1.], [w - 1., h - 1.],
+    ], dtype=np.float64).reshape(-1, 1, 2)
+    k = np.asarray(camera["K"], dtype=np.float64)
+    dist = np.asarray(camera["dist"], dtype=np.float64)
+    norm = cv2.undistortPoints(pts, k, dist).reshape(-1, 2)
+    dirs = np.column_stack([norm, np.ones(len(norm))]) @ np.asarray(r_world_camera, dtype=np.float64).T
+    centre = np.asarray(position_m, dtype=np.float64)
+    valid = dirs[:, 2] < -1e-2
+    if not np.any(valid):
+        return None
+    z0 = centre[2] - float(fallback_agl_m)
+    if surface is not None and np.any(surface.valid):
+        z0 = float(np.median(surface.z[surface.valid]))
+    z = np.full(len(dirs), z0, dtype=np.float64)
+    if surface is not None:
+        v_surf = valid.copy()
+        for _ in range(5):
+            idx = np.flatnonzero(v_surf)
+            if not len(idx):
+                break
+            scale = (z[idx] - centre[2]) / dirs[idx, 2]
+            hit = centre + scale[:, None] * dirs[idx]
+            hz, good = surface.heights(hit[:, :2])
+            v_surf[idx[~good]] = False
+            v_surf[idx[good]] = np.isfinite(hz) & (hz < centre[2])
+            z[idx[good]] = hz
+        if int(np.sum(v_surf)) >= 3:
+            valid = v_surf
+        else:
+            z.fill(centre[2] - float(fallback_agl_m))
+    scale = (z[valid] - centre[2]) / dirs[valid, 2]
+    hits = centre + scale[:, None] * dirs[valid]
+    if not len(hits) or not np.isfinite(hits).all():
+        return None
+    return (float(hits[:, 0].min() - pad_m), float(hits[:, 1].min() - pad_m),
+            float(hits[:, 0].max() + pad_m), float(hits[:, 1].max() + pad_m))
+
+
+def select_prior_tiles(boxes, footprint, *, max_tiles: int | None = None) -> list[int]:
+    """Return tile indices overlapping footprint, sorted closest-first (fallback nearest)."""
+    if not boxes or footprint is None:
+        return list(range(len(boxes)))
+    fx0, fy0, fx1, fy1 = footprint
+    fcx, fcy = 0.5 * (fx0 + fx1), 0.5 * (fy0 + fy1)
+
+    def dist2(b):
+        cx, cy = 0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])
+        return (cx - fcx) ** 2 + (cy - fcy) ** 2
+
+    hits = [i for i, b in enumerate(boxes)
+            if b[2] >= fx0 and b[0] <= fx1 and b[3] >= fy0 and b[1] <= fy1]
+    if not hits:
+        hits = [min(range(len(boxes)), key=lambda i: dist2(boxes[i]))]
+    else:
+        hits.sort(key=lambda i: dist2(boxes[i]))
+    return hits if max_tiles is None else hits[:max_tiles]
+
+
+def prior_search_plan(prior: PriorHint | None, boxes, camera: dict, surface: Surface | None = None, *,
+                      k_sigma: float = 3.0, min_pad_m: float = 50.0,
+                      max_heading_sigma_deg: float = 45.0, max_tiles: int | None = 4,
+                      fallback_rotations=(0, 2, 1, 3)):
+    """Plan (rotations, tile_indices, footprint) from a causal ESKF prior."""
+    if prior is None:
+        return tuple(fallback_rotations), None, None
+    pad = max(min_pad_m, k_sigma * prior.sigma_m)
+    footprint = project_ground_footprint(prior.position_m, prior.rotation_world_camera,
+                                         camera, surface, pad_m=pad)
+    indices = select_prior_tiles(boxes, footprint, max_tiles=max_tiles) if footprint is not None else None
+    if prior.heading_sigma_deg <= max_heading_sigma_deg:
+        rots = (select_prior_rotation(prior.rotation_world_camera),)
+    else:
+        best = select_prior_rotation(prior.rotation_world_camera)
+        rots = (best,) + tuple(r for r in fallback_rotations if r != best)
+    return rots, indices, footprint
+
+
+def _skew(v):
+    x, y, z = v
+    return np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]], dtype=np.float64)
+
+
+def pnp_information_matrix(xyz, image_xy, rv, tv, k, dist, *,
+                           pixel_sigma: float | None = None,
+                           max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M):
+    """Exact 6x6 PnP Jacobian information matrix in [delta_p_cw, delta_theta_c].
+
+    Uses OpenCV's analytical projection Jacobian d[u,v]/dX_c at (rvec=0, tvec=0)
+    chained with dX_c/d[delta_p_cw, delta_theta_c] = [-R_cw, skew(X_c)].
+    Marginal position rank is computed via the Schur complement so single-sided
+    shoreline geometry is kept cleanly with high variance on weak axes.
+    """
+    xyz = np.asarray(xyz, dtype=np.float64)
+    image_xy = np.asarray(image_xy, dtype=np.float64)
+    k = np.asarray(k, dtype=np.float64)
+    dist = np.asarray(dist, dtype=np.float64)
+    rcw = cv2.Rodrigues(rv)[0]
+    tvec = tv.ravel()
+    xc = xyz @ rcw.T + tvec
+    proj, jac = cv2.projectPoints(xc, np.zeros(3), np.zeros(3), k, dist)
+    err = np.linalg.norm(proj.reshape(-1, 2) - image_xy, axis=1)
+    med = float(np.median(err)) if len(err) else 0.0
+    sigma_px = max(1.4826 * med, 1.5) if pixel_sigma is None else max(float(pixel_sigma), 0.5)
+    huber_k = 2.0 * sigma_px
+    weights = np.where(err <= huber_k, 1.0, huber_k / np.maximum(err, 1e-9))
+
+    inv_var = 1.0 / (sigma_px ** 2)
+    info = np.zeros((6, 6), dtype=np.float64)
+    j_xc = jac[:, 3:6].reshape(-1, 2, 3)
+    for i in range(len(xc)):
+        dx_dpose = np.empty((3, 6), dtype=np.float64)
+        dx_dpose[:, :3] = -rcw
+        dx_dpose[:, 3:] = _skew(xc[i])
+        ji = j_xc[i] @ dx_dpose
+        info += (weights[i] * inv_var) * (ji.T @ ji)
+    info = 0.5 * (info + info.T)
+    vals, vecs = np.linalg.eigh(info)
+    vals = np.maximum(vals, 0.0)
+    info = (vecs * vals) @ vecs.T
+    info = 0.5 * (info + info.T)
+
+    l_pp, l_pt, l_tt = info[:3, :3], info[:3, 3:], info[3:, 3:]
+    reg = max(1e-6, 1e-12 * float(np.trace(l_tt)))
+    schur = l_pp - l_pt @ np.linalg.solve(l_tt + reg * np.eye(3), l_pt.T)
+    schur = 0.5 * (schur + schur.T)
+    pos_eigs = np.linalg.eigvalsh(schur)
+    min_info = 1.0 / (max_obs_pos_sigma_m ** 2)
+    pos_rank = int(np.sum(pos_eigs >= min_info))
+    min_sigma = float(1.0 / math.sqrt(pos_eigs[-1])) if pos_eigs[-1] > 1e-12 else float("inf")
+    max_sigma = float(1.0 / math.sqrt(pos_eigs[0])) if pos_eigs[0] > 1e-12 else float("inf")
+    return info, float(sigma_px), pos_rank, (min_sigma, max_sigma)
+
+
+def solve_pose_info(source, xy, surface: Surface, camera: dict, bounds,
+                    minimum_inliers: int = MIN_INLIERS, *,
+                    allow_partial_geometry: bool = True,
+                    min_pos_rank: int = 2,
+                    max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M):
+    """PnP solver returning Pose with exact 6x6 Jacobian information matrix.
+
+    Preserves full-geometry poses identically to solve_pose, and when
+    allow_partial_geometry=True also retains well-conditioned partial-coverage
+    frames (e.g., single-sided shoreline) so the ESKF can fuse only the
+    observable subspace without hard-rejecting the whole frame.
+    """
+    z, good = surface.heights(xy)
+    image = np.ascontiguousarray(source[good], dtype=np.float64)
+    n = len(image)
+    if n < minimum_inliers:
+        return None, 0
+    origin = np.array([*bounds[:2], 0.])
+    xyz = np.column_stack((xy[good], z)) - origin
+    k, dist = np.asarray(camera["K"]), np.asarray(camera["dist"])
+    ok, rv, tv, ii = cv2.solvePnPRansac(xyz, image, k, dist, iterationsCount=2500,
+                                        reprojectionError=MAX_REPROJECT_PX, confidence=.999,
+                                        flags=cv2.SOLVEPNP_AP3P)
+    if not ok or ii is None:
+        return None, 0
+    if len(ii) < minimum_inliers or len(ii) / n < MIN_INLIER_RATIO:
+        return None, len(ii)
+    keep = ii.ravel()
+    rv, tv = cv2.solvePnPRefineLM(xyz[keep], image[keep], k, dist, rv, tv)
+    proj, _ = cv2.projectPoints(xyz, rv, tv, k, dist)
+    residual = np.linalg.norm(proj.reshape((-1, 2)) - image, axis=1)
+    keep = np.flatnonzero(residual <= MAX_REPROJECT_PX)
+    count = len(keep)
+    if count < minimum_inliers or count / n < MIN_INLIER_RATIO or np.median(residual[keep]) > MAX_MEDIAN_PX:
+        return None, count
+    size = np.array([camera["width"], camera["height"]])
+    hull = cv2.convexHull(np.float32(image[keep]))
+    fraction = float(cv2.contourArea(hull) / np.prod(size))
+    cells = np.clip(np.floor(image[keep] * (3 / size)), 0, 2)
+    geometry_ok = bool(fraction >= MIN_HULL_COVERAGE and len(np.unique(cells, axis=0)) >= 4
+                       and cv2.pointPolygonTest(hull, k[:2, 2].tolist(), False) >= 0)
+    rcw = cv2.Rodrigues(rv)[0]
+    r = rcw.T
+    p = origin - r @ tv.ravel()
+    depth = (xyz[keep] @ rcw[2]) + tv.ravel()[2]
+    if (not np.isfinite(p).all() or r[2, 2] > -.60 or (depth <= 0).any()
+            or not 65 < p[2] - np.median(z[keep]) < 850
+            or not (bounds[0] <= p[0] <= bounds[2] and bounds[1] <= p[1] <= bounds[3])):
+        return None, count
+    info, sigma_px, pos_rank, sigma_range = pnp_information_matrix(
+        xyz[keep], image[keep], rv, tv, k, dist, max_obs_pos_sigma_m=max_obs_pos_sigma_m)
+    if not geometry_ok and (not allow_partial_geometry or pos_rank < min_pos_rank):
+        return None, count
+    return Pose(p, r, count, fraction, float(np.median(residual[keep])),
+                info_6x6=info, pixel_sigma=sigma_px, geometry_ok=geometry_ok,
+                observability_rank=pos_rank, pos_sigma_range_m=sigma_range), count

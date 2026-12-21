@@ -1,4 +1,4 @@
-"""Shared data contracts: Surface, Features, Pose, HealthCode, GuideOutput."""
+"""Shared data contracts: Surface, Features, Pose, PriorHint, VoMeasurement, GuideOutput."""
 
 from __future__ import annotations
 from dataclasses import dataclass
@@ -32,9 +32,87 @@ class Pose:
     inliers: int
     hull_fraction: float
     median_px: float
+    info_6x6: np.ndarray | None = None
+    pixel_sigma: float | None = None
+    geometry_ok: bool = True
+    observability_rank: int | None = None
+    pos_sigma_range_m: tuple[float, float] | None = None
 
     def key(self):
-        return self.inliers, self.hull_fraction, -self.median_px
+        return bool(self.geometry_ok), self.inliers, self.hull_fraction, -self.median_px
+
+
+@dataclass
+class PriorHint:
+    """Causal ESKF prior for single-heading, local-tile visual matching."""
+
+    position_m: np.ndarray
+    rotation_world_camera: np.ndarray
+    sigma_m: float = 40.0
+    heading_sigma_deg: float = 15.0
+    cov_3x3: np.ndarray | None = None
+    source: str = "eskf"
+
+    def __post_init__(self) -> None:
+        p = np.asarray(self.position_m, dtype=float)
+        r = np.asarray(self.rotation_world_camera, dtype=float)
+        if p.shape != (3,) or not np.isfinite(p).all():
+            raise ValueError("position_m must be finite with shape (3,)")
+        if r.shape != (3, 3) or not np.isfinite(r).all():
+            raise ValueError("rotation_world_camera must be finite with shape (3, 3)")
+        self.position_m = p
+        self.rotation_world_camera = r
+        if self.cov_3x3 is not None:
+            c = np.asarray(self.cov_3x3, dtype=float)
+            if c.shape != (3, 3) or not np.isfinite(c).all():
+                raise ValueError("cov_3x3 must be finite with shape (3, 3)")
+            self.cov_3x3 = c
+            eigs = np.linalg.eigvalsh(.5 * (c[:2, :2] + c[:2, :2].T))
+            self.sigma_m = max(float(self.sigma_m), math.sqrt(max(float(eigs[-1]), 0.)))
+        if not math.isfinite(self.sigma_m) or self.sigma_m < 0:
+            raise ValueError("sigma_m must be finite and non-negative")
+        if not math.isfinite(self.heading_sigma_deg) or self.heading_sigma_deg < 0:
+            raise ValueError("heading_sigma_deg must be finite and non-negative")
+
+    @classmethod
+    def from_filter(cls, state: Any, t_bc: np.ndarray, origin: np.ndarray, *,
+                    source: str = "eskf") -> "PriorHint":
+        t_bc = np.asarray(t_bc, dtype=float)
+        origin = np.asarray(origin, dtype=float)
+        r_wc = state.r @ t_bc[:3, :3]
+        p_cw = state.p + state.r @ t_bc[:3, 3] + origin
+        cov_pos = state.cov[:3, :3].copy()
+        cov_ang = state.cov[6:9, 6:9]
+        ang_max = float(np.max(np.linalg.eigvalsh(.5 * (cov_ang + cov_ang.T))))
+        eigs_xy = np.linalg.eigvalsh(.5 * (cov_pos[:2, :2] + cov_pos[:2, :2].T))
+        return cls(
+            position_m=p_cw,
+            rotation_world_camera=r_wc,
+            sigma_m=math.sqrt(max(float(eigs_xy[-1]), 0.)),
+            heading_sigma_deg=math.degrees(math.sqrt(max(ang_max, 0.))),
+            cov_3x3=cov_pos,
+            source=source,
+        )
+
+
+@dataclass
+class VoMeasurement:
+    """High-rate KLT/VO frame-to-frame bridging measurement."""
+
+    t_prev: float
+    t_curr: float
+    dt: float
+    delta_p_world: np.ndarray | None
+    velocity_world: np.ndarray | None
+    delta_r_camera: np.ndarray | None
+    inliers: int
+    tracked: int
+    fb_median_px: float
+    parallax_px: float
+    cov_v_3x3: np.ndarray | None = None
+    cov_dp_3x3: np.ndarray | None = None
+    valid: bool = False
+    reason: str = "ok"
 
 
 @dataclass
@@ -72,6 +150,7 @@ class GuideOutput:
     cov_3x3: np.ndarray | None = None
     cov_6x6: np.ndarray | None = None
     visual_age_s: float | None = None
+    vo_age_s: float | None = None
     inliers: int | None = None
     hull_fraction: float | None = None
     median_reproj_px: float | None = None
@@ -110,6 +189,7 @@ class GuideOutput:
             "cov_3x3": None if self.cov_3x3 is None else self.cov_3x3.tolist(),
             "cov_6x6": None if self.cov_6x6 is None else self.cov_6x6.tolist(),
             "horizontal_sigma_m": self.horizontal_sigma_m, "visual_age_s": self.visual_age_s,
+            "vo_age_s": self.vo_age_s,
             "inliers": self.inliers, "hull_fraction": self.hull_fraction,
             "median_reproj_px": self.median_reproj_px, "latency_ms": self.latency_ms,
             "source": self.source,
@@ -122,7 +202,8 @@ class GuideOutput:
             health=HealthCode(d["health"]), position_m=d.get("position_m"),
             rotation_world_body=d.get("rotation_world_body"),
             cov_3x3=d.get("cov_3x3"), cov_6x6=d.get("cov_6x6"),
-            visual_age_s=d.get("visual_age_s"), inliers=d.get("inliers"),
-            hull_fraction=d.get("hull_fraction"), median_reproj_px=d.get("median_reproj_px"),
+            visual_age_s=d.get("visual_age_s"), vo_age_s=d.get("vo_age_s"),
+            inliers=d.get("inliers"), hull_fraction=d.get("hull_fraction"),
+            median_reproj_px=d.get("median_reproj_px"),
             latency_ms=d.get("latency_ms"), source=d.get("source", "visual"),
         )

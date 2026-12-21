@@ -14,6 +14,13 @@ MAX_COAST_S = 5.01
 MAX_NIS = 22.45774448482532  # chi2.ppf(0.999, 6)
 H_POSE = np.zeros((6, 15))
 H_POSE[:3, :3] = H_POSE[3:, 6:9] = np.eye(3)
+H_VEL = np.zeros((3, 15))
+H_VEL[:, 3:6] = np.eye(3)
+VEL_HUBER_NIS = 7.814727903251179  # chi2.ppf(0.95, 3)
+VEL_HARD_NIS = 100.0
+REACQ_AGE_S = 2.5
+REACQ_MIN_INLIERS = 25
+REACQ_MIN_HULL = 0.12
 R_POSE = np.diag(np.r_[POSITION_STD, [ANGLE_STD] * 3] ** 2)
 INIT_WINDOW_S, INLIER_REF, HULL_REF, RESIDUAL_REF_PX = 4.0, 40.0, .40, 4.0
 INLIER_CAP, HULL_CAP, RESIDUAL_CAP = 3.0, 3.0, 2.0
@@ -84,6 +91,29 @@ def observation_cov(pose):
     return BASE_R_POSE * quality_scale(pose) ** 2
 
 
+def transform_camera_info_to_body(info_cam_6x6, r_world_body, t_bc):
+    """Congruent map of camera [dp_cw, dtheta_c] info to body [dp_wb, dtheta_b]."""
+    info_cam = np.asarray(info_cam_6x6, dtype=float)
+    r_wb = np.asarray(r_world_body, dtype=float)
+    t_bc = np.asarray(t_bc, dtype=float)
+    r_bc, p_bc = t_bc[:3, :3], t_bc[:3, 3]
+    g = np.zeros((6, 6), dtype=float)
+    g[:3, :3] = np.eye(3)
+    g[:3, 3:] = -r_wb @ skew(p_bc)
+    g[3:, 3:] = r_bc.T
+    out = g.T @ info_cam @ g
+    return .5 * (out + out.T)
+
+
+def information_marginal_logdet(p_pp, info_mat, *, pos_floor_m=100.0, ang_floor_rad=math.radians(30)):
+    """Finite marginal residual logdet for ranking possibly rank-deficient info updates."""
+    info = np.asarray(info_mat, dtype=float)
+    floor = np.diag([pos_floor_m ** -2] * 3 + [ang_floor_rad ** -2] * 3)
+    r_cmp = np.linalg.inv(.5 * (info + info.T) + floor)
+    _, volume = np.linalg.slogdet(p_pp + r_cmp)
+    return float(volume)
+
+
 def preintegrate(imu, attitude, t0, t1):
     dp, dv, r = np.zeros(3), np.zeros(3), np.asarray(attitude, float).copy()
     for dt, gyro, accel in imu.intervals(t0, t1):
@@ -129,7 +159,7 @@ def initial_velocity(fixes, imu):
 
 class Filter:
     def __init__(self, fix, velocity):
-        self.t, self.last = fix.t, fix.t
+        self.t, self.last, self.last_vo = fix.t, fix.t, None
         self.p, self.v, self.r = fix.p.copy(), velocity.copy(), fix.r.copy()
         self.ba, self.bg = np.zeros(3), np.zeros(3)
         self.cov = np.diag(np.r_[POSITION_STD, [5.] * 3, [ANGLE_STD] * 3, [.15] * 3, [.005] * 3] ** 2)
@@ -152,14 +182,15 @@ class Filter:
             self.cov = ad @ self.cov @ ad.T + noise * dt
         self.t = stop
 
-    def _apply(self, dx, gain, r_mat, t):
+    def _apply(self, dx, gain, r_mat, t, *, h_mat=H_POSE, update_visual_time=True):
         self.p += dx[:3]; self.v += dx[3:6]; self.r = self.r @ exp(dx[6:9])
         self.ba += dx[9:12]; self.bg += dx[12:15]
-        j, reset = np.eye(15) - gain @ H_POSE, np.eye(15)
+        j, reset = np.eye(15) - gain @ h_mat, np.eye(15)
         reset[6:9, 6:9] -= .5 * skew(dx[6:9])
         self.cov = reset @ (j @ self.cov @ j.T + gain @ r_mat @ gain.T) @ reset.T
         self.cov = .5 * (self.cov + self.cov.T)
-        self.last = t
+        if update_visual_time:
+            self.last = t
 
     def correct(self, fix):
         res = np.r_[fix.p - self.p, log_so3(self.r.T @ fix.r)]
@@ -171,6 +202,45 @@ class Filter:
         self._apply(gain @ res, gain, R_POSE, fix.t)
         return True, nis
 
+    def correct_velocity(self, v_meas, r_vel, t, *, huber_nis=VEL_HUBER_NIS, hard_nis=VEL_HARD_NIS):
+        """Huber-gated world-velocity update from KLT/VO bridging.
+
+        Preserves absolute position covariance (velocity alone cannot reduce global
+        position uncertainty) and adds honest VO drift variance so returning global
+        visual fixes are never locked out by overconfident coasting priors.
+        """
+        v_meas = np.asarray(v_meas, dtype=float)
+        r_vel = np.asarray(r_vel, dtype=float)
+        res = v_meas - self.v
+        p_vv = H_VEL @ self.cov @ H_VEL.T
+        s = p_vv + r_vel
+        nis = float(res @ np.linalg.solve(s, res))
+        if not np.isfinite(nis) or nis > hard_nis:
+            return False, nis, 0.
+        weight = 1. if nis <= huber_nis else math.sqrt(huber_nis / nis)
+        r_eff = r_vel / weight
+        pre_pos_diag = np.diag(self.cov[:2, :2]).copy()
+        gain = np.linalg.solve(p_vv + r_eff, H_VEL @ self.cov).T
+        self._apply(gain @ res, gain, r_eff, t, h_mat=H_VEL, update_visual_time=False)
+        dt_vo = max(t - (self.last_vo if self.last_vo is not None else self.last), 0.1)
+        drift_var = (max(1.5, 0.15 * float(np.linalg.norm(v_meas[:2]))) ** 2) * min(dt_vo, 5.0)
+        for ax in (0, 1):
+            self.cov[ax, ax] = max(float(self.cov[ax, ax]), float(pre_pos_diag[ax])) + drift_var
+        self.cov = .5 * (self.cov + self.cov.T)
+        self.last_vo = t
+        return True, nis, weight
+
+    def inflate_for_reacquisition(self, coast_s: float, *, min_pos_std: float = 12.0,
+                                  drift_rate_mps: float = 4.0, min_vel_std: float = 5.0) -> None:
+        """Widen position/velocity variance before fusing a strong post-outage map fix."""
+        pos_var = max(min_pos_std, drift_rate_mps * math.sqrt(max(coast_s, 1.0))) ** 2
+        for ax in (0, 1):
+            self.cov[ax, ax] = max(float(self.cov[ax, ax]), pos_var)
+        self.cov[2, 2] = max(float(self.cov[2, 2]), pos_var * 0.5)
+        for ax in (3, 4):
+            self.cov[ax, ax] = max(float(self.cov[ax, ax]), min_vel_std ** 2)
+        self.cov = .5 * (self.cov + self.cov.T)
+
     @property
     def pose_cov_6x6(self):
         return (H_POSE @ self.cov @ H_POSE.T).copy()
@@ -179,7 +249,8 @@ class Filter:
 class RobustFilter(Filter):
     def clone(self):
         c = RobustFilter.__new__(RobustFilter)
-        c.t, c.last, c.p, c.v, c.r = self.t, self.last, self.p.copy(), self.v.copy(), self.r.copy()
+        c.t, c.last, c.last_vo = self.t, self.last, self.last_vo
+        c.p, c.v, c.r = self.p.copy(), self.v.copy(), self.r.copy()
         c.ba, c.bg, c.cov = self.ba.copy(), self.bg.copy(), self.cov.copy()
         return c
 
@@ -194,6 +265,50 @@ class RobustFilter(Filter):
         gain = np.linalg.solve(H_POSE @ self.cov @ H_POSE.T + r_eff, H_POSE @ self.cov).T
         self._apply(gain @ res, gain, r_eff, fix.t)
         return True, nis, weight
+
+
+    def correct_information(self, fix, info_body_6x6, *, huber_nis=HUBER_NIS,
+                            hard_nis=HARD_NIS, min_dof=1.0):
+        """Woodbury-Cholesky information-matrix update safe for rank-deficient poses.
+
+        Computes A = (I + Lambda P_pp)^-1 Lambda via L L^T = P_pp and S = I + L^T Lambda L,
+        so unobserved directions (e.g. along a single-sided shoreline) keep the IMU prior
+        without inverting Lambda or introducing singular covariance updates.
+        Returns (accepted, nis, weight, dof_eff).
+        """
+        info = np.asarray(info_body_6x6, dtype=float)
+        if info.shape != (6, 6) or not np.isfinite(info).all():
+            return False, float("inf"), 0., 0.
+        info = .5 * (info + info.T)
+        p_pp = .5 * (H_POSE @ self.cov @ H_POSE.T + (H_POSE @ self.cov @ H_POSE.T).T)
+        chol = np.linalg.cholesky(p_pp)
+        a_core = .5 * (chol.T @ info @ chol + (chol.T @ info @ chol).T)
+        s = np.eye(6) + a_core
+        dof_eff = float(np.trace(np.linalg.solve(s, a_core)))
+        u = np.linalg.solve(s, chol.T @ info)
+        a_mat = .5 * (np.linalg.solve(chol.T, u) + np.linalg.solve(chol.T, u).T)
+        res = np.r_[fix.p - self.p, log_so3(self.r.T @ fix.r)]
+        nis = float(res @ (a_mat @ res))
+        if not np.isfinite(nis) or nis < 0 or nis > hard_nis or dof_eff < min_dof:
+            return False, nis, 0., dof_eff
+        weight = 1. if nis <= huber_nis else math.sqrt(huber_nis / nis)
+        if weight < 1.:
+            info_eff = weight * info
+            a_core_w = weight * a_core
+            s_w = np.eye(6) + a_core_w
+            u_w = np.linalg.solve(s_w, chol.T @ info_eff)
+            a_mat = .5 * (np.linalg.solve(chol.T, u_w) + np.linalg.solve(chol.T, u_w).T)
+        p_ht = self.cov @ H_POSE.T
+        dx = p_ht @ (a_mat @ res)
+        self.p += dx[:3]; self.v += dx[3:6]; self.r = self.r @ exp(dx[6:9])
+        self.ba += dx[9:12]; self.bg += dx[12:15]
+        cov_post = self.cov - p_ht @ a_mat @ p_ht.T
+        reset = np.eye(15)
+        reset[6:9, 6:9] -= .5 * skew(dx[6:9])
+        cov_post = reset @ cov_post @ reset.T
+        self.cov = .5 * (cov_post + cov_post.T)
+        self.last = fix.t
+        return True, nis, weight, dof_eff
 
 
 @dataclass
@@ -223,7 +338,7 @@ def navigation_health(fusion_status, age_s, state):
     return {"status": status, "visual_age_s": age_s, "horizontal_sigma_m": sigma}
 
 
-def to_guide_output(frame_id, timestamp_us, fusion_status, age_s, state, *, latency_ms=None, source="vision_imu"):
+def to_guide_output(frame_id, timestamp_us, fusion_status, age_s, state, *, latency_ms=None, source="vision_imu", vo_age_s=None):
     info = navigation_health(fusion_status, age_s, state)
     cov6 = state.pose_cov_6x6 if state is not None else None
     return GuideOutput(
@@ -231,4 +346,79 @@ def to_guide_output(frame_id, timestamp_us, fusion_status, age_s, state, *, late
         position_m=None if state is None else state.p.copy(),
         rotation_world_body=None if state is None else state.r.copy(),
         cov_3x3=None if cov6 is None else cov6[:3, :3].copy(), cov_6x6=cov6,
-        visual_age_s=age_s, latency_ms=latency_ms, source=source)
+        visual_age_s=age_s, vo_age_s=vo_age_s, latency_ms=latency_ms, source=source)
+
+
+class DelayedStateBuffer:
+    """Ring buffer of timestamped ESKF snapshots for asynchronous delayed map fixes.
+
+    Lets high-rate IMU + KLT/VO run unblocked while slow map matching returns fixes
+    for historical frame time t_k; updates at t_k and re-propagates forward to now.
+    """
+
+    def __init__(self, max_horizon_s: float = 10.0, max_snapshots: int = 200):
+        self.max_horizon_s = float(max_horizon_s)
+        self.max_snapshots = int(max_snapshots)
+        self._items: list[tuple[float, RobustFilter]] = []
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+    def record(self, state: RobustFilter) -> None:
+        t = float(state.t)
+        self._items.append((t, state.clone()))
+        cutoff = t - self.max_horizon_s
+        self._items = [(ts, s) for ts, s in self._items if ts >= cutoff][-self.max_snapshots:]
+
+    def apply_delayed_fix(self, fix: Fix, imu: IMU, noise: np.ndarray, *,
+                          r_pose=None, info_body=None, current_t: float | None = None):
+        """Insert a historical map fix at fix.t and re-propagate to current_t.
+
+        Returns (accepted, updated_state, nis, weight).
+        """
+        candidates = [(ts, s) for ts, s in self._items if ts <= fix.t]
+        if not candidates:
+            return False, None, float("inf"), 0.0
+        _, snap = candidates[-1]
+        state = snap.clone()
+        if fix.t > state.t:
+            state.predict(imu, fix.t, noise)
+        if info_body is not None:
+            ok, nis, weight, _ = state.correct_information(fix, info_body)
+        else:
+            r_mat = BASE_R_POSE if r_pose is None else r_pose
+            ok, nis, weight = state.robust_correct(fix, r_mat)
+        if not ok:
+            return False, None, nis, 0.0
+        target_t = self._items[-1][0] if current_t is None else float(current_t)
+        if target_t > state.t:
+            state.predict(imu, target_t, noise)
+        return True, state, nis, weight
+
+
+class HeadingBiasEstimator:
+    """Online circular EMA estimator for GNSS-free heading/magnetometer yaw bias."""
+
+    def __init__(self, alpha: float = 0.2, max_step_deg: float = 25.0):
+        self.alpha = float(alpha)
+        self.max_step_rad = math.radians(max_step_deg)
+        self.bias_rad = 0.0
+        self.updates = 0
+
+    def observe(self, r_pred: np.ndarray, r_fix: np.ndarray) -> bool:
+        delta = log_so3(np.asarray(r_pred, float).T @ np.asarray(r_fix, float))
+        yaw = float(delta[2])
+        if not math.isfinite(yaw) or abs(yaw) > self.max_step_rad:
+            return False
+        if self.updates == 0:
+            self.bias_rad = yaw
+        else:
+            s = (1.0 - self.alpha) * math.sin(self.bias_rad) + self.alpha * math.sin(yaw)
+            c = (1.0 - self.alpha) * math.cos(self.bias_rad) + self.alpha * math.cos(yaw)
+            self.bias_rad = math.atan2(s, c)
+        self.updates += 1
+        return True
+
+    @property
+    def bias_deg(self) -> float:
+        return math.degrees(self.bias_rad)
