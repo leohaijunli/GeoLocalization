@@ -16,7 +16,7 @@ import numpy as np
 from . import RESULTS_DIR, ltc_forest_vision as vision
 from .ltc_forest_cases import CASES, MAP_CRS
 from .ltc_forest_summary import case_files
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 
 
 DEMO = ("forest02", "suburb01", "urban01", "random-water01")

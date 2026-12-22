@@ -13,7 +13,7 @@ from pyproj import Transformer
 
 from .ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
 from .ltc_forest_inputs import Ranges, csv_window
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 
 
 BRANCHES = ("natural", "controlled_blackout")

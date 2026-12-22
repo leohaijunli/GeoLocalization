@@ -22,7 +22,7 @@ from .ltc_forest_inputs import Ranges, csv_window
 from .ltc_forest_score import error_stats, immutable_json, parse_reference, summarize, timeline
 from .ltc_forest_summary import case_files
 from .ltc_pnp_compare import load_run
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 
 
 SIZE = (1920, 1080)

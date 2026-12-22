@@ -28,7 +28,7 @@ from .ltc_forest_fusion import (
     body_fix, exp, imu_noise, load_imu, output_position, skew,
 )
 from .ltc_forest_score import immutable_json, timeline
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 from trailfix.core.filter import (
     BASE_R_POSE, HARD_NIS, HUBER_NIS, HULL_CAP, HULL_REF, H_POSE, INIT_WINDOW_S,
     INLIER_CAP, INLIER_REF, LOGDET_NOMINAL, RESIDUAL_CAP, RESIDUAL_REF_PX,

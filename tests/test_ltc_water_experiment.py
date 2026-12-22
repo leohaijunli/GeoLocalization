@@ -13,7 +13,7 @@ from lab.ltc.ltc_forest_cases import CASES, MAP_CRS, RANDOM_WATER
 from lab.ltc.ltc_forest_summary import case_files
 from lab.ltc.ltc_forest_vision import Surface
 from lab.ltc.ltc_pnp_compare import load_run
-from lab.uav_visloc_check import fingerprint, write_json
+from lab.ltc.io_utils import fingerprint, write_json
 
 
 HAS_SCIPY = find_spec("scipy") is not None

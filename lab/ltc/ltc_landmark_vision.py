@@ -25,7 +25,7 @@ from rasterio import Affine
 from . import ltc_forest_vision as vision
 from .ltc_forest_cases import MAP_CRS, WATER, case_for
 from .ltc_forest_score import BRANCHES, compare, immutable_json, parse_reference, timeline
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 
 
 TEXTURE_WINDOW = 9

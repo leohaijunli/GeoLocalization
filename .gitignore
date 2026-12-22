@@ -9,3 +9,6 @@ __pycache__/
 .env.local
 *.blend[0-9]
 local-cases/
+.conda-*/
+lab/ltc/stage11_results_repro/
+*.egg-info/

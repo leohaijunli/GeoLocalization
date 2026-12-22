@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from lab.uav_visloc_check import write_json
+from .io_utils import write_json
 
 from . import RESULTS_DIR
 from .ltc_demo_video import DEFAULT, load_continuous_run

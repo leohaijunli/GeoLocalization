@@ -11,7 +11,7 @@ from xml.etree import ElementTree
 import numpy as np
 
 from .ltc_forest_cases import CASES, FOREST, STEP, TERRAINS
-from lab.uav_visloc_check import write_json
+from .io_utils import write_json
 
 
 CAMPAIGNS = ("2022-02-23-11-45-35", "2022-02-23-15-53-20", "2022-06-10-10-42-22",

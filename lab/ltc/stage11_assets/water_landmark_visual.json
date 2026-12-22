@@ -1,0 +1,3024 @@
+{
+  "schema": "ltc-landmark-visual-v1",
+  "case": "random-water01",
+  "campaign": "2022-02-23-11-45-35",
+  "horizontal_crs": "EPSG:25832",
+  "source_visual": {
+    "file": "ltc-terrain-random-water01-visual.json",
+    "sha256": "ac6a8bcfd1eed3fb77b5ab7faefec60e9d114d8de63cce1a8db3e29a4980e5f9"
+  },
+  "inputs_sha256": "53ac76ee5976a21f441007faf6c889fe79b6bacdff7c0cb8211924ebfb8b579b",
+  "map_sha256": "5482de8bb63b03791b4595ea5ff7bf513a4d659dc77327bb40d1318631fb287d",
+  "code_sha256": "cfd3ec21b148eaa132327f165e73d2fe1d0bc65d85390309f3f8dc1a56165422",
+  "model_sha256": {
+    "raco_aliked_extractor_k512.onnx": "83209276023a54ff4e820cb69900aed4ecc3cc39b072411ff20fe0062e4c2026",
+    "lightglue_matcher_k512.onnx": "4e5348ecffd09e428ae3368a44e5b6c8800a45ae2d2b3a72691a6504dc2138fe"
+  },
+  "method": {
+    "texture_window": 9,
+    "water_texture_max": 6.0,
+    "map_min_component_px": 200,
+    "query_min_component_px": 2000,
+    "map_decimation": 2,
+    "grid_step_px": 12,
+    "agreement_min": 0.8,
+    "map_and_shore_support_min": 0.8,
+    "shore_samples_max": 4000,
+    "shore_median_max_m": 15.0,
+    "inliers_min": 20,
+    "inlier_ratio_min": 0.3,
+    "median_reprojection_px": 4.0,
+    "onnx_threads": 4,
+    "onnxruntime": "1.23.2",
+    "opencv": "4.12.0",
+    "frozen_method": {
+      "reference_windows": 20,
+      "tile_m": 550,
+      "max_stride_m": 275,
+      "query_long_edge_px": 448,
+      "tile_edge_px": 640,
+      "quarter_turns_ccw": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "inliers_min": 20,
+      "inlier_ratio_min": 0.3,
+      "hull_min": 0.1,
+      "ransac_reprojection_px": 8.0,
+      "median_reprojection_px": 4.0,
+      "ambiguous_distance_m": 25.0,
+      "ambiguous_inliers_fraction": 0.72,
+      "onnxruntime": "1.23.2",
+      "opencv": "4.12.0"
+    }
+  },
+  "rows": [
+    {
+      "frame": 75100,
+      "timestamp_us": 1645614652399994,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "source_status": "visual_fix",
+      "recovered": false,
+      "query_water_fraction": 0.7175238636363637,
+      "gate_counts": {
+        "median_reprojection": 3,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 6,
+        "refined_inlier_ratio": 1,
+        "relaxed_geometry": 2,
+        "too_few_matched": 66
+      },
+      "candidates": [
+        {
+          "geometry_ok": true,
+          "centre_inside": true,
+          "cells": 4,
+          "window": 14,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9238313174239948,
+            "iou": 0.8973342145847103,
+            "shore_median_m": 8.478759765625,
+            "shore_within_15m": 0.669,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6891140895717555,
+            "query_water_fraction": 0.7185354691075515
+          },
+          "pose": {
+            "enu_m": [
+              373556.02770066226,
+              5609526.357810958,
+              466.70318785084714
+            ],
+            "r_world_camera": [
+              [
+                0.9817560143216014,
+                0.1828632840565381,
+                0.05211667379468701
+              ],
+              [
+                0.18114376917181077,
+                -0.9827960126942134,
+                0.03604070369159608
+              ],
+              [
+                0.05781058063705724,
+                -0.025942566881739845,
+                -0.9979904408309694
+              ]
+            ],
+            "inliers": 35,
+            "hull_fraction": 0.3681635839587801,
+            "median_px": 3.7581984788471274
+          }
+        },
+        {
+          "geometry_ok": true,
+          "centre_inside": true,
+          "cells": 4,
+          "window": 18,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9189277541680287,
+            "iou": 0.8908810911890881,
+            "shore_median_m": 8.636279106140137,
+            "shore_within_15m": 0.66425,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6863354037267081,
+            "query_water_fraction": 0.7185354691075515
+          },
+          "pose": {
+            "enu_m": [
+              373567.41349282104,
+              5609533.438689742,
+              469.0375471759573
+            ],
+            "r_world_camera": [
+              [
+                0.9825576577785036,
+                0.1836356739530672,
+                0.0292982660344359
+              ],
+              [
+                0.18315107341375617,
+                -0.9829112919759416,
+                0.01846825421023706
+              ],
+              [
+                0.032189026829195694,
+                -0.012780115726699777,
+                -0.9994000876494865
+              ]
+            ],
+            "inliers": 26,
+            "hull_fraction": 0.47287609268398373,
+            "median_px": 3.4700303989546972
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 15,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9260379208891795,
+            "iou": 0.9010496391865296,
+            "shore_median_m": 8.40000057220459,
+            "shore_within_15m": 0.67975,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.7024354364171298,
+            "query_water_fraction": 0.7185354691075515
+          },
+          "pose": {
+            "enu_m": [
+              373538.8873445655,
+              5609526.581096636,
+              453.5258063566995
+            ],
+            "r_world_camera": [
+              [
+                0.9757583701306812,
+                0.19728213356360783,
+                0.09473839188262936
+              ],
+              [
+                0.19552738486891805,
+                -0.980311094485712,
+                0.027553580430633107
+              ],
+              [
+                0.09830892577094846,
+                -0.008361686720761945,
+                -0.9951208154334558
+              ]
+            ],
+            "inliers": 26,
+            "hull_fraction": 0.10618764647924002,
+            "median_px": 3.239431761866822
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": true,
+          "cells": 3,
+          "window": 18,
+          "turns": 2,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.922360248447205,
+            "iou": 0.8953859707080718,
+            "shore_median_m": 8.40000057220459,
+            "shore_within_15m": 0.665,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6881333769205623,
+            "query_water_fraction": 0.7185354691075515
+          },
+          "pose": {
+            "enu_m": [
+              373568.6446269165,
+              5609536.900806161,
+              467.3369834132626
+            ],
+            "r_world_camera": [
+              [
+                0.9830868938942741,
+                0.1813798502445557,
+                0.02532802753019084
+              ],
+              [
+                0.1811876170723862,
+                -0.9834006304286925,
+                0.009708114754195226
+              ],
+              [
+                0.02666845464097784,
+                -0.004954795425931887,
+                -0.9996320540725719
+              ]
+            ],
+            "inliers": 21,
+            "hull_fraction": 0.23837211616739462,
+            "median_px": 3.39267966083248
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373556.02770066226,
+          5609526.357810958,
+          466.70318785084714
+        ],
+        "r_world_camera": [
+          [
+            0.9817560143216014,
+            0.1828632840565381,
+            0.05211667379468701
+          ],
+          [
+            0.18114376917181077,
+            -0.9827960126942134,
+            0.03604070369159608
+          ],
+          [
+            0.05781058063705724,
+            -0.025942566881739845,
+            -0.9979904408309694
+          ]
+        ],
+        "inliers": 35,
+        "hull_fraction": 0.3681635839587801,
+        "median_px": 3.7581984788471274
+      },
+      "landmark": {
+        "agreement": 0.9238313174239948,
+        "iou": 0.8973342145847103,
+        "shore_median_m": 8.478759765625,
+        "shore_within_15m": 0.669,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.6891140895717555,
+        "query_water_fraction": 0.7185354691075515
+      }
+    },
+    {
+      "frame": 75150,
+      "timestamp_us": 1645614653400000,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "source_status": "visual_fix",
+      "recovered": false,
+      "query_water_fraction": 0.7260789772727273,
+      "gate_counts": {
+        "median_reprojection": 2,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 6,
+        "relaxed_geometry": 4,
+        "too_few_matched": 66
+      },
+      "candidates": [
+        {
+          "geometry_ok": true,
+          "centre_inside": true,
+          "cells": 4,
+          "window": 18,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9106734226871527,
+            "iou": 0.8817739318550568,
+            "shore_median_m": 5.2362799644470215,
+            "shore_within_15m": 0.77975,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6947531873161163,
+            "query_water_fraction": 0.7270349787512259
+          },
+          "pose": {
+            "enu_m": [
+              373570.16662757617,
+              5609581.125568219,
+              466.9905235481871
+            ],
+            "r_world_camera": [
+              [
+                0.9796303581762678,
+                0.19943605835570655,
+                -0.02344397506774211
+              ],
+              [
+                0.1993671681960298,
+                -0.9799107233874936,
+                -0.005263690311451468
+              ],
+              [
+                -0.02402277221583054,
+                0.0004825119046220818,
+                -0.9997112951234112
+              ]
+            ],
+            "inliers": 33,
+            "hull_fraction": 0.32139676461591893,
+            "median_px": 3.576071257699418
+          }
+        },
+        {
+          "geometry_ok": true,
+          "centre_inside": true,
+          "cells": 4,
+          "window": 14,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9063419418110493,
+            "iou": 0.875987447245969,
+            "shore_median_m": 5.036279201507568,
+            "shore_within_15m": 0.77975,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6897678980058842,
+            "query_water_fraction": 0.7270349787512259
+          },
+          "pose": {
+            "enu_m": [
+              373578.31412264623,
+              5609570.496869013,
+              467.8031169879538
+            ],
+            "r_world_camera": [
+              [
+                0.9791948458306565,
+                0.19951716639681327,
+                -0.03701829563424275
+              ],
+              [
+                0.2002653221175003,
+                -0.9795817166170931,
+                0.017704836251228397
+              ],
+              [
+                -0.032730026823265895,
+                -0.02474996530291108,
+                -0.9991577375778327
+              ]
+            ],
+            "inliers": 27,
+            "hull_fraction": 0.4257534070952681,
+            "median_px": 3.9204234461032774
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 15,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9228506047728016,
+            "iou": 0.8975916684747234,
+            "shore_median_m": 4.478759765625,
+            "shore_within_15m": 0.79075,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.7025171624713958,
+            "query_water_fraction": 0.7270349787512259
+          },
+          "pose": {
+            "enu_m": [
+              373551.7243210123,
+              5609588.5771012595,
+              461.4495694882049
+            ],
+            "r_world_camera": [
+              [
+                0.9786443361305265,
+                0.2050535826028397,
+                0.014432311713030782
+              ],
+              [
+                0.20537134887916134,
+                -0.9783433706080422,
+                -0.025823598642499827
+              ],
+              [
+                0.008824535069650046,
+                0.028236101873940052,
+                -0.9995623292880585
+              ]
+            ],
+            "inliers": 22,
+            "hull_fraction": 0.09091788857466784,
+            "median_px": 3.7364418736941145
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": true,
+          "cells": 2,
+          "window": 18,
+          "turns": 2,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9131252043151357,
+            "iou": 0.8850189291508924,
+            "shore_median_m": 5.1937994956970215,
+            "shore_within_15m": 0.78275,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6972049689440993,
+            "query_water_fraction": 0.7270349787512259
+          },
+          "pose": {
+            "enu_m": [
+              373557.3946782826,
+              5609578.894101214,
+              466.71890173499344
+            ],
+            "r_world_camera": [
+              [
+                0.9795268351841714,
+                0.2012914009270883,
+                0.002991833366291065
+              ],
+              [
+                0.20128656543937828,
+                -0.9795306678612473,
+                0.0018410032367338852
+              ],
+              [
+                0.003301170656046118,
+                -0.0012010962113740964,
+                -0.9999938298010597
+              ]
+            ],
+            "inliers": 26,
+            "hull_fraction": 0.12205532392773205,
+            "median_px": 3.5537473866456732
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": true,
+          "cells": 2,
+          "window": 18,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9114089571755476,
+            "iou": 0.8832902670111973,
+            "shore_median_m": 5.515039920806885,
+            "shore_within_15m": 0.78675,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.7025171624713958,
+            "query_water_fraction": 0.7270349787512259
+          },
+          "pose": {
+            "enu_m": [
+              373542.06936983025,
+              5609559.33082692,
+              465.8386947432362
+            ],
+            "r_world_camera": [
+              [
+                0.9786369006220274,
+                0.20256721778712242,
+                0.03516161285971979
+              ],
+              [
+                0.20069685863030237,
+                -0.9783545261145841,
+                0.05043007205067412
+              ],
+              [
+                0.0446160024749048,
+                -0.04229590416449664,
+                -0.9981084454176645
+              ]
+            ],
+            "inliers": 23,
+            "hull_fraction": 0.14772524259313743,
+            "median_px": 3.4186450226989793
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": true,
+          "cells": 3,
+          "window": 14,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9043805165086629,
+            "iou": 0.8741258741258742,
+            "shore_median_m": 5.115039825439453,
+            "shore_within_15m": 0.781,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6966328865642367,
+            "query_water_fraction": 0.7270349787512259
+          },
+          "pose": {
+            "enu_m": [
+              373560.6466435604,
+              5609552.736379142,
+              467.45408393184135
+            ],
+            "r_world_camera": [
+              [
+                0.9793525440470624,
+                0.2021597441893439,
+                0.00017971601277713082
+              ],
+              [
+                0.2017561871368334,
+                -0.9774529086045762,
+                0.06229167209556221
+              ],
+              [
+                0.012768532435377174,
+                -0.060969248722228926,
+                -0.9980579719082924
+              ]
+            ],
+            "inliers": 33,
+            "hull_fraction": 0.24156616879514412,
+            "median_px": 3.9833816043813552
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373570.16662757617,
+          5609581.125568219,
+          466.9905235481871
+        ],
+        "r_world_camera": [
+          [
+            0.9796303581762678,
+            0.19943605835570655,
+            -0.02344397506774211
+          ],
+          [
+            0.1993671681960298,
+            -0.9799107233874936,
+            -0.005263690311451468
+          ],
+          [
+            -0.02402277221583054,
+            0.0004825119046220818,
+            -0.9997112951234112
+          ]
+        ],
+        "inliers": 33,
+        "hull_fraction": 0.32139676461591893,
+        "median_px": 3.576071257699418
+      },
+      "landmark": {
+        "agreement": 0.9106734226871527,
+        "iou": 0.8817739318550568,
+        "shore_median_m": 5.2362799644470215,
+        "shore_within_15m": 0.77975,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.6947531873161163,
+        "query_water_fraction": 0.7270349787512259
+      }
+    },
+    {
+      "frame": 75200,
+      "timestamp_us": 1645614654400004,
+      "cov_forest": 0.0,
+      "status": "visual_fix",
+      "source_status": "visual_fix",
+      "recovered": false,
+      "query_water_fraction": 0.7107897727272727,
+      "gate_counts": {
+        "median_reprojection": 1,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 17,
+        "relaxed_geometry": 1,
+        "too_few_matched": 60
+      },
+      "candidates": [
+        {
+          "geometry_ok": true,
+          "centre_inside": true,
+          "cells": 4,
+          "window": 14,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9155769859431186,
+            "iou": 0.8870791429820726,
+            "shore_median_m": 5.515039920806885,
+            "shore_within_15m": 0.7385,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6978587773782282,
+            "query_water_fraction": 0.7129780974174567
+          },
+          "pose": {
+            "enu_m": [
+              373537.57053430344,
+              5609613.9331884505,
+              464.43257596679234
+            ],
+            "r_world_camera": [
+              [
+                0.9836072226343108,
+                0.17991609425310673,
+                0.012125617935736976
+              ],
+              [
+                0.17939180933607934,
+                -0.983135766705756,
+                0.03553368777671557
+              ],
+              [
+                0.018314211005227864,
+                -0.0327759554032001,
+                -0.9992949146386484
+              ]
+            ],
+            "inliers": 24,
+            "hull_fraction": 0.3571523340999555,
+            "median_px": 3.862316516832947
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 12,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9324942791762014,
+            "iou": 0.909200835440255,
+            "shore_median_m": 4.075039863586426,
+            "shore_within_15m": 0.72925,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.7064400130761687,
+            "query_water_fraction": 0.7129780974174567
+          },
+          "pose": {
+            "enu_m": [
+              373560.69527669734,
+              5609620.16173847,
+              452.7123930893629
+            ],
+            "r_world_camera": [
+              [
+                0.983983367028672,
+                0.1719767204091887,
+                -0.04691205653366235
+              ],
+              [
+                0.17298132019745716,
+                -0.984756227614687,
+                0.018238284920345224
+              ],
+              [
+                -0.043060379395246935,
+                -0.026061078477120206,
+                -0.9987325086903635
+              ]
+            ],
+            "inliers": 23,
+            "hull_fraction": 0.1071448997669153,
+            "median_px": 3.447883628506918
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373537.57053430344,
+          5609613.9331884505,
+          464.43257596679234
+        ],
+        "r_world_camera": [
+          [
+            0.9836072226343108,
+            0.17991609425310673,
+            0.012125617935736976
+          ],
+          [
+            0.17939180933607934,
+            -0.983135766705756,
+            0.03553368777671557
+          ],
+          [
+            0.018314211005227864,
+            -0.0327759554032001,
+            -0.9992949146386484
+          ]
+        ],
+        "inliers": 24,
+        "hull_fraction": 0.3571523340999555,
+        "median_px": 3.862316516832947
+      },
+      "landmark": {
+        "agreement": 0.9155769859431186,
+        "iou": 0.8870791429820726,
+        "shore_median_m": 5.515039920806885,
+        "shore_within_15m": 0.7385,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.6978587773782282,
+        "query_water_fraction": 0.7129780974174567
+      }
+    },
+    {
+      "frame": 75250,
+      "timestamp_us": 1645614655400012,
+      "cov_forest": 0.0,
+      "status": "landmark_recovery",
+      "source_status": "no_match",
+      "recovered": true,
+      "query_water_fraction": 0.6887420454545454,
+      "gate_counts": {
+        "median_reprojection": 2,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 10,
+        "relaxed_geometry": 7,
+        "too_few_matched": 61
+      },
+      "candidates": [
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 13,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9316770186335404,
+            "iou": 0.905982905982906,
+            "shore_median_m": 4.0,
+            "shore_within_15m": 0.64975,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6964694344557045,
+            "query_water_fraction": 0.6886237332461589
+          },
+          "pose": {
+            "enu_m": [
+              373556.765116968,
+              5609667.173865692,
+              452.04865581775636
+            ],
+            "r_world_camera": [
+              [
+                0.9868949837993479,
+                0.15364108461144602,
+                -0.049322490520090106
+              ],
+              [
+                0.1541848497855212,
+                -0.9880143575915327,
+                0.00739332737048317
+              ],
+              [
+                -0.04759540994993276,
+                -0.014901218487404142,
+                -0.9987555409805187
+              ]
+            ],
+            "inliers": 30,
+            "hull_fraction": 0.1215372828413602,
+            "median_px": 2.577398965887106
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 2,
+          "window": 8,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9271003595946388,
+            "iou": 0.8995834740515591,
+            "shore_median_m": 4.315040111541748,
+            "shore_within_15m": 0.651,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6904217064400131,
+            "query_water_fraction": 0.6886237332461589
+          },
+          "pose": {
+            "enu_m": [
+              373553.2553576584,
+              5609668.786174237,
+              456.43911691594946
+            ],
+            "r_world_camera": [
+              [
+                0.9875190150183258,
+                0.15298896470987197,
+                -0.0374242121391513
+              ],
+              [
+                0.1532023313659369,
+                -0.9881906318008842,
+                0.0028845944274863543
+              ],
+              [
+                -0.03654094472336923,
+                -0.008582068397010053,
+                -0.99929530543316
+              ]
+            ],
+            "inliers": 23,
+            "hull_fraction": 0.07701322816399851,
+            "median_px": 2.6487142121178726
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 13,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.924812030075188,
+            "iou": 0.8965012937338284,
+            "shore_median_m": 4.478759765625,
+            "shore_within_15m": 0.65125,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6891140895717555,
+            "query_water_fraction": 0.6886237332461589
+          },
+          "pose": {
+            "enu_m": [
+              373543.5632557166,
+              5609663.811362158,
+              457.9843510085165
+            ],
+            "r_world_camera": [
+              [
+                0.9890382769400012,
+                0.1466246981307943,
+                -0.017449488405286942
+              ],
+              [
+                0.1468456359491759,
+                -0.9890850456690862,
+                0.012129783034492756
+              ],
+              [
+                -0.015480502260420893,
+                -0.014559200933952911,
+                -0.9997741663585482
+              ]
+            ],
+            "inliers": 27,
+            "hull_fraction": 0.12388880392667871,
+            "median_px": 3.4102058924401883
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 12,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.922441974501471,
+            "iou": 0.8945672703032996,
+            "shore_median_m": 5.200000286102295,
+            "shore_within_15m": 0.64625,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.705050670153645,
+            "query_water_fraction": 0.6886237332461589
+          },
+          "pose": {
+            "enu_m": [
+              373570.0762997359,
+              5609666.545298261,
+              443.1748374626292
+            ],
+            "r_world_camera": [
+              [
+                0.9847707623113325,
+                0.15228675440286768,
+                -0.08387663637865325
+              ],
+              [
+                0.1535349431854102,
+                -0.9881057988175997,
+                0.00859950952589694
+              ],
+              [
+                -0.08156939939590713,
+                -0.02134654015230094,
+                -0.9964390389309912
+              ]
+            ],
+            "inliers": 29,
+            "hull_fraction": 0.12735275109794128,
+            "median_px": 3.242878293989861
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 2,
+          "window": 12,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.8548545276234063,
+            "iou": 0.804275953273088,
+            "shore_median_m": 7.200000286102295,
+            "shore_within_15m": 0.5995,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6493952271984309,
+            "query_water_fraction": 0.6886237332461589
+          },
+          "pose": {
+            "enu_m": [
+              373480.78727062297,
+              5609659.128297281,
+              491.7091990016622
+            ],
+            "r_world_camera": [
+              [
+                0.9757513851512328,
+                0.16849372480943448,
+                0.1397107693604632
+              ],
+              [
+                0.16558890812160348,
+                -0.9856675277117244,
+                0.03224652418094112
+              ],
+              [
+                0.143141705601635,
+                -0.008330036884637744,
+                -0.9896671473798427
+              ]
+            ],
+            "inliers": 22,
+            "hull_fraction": 0.0849666186153791,
+            "median_px": 3.0897612406483725
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 2,
+          "window": 9,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.8457012095456031,
+            "iou": 0.7921162739484695,
+            "shore_median_m": 7.036279201507568,
+            "shore_within_15m": 0.6095,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6415495259888853,
+            "query_water_fraction": 0.6886237332461589
+          },
+          "pose": {
+            "enu_m": [
+              373466.4883842014,
+              5609658.071791129,
+              495.0067093091539
+            ],
+            "r_world_camera": [
+              [
+                0.97211725672857,
+                0.16107266882390597,
+                0.17042193089055155
+              ],
+              [
+                0.158049863324435,
+                -0.9869365454717418,
+                0.031248934628751918
+              ],
+              [
+                0.1732289810443017,
+                -0.003442465722254748,
+                -0.9848755604420815
+              ]
+            ],
+            "inliers": 21,
+            "hull_fraction": 0.07183250403056647,
+            "median_px": 3.0255299690433803
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 2,
+          "window": 9,
+          "turns": 3,
+          "fusion_eligible": false,
+          "landmark": {
+            "agreement": 0.7898823144818569,
+            "iou": 0.7121907533863204,
+            "shore_median_m": 7.436279296875,
+            "shore_within_15m": 0.60325,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.5613762667538411,
+            "query_water_fraction": 0.6886237332461589
+          },
+          "pose": {
+            "enu_m": [
+              373366.37118256156,
+              5609691.503278854,
+              528.7298675372313
+            ],
+            "r_world_camera": [
+              [
+                0.9105819636341873,
+                0.14330359488271646,
+                0.3876913297944602
+              ],
+              [
+                0.17305765983131918,
+                -0.9839833624344445,
+                -0.04275264700474089
+              ],
+              [
+                0.3753552102713029,
+                0.10602274353125772,
+                -0.9207972871247455
+              ]
+            ],
+            "inliers": 24,
+            "hull_fraction": 0.056102222748025656,
+            "median_px": 3.90775128173523
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373556.765116968,
+          5609667.173865692,
+          452.04865581775636
+        ],
+        "r_world_camera": [
+          [
+            0.9868949837993479,
+            0.15364108461144602,
+            -0.049322490520090106
+          ],
+          [
+            0.1541848497855212,
+            -0.9880143575915327,
+            0.00739332737048317
+          ],
+          [
+            -0.04759540994993276,
+            -0.014901218487404142,
+            -0.9987555409805187
+          ]
+        ],
+        "inliers": 30,
+        "hull_fraction": 0.1215372828413602,
+        "median_px": 2.577398965887106
+      },
+      "landmark": {
+        "agreement": 0.9316770186335404,
+        "iou": 0.905982905982906,
+        "shore_median_m": 4.0,
+        "shore_within_15m": 0.64975,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.6964694344557045,
+        "query_water_fraction": 0.6886237332461589
+      }
+    },
+    {
+      "frame": 75300,
+      "timestamp_us": 1645614656400017,
+      "cov_forest": 0.0,
+      "status": "landmark_recovery",
+      "source_status": "no_match",
+      "recovered": true,
+      "query_water_fraction": 0.6854880681818182,
+      "gate_counts": {
+        "median_reprojection": 2,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 10,
+        "relaxed_geometry": 10,
+        "too_few_matched": 58
+      },
+      "candidates": [
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 13,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9221967963386728,
+            "iou": 0.8925992779783394,
+            "shore_median_m": 4.400000095367432,
+            "shore_within_15m": 0.71425,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6836384439359268,
+            "query_water_fraction": 0.6873978424321674
+          },
+          "pose": {
+            "enu_m": [
+              373546.24435156747,
+              5609711.096424757,
+              456.5599998235859
+            ],
+            "r_world_camera": [
+              [
+                0.9868876880972839,
+                0.15902124250249725,
+                -0.027657467616527154
+              ],
+              [
+                0.15935959546498116,
+                -0.9871649871827601,
+                0.010478903267927336
+              ],
+              [
+                -0.025636115447447344,
+                -0.01474898347083547,
+                -0.9995625328469161
+              ]
+            ],
+            "inliers": 22,
+            "hull_fraction": 0.10728201988662046,
+            "median_px": 2.364496013339724
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 9,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9072409284079764,
+            "iou": 0.872357174988754,
+            "shore_median_m": 5.915040016174316,
+            "shore_within_15m": 0.71675,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6732592350441321,
+            "query_water_fraction": 0.6873978424321674
+          },
+          "pose": {
+            "enu_m": [
+              373526.79470524605,
+              5609709.930640205,
+              466.1996017821433
+            ],
+            "r_world_camera": [
+              [
+                0.9873281296536389,
+                0.15744252557442742,
+                0.01987499774575718
+              ],
+              [
+                0.1572205137575676,
+                -0.9874870716297967,
+                0.012287937899236451
+              ],
+              [
+                0.021560947299564075,
+                -0.009007469386834745,
+                -0.999726958247496
+              ]
+            ],
+            "inliers": 26,
+            "hull_fraction": 0.08725966426941321,
+            "median_px": 3.5338291147808416
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 12,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9055246812683884,
+            "iou": 0.8702726966670408,
+            "shore_median_m": 6.400000095367432,
+            "shore_within_15m": 0.71725,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6746485779666558,
+            "query_water_fraction": 0.6873978424321674
+          },
+          "pose": {
+            "enu_m": [
+              373525.56988271506,
+              5609717.691804981,
+              467.07863637812227
+            ],
+            "r_world_camera": [
+              [
+                0.9842439937398143,
+                0.1753445934892708,
+                0.022760367334080114
+              ],
+              [
+                0.17532962862940019,
+                -0.9845061750002961,
+                0.0026669666220001478
+              ],
+              [
+                0.022875360363860973,
+                0.0013656208729447912,
+                -0.9997373920024472
+              ]
+            ],
+            "inliers": 20,
+            "hull_fraction": 0.07963748679712626,
+            "median_px": 2.9565688199368756
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 12,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.905197777051324,
+            "iou": 0.8697361033127456,
+            "shore_median_m": 6.236279487609863,
+            "shore_within_15m": 0.71775,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6733409610983981,
+            "query_water_fraction": 0.6873978424321674
+          },
+          "pose": {
+            "enu_m": [
+              373523.0034848856,
+              5609705.629373087,
+              467.40659834024336
+            ],
+            "r_world_camera": [
+              [
+                0.9858241239871469,
+                0.16533667297760618,
+                0.02854086778062624
+              ],
+              [
+                0.16460134994687958,
+                -0.98600549194969,
+                0.026449299437127788
+              ],
+              [
+                0.032514491548230606,
+                -0.021376492082333748,
+                -0.9992426399156583
+              ]
+            ],
+            "inliers": 22,
+            "hull_fraction": 0.10122535229471157,
+            "median_px": 3.554057355360536
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 13,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.901111474338019,
+            "iou": 0.8643041381630593,
+            "shore_median_m": 6.478759765625,
+            "shore_within_15m": 0.71625,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6712160836874795,
+            "query_water_fraction": 0.6873978424321674
+          },
+          "pose": {
+            "enu_m": [
+              373524.84201699396,
+              5609708.599324865,
+              468.87970324552026
+            ],
+            "r_world_camera": [
+              [
+                0.98518492345257,
+                0.1696208252378764,
+                0.025287195324429693
+              ],
+              [
+                0.16907929025580062,
+                -0.9853519795170383,
+                0.02221868737006735
+              ],
+              [
+                0.028685540056774,
+                -0.01761397477788201,
+                -0.999433283258155
+              ]
+            ],
+            "inliers": 27,
+            "hull_fraction": 0.09008666345798542,
+            "median_px": 3.8929829087919914
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 8,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.8837855508336058,
+            "iou": 0.8414185346269656,
+            "shore_median_m": 6.400000095367432,
+            "shore_within_15m": 0.65125,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6620627656096764,
+            "query_water_fraction": 0.6873978424321674
+          },
+          "pose": {
+            "enu_m": [
+              373509.64371801756,
+              5609718.136858706,
+              477.4569970798309
+            ],
+            "r_world_camera": [
+              [
+                0.9821616703762291,
+                0.17683870067229115,
+                0.0639259508205472
+              ],
+              [
+                0.1770093263116321,
+                -0.9842045111665096,
+                0.0030296201402320406
+              ],
+              [
+                0.06345196326732022,
+                0.008339912711039819,
+                -0.9979500459509458
+              ]
+            ],
+            "inliers": 27,
+            "hull_fraction": 0.06989561240202377,
+            "median_px": 3.7932765078650683
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 12,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.8805165086629617,
+            "iou": 0.8368121442125237,
+            "shore_median_m": 6.392559051513672,
+            "shore_within_15m": 0.64725,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6574861065707748,
+            "query_water_fraction": 0.6873978424321674
+          },
+          "pose": {
+            "enu_m": [
+              373497.8845615859,
+              5609698.859668951,
+              477.55133028460506
+            ],
+            "r_world_camera": [
+              [
+                0.9828501117566809,
+                0.16166022868006563,
+                0.08872219723941269
+              ],
+              [
+                0.15857537875485794,
+                -0.9865023601632458,
+                0.04082820893817446
+              ],
+              [
+                0.0941249545690924,
+                -0.0260588536865068,
+                -0.9952192869272136
+              ]
+            ],
+            "inliers": 28,
+            "hull_fraction": 0.11783011254695762,
+            "median_px": 3.504273006227664
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 8,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.8376103301732593,
+            "iou": 0.780296329057939,
+            "shore_median_m": 6.400000095367432,
+            "shore_within_15m": 0.645,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6284733573063093,
+            "query_water_fraction": 0.6873978424321674
+          },
+          "pose": {
+            "enu_m": [
+              373461.0700738918,
+              5609693.941039904,
+              496.1586295992441
+            ],
+            "r_world_camera": [
+              [
+                0.9693382619454766,
+                0.17021120593062214,
+                0.1772328392374475
+              ],
+              [
+                0.16298173081658554,
+                -0.985112204374863,
+                0.054689123340278256
+              ],
+              [
+                0.18390293458385495,
+                -0.024126544869530243,
+                -0.9826482689569574
+              ]
+            ],
+            "inliers": 30,
+            "hull_fraction": 0.07672371678780603,
+            "median_px": 3.833267613499273
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 2,
+          "window": 9,
+          "turns": 2,
+          "fusion_eligible": false,
+          "landmark": {
+            "agreement": 0.7951127819548872,
+            "iou": 0.7179660254246822,
+            "shore_median_m": 6.400000095367432,
+            "shore_within_15m": 0.6445,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.5606407322654462,
+            "query_water_fraction": 0.6873978424321674
+          },
+          "pose": {
+            "enu_m": [
+              373352.00612352695,
+              5609756.6277759075,
+              511.5150072120608
+            ],
+            "r_world_camera": [
+              [
+                0.9031012503809585,
+                0.13158215041774401,
+                0.4087716590613771
+              ],
+              [
+                0.18372349383789038,
+                -0.9787717424575623,
+                -0.09083806459070948
+              ],
+              [
+                0.3881414811281411,
+                0.1571369270987232,
+                -0.9081047168524252
+              ]
+            ],
+            "inliers": 23,
+            "hull_fraction": 0.058940835873070155,
+            "median_px": 3.8697618432360197
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 8,
+          "turns": 2,
+          "fusion_eligible": false,
+          "landmark": {
+            "agreement": 0.7873488067996077,
+            "iou": 0.7072457245724573,
+            "shore_median_m": 6.072559356689453,
+            "shore_within_15m": 0.6545,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.5527133050016345,
+            "query_water_fraction": 0.6873978424321674
+          },
+          "pose": {
+            "enu_m": [
+              373344.9911436958,
+              5609733.879618084,
+              516.2368339444532
+            ],
+            "r_world_camera": [
+              [
+                0.8976956967234577,
+                0.1228957586440722,
+                0.4231300847156619
+              ],
+              [
+                0.15780406023790355,
+                -0.9862870622477851,
+                -0.048329177678354845
+              ],
+              [
+                0.4113882772474409,
+                0.11015654020498211,
+                -0.90477910121391
+              ]
+            ],
+            "inliers": 21,
+            "hull_fraction": 0.06775241611525182,
+            "median_px": 3.0381708310348072
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373546.24435156747,
+          5609711.096424757,
+          456.5599998235859
+        ],
+        "r_world_camera": [
+          [
+            0.9868876880972839,
+            0.15902124250249725,
+            -0.027657467616527154
+          ],
+          [
+            0.15935959546498116,
+            -0.9871649871827601,
+            0.010478903267927336
+          ],
+          [
+            -0.025636115447447344,
+            -0.01474898347083547,
+            -0.9995625328469161
+          ]
+        ],
+        "inliers": 22,
+        "hull_fraction": 0.10728201988662046,
+        "median_px": 2.364496013339724
+      },
+      "landmark": {
+        "agreement": 0.9221967963386728,
+        "iou": 0.8925992779783394,
+        "shore_median_m": 4.400000095367432,
+        "shore_within_15m": 0.71425,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.6836384439359268,
+        "query_water_fraction": 0.6873978424321674
+      }
+    },
+    {
+      "frame": 75350,
+      "timestamp_us": 1645614657400008,
+      "cov_forest": 0.0,
+      "status": "landmark_recovery",
+      "source_status": "no_match",
+      "recovered": true,
+      "query_water_fraction": 0.6715477272727273,
+      "gate_counts": {
+        "median_reprojection": 7,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 7,
+        "relaxed_geometry": 9,
+        "too_few_matched": 57
+      },
+      "candidates": [
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 9,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9344557044785877,
+            "iou": 0.9076675109371403,
+            "shore_median_m": 3.200000047683716,
+            "shore_within_15m": 0.782,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.680614579928081,
+            "query_water_fraction": 0.6735861392611965
+          },
+          "pose": {
+            "enu_m": [
+              373546.2762473601,
+              5609756.112033625,
+              449.24489029513575
+            ],
+            "r_world_camera": [
+              [
+                0.9776978826152309,
+                0.19091762674256355,
+                -0.0875060576684853
+              ],
+              [
+                0.1930021438151319,
+                -0.9810689263980712,
+                0.01593531107004157
+              ],
+              [
+                -0.08280714227925173,
+                -0.03246877661882293,
+                -0.9960365232924044
+              ]
+            ],
+            "inliers": 40,
+            "hull_fraction": 0.14882825449485482,
+            "median_px": 3.8220484092128726
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 13,
+          "turns": 2,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9324942791762014,
+            "iou": 0.9047619047619048,
+            "shore_median_m": 3.4362800121307373,
+            "shore_within_15m": 0.7905,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.676528277214776,
+            "query_water_fraction": 0.6735861392611965
+          },
+          "pose": {
+            "enu_m": [
+              373542.8607854332,
+              5609765.7918296745,
+              453.05420116134616
+            ],
+            "r_world_camera": [
+              [
+                0.976299727118701,
+                0.20210148318897783,
+                -0.07741985094771253
+              ],
+              [
+                0.20262098694622402,
+                -0.9792565407858407,
+                -0.001167466096865505
+              ],
+              [
+                -0.07604984205696172,
+                -0.01454708977646494,
+                -0.9969978955354654
+              ]
+            ],
+            "inliers": 37,
+            "hull_fraction": 0.14394728810461432,
+            "median_px": 3.223351886947615
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 12,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9311866623079438,
+            "iou": 0.9037824248657297,
+            "shore_median_m": 3.7575199604034424,
+            "shore_within_15m": 0.7885,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6879699248120301,
+            "query_water_fraction": 0.6735861392611965
+          },
+          "pose": {
+            "enu_m": [
+              373563.5873561525,
+              5609773.428098223,
+              442.4655778486988
+            ],
+            "r_world_camera": [
+              [
+                0.9711843193375352,
+                0.20143271958277884,
+                -0.12738083589917798
+              ],
+              [
+                0.20046093048522276,
+                -0.9794864071311514,
+                -0.020537614133756446
+              ],
+              [
+                -0.12890474476095293,
+                -0.005589072087025486,
+                -0.9916412300077683
+              ]
+            ],
+            "inliers": 34,
+            "hull_fraction": 0.12442141594279982,
+            "median_px": 3.779437647481043
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 13,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9301242236024845,
+            "iou": 0.9014409221902018,
+            "shore_median_m": 3.6000001430511475,
+            "shore_within_15m": 0.78725,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6744851258581236,
+            "query_water_fraction": 0.6735861392611965
+          },
+          "pose": {
+            "enu_m": [
+              373541.21381634433,
+              5609753.508627382,
+              453.4736279417088
+            ],
+            "r_world_camera": [
+              [
+                0.9788680423516143,
+                0.19068602821283784,
+                -0.07386605652890814
+              ],
+              [
+                0.1928412333456471,
+                -0.9809563856337951,
+                0.0231695534270907
+              ],
+              [
+                -0.06804126971514225,
+                -0.03692435684875133,
+                -0.9969989857000143
+              ]
+            ],
+            "inliers": 37,
+            "hull_fraction": 0.142903536522817,
+            "median_px": 3.4944027861729166
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 9,
+          "turns": 2,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9238313174239948,
+            "iou": 0.8928858751867601,
+            "shore_median_m": 4.400000095367432,
+            "shore_within_15m": 0.79325,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.672441974501471,
+            "query_water_fraction": 0.6735861392611965
+          },
+          "pose": {
+            "enu_m": [
+              373534.53290919296,
+              5609764.601043396,
+              457.9897672696617
+            ],
+            "r_world_camera": [
+              [
+                0.9767526643305465,
+                0.20632522869940842,
+                -0.058173299075408885
+              ],
+              [
+                0.2068574868442001,
+                -0.9783658012086016,
+                0.0032154567253631743
+              ],
+              [
+                -0.05625133651462641,
+                -0.015174288371713158,
+                -0.9983013213017051
+              ]
+            ],
+            "inliers": 39,
+            "hull_fraction": 0.13964659607143692,
+            "median_px": 3.965666421165045
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 12,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9191729323308271,
+            "iou": 0.8864914495581315,
+            "shore_median_m": 5.036279201507568,
+            "shore_within_15m": 0.79025,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6697450147106898,
+            "query_water_fraction": 0.6735861392611965
+          },
+          "pose": {
+            "enu_m": [
+              373528.8203342129,
+              5609759.256099919,
+              460.08068092582505
+            ],
+            "r_world_camera": [
+              [
+                0.9797117237114495,
+                0.19548460153415853,
+                -0.0441668312806263
+              ],
+              [
+                0.19612085482041652,
+                -0.9805232838962746,
+                0.010521408735275139
+              ],
+              [
+                -0.04124983305237912,
+                -0.018969984193374652,
+                -0.998968763762338
+              ]
+            ],
+            "inliers": 40,
+            "hull_fraction": 0.13546169778551462,
+            "median_px": 3.8373141562251307
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 8,
+          "turns": 2,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9155769859431186,
+            "iou": 0.8813325674899483,
+            "shore_median_m": 5.515039920806885,
+            "shore_within_15m": 0.79425,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6648414514547237,
+            "query_water_fraction": 0.6735861392611965
+          },
+          "pose": {
+            "enu_m": [
+              373527.1998463934,
+              5609755.481273964,
+              462.3087285006121
+            ],
+            "r_world_camera": [
+              [
+                0.9791175486067749,
+                0.19950942192049387,
+                -0.03904889979511999
+              ],
+              [
+                0.20043447394682762,
+                -0.9794739253992072,
+                0.021374075809889828
+              ],
+              [
+                -0.03398304965593054,
+                -0.028754478399351968,
+                -0.9990086747911971
+              ]
+            ],
+            "inliers": 42,
+            "hull_fraction": 0.13340920626826355,
+            "median_px": 3.649786906581689
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 12,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9062602157567833,
+            "iou": 0.8686741470116784,
+            "shore_median_m": 6.315039157867432,
+            "shore_within_15m": 0.7925,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6602647924158221,
+            "query_water_fraction": 0.6735861392611965
+          },
+          "pose": {
+            "enu_m": [
+              373520.172624372,
+              5609755.604958843,
+              466.64681056610175
+            ],
+            "r_world_camera": [
+              [
+                0.9786997704841123,
+                0.20404215206984286,
+                -0.022661849727080453
+              ],
+              [
+                0.20457337978141424,
+                -0.9785497316770467,
+                0.024293104362946575
+              ],
+              [
+                -0.017218929675067222,
+                -0.02841166685512977,
+                -0.9994479904664164
+              ]
+            ],
+            "inliers": 41,
+            "hull_fraction": 0.12529078532078194,
+            "median_px": 3.3880227279380724
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 12,
+          "turns": 2,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.8972703497875123,
+            "iou": 0.8564249000571102,
+            "shore_median_m": 5.995039463043213,
+            "shore_within_15m": 0.786,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6547074207257274,
+            "query_water_fraction": 0.6735861392611965
+          },
+          "pose": {
+            "enu_m": [
+              373514.36569303216,
+              5609752.218431441,
+              471.16649641342826
+            ],
+            "r_world_camera": [
+              [
+                0.9788421269252464,
+                0.2045391349356414,
+                -0.005642059574375644
+              ],
+              [
+                0.2046142147834809,
+                -0.9783147191981898,
+                0.03214550215359308
+              ],
+              [
+                0.0010553032743629582,
+                -0.032619817288675614,
+                -0.9994672750295792
+              ]
+            ],
+            "inliers": 42,
+            "hull_fraction": 0.12863278916096593,
+            "median_px": 3.7641148311920327
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373546.2762473601,
+          5609756.112033625,
+          449.24489029513575
+        ],
+        "r_world_camera": [
+          [
+            0.9776978826152309,
+            0.19091762674256355,
+            -0.0875060576684853
+          ],
+          [
+            0.1930021438151319,
+            -0.9810689263980712,
+            0.01593531107004157
+          ],
+          [
+            -0.08280714227925173,
+            -0.03246877661882293,
+            -0.9960365232924044
+          ]
+        ],
+        "inliers": 40,
+        "hull_fraction": 0.14882825449485482,
+        "median_px": 3.8220484092128726
+      },
+      "landmark": {
+        "agreement": 0.9344557044785877,
+        "iou": 0.9076675109371403,
+        "shore_median_m": 3.200000047683716,
+        "shore_within_15m": 0.782,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.680614579928081,
+        "query_water_fraction": 0.6735861392611965
+      }
+    },
+    {
+      "frame": 75400,
+      "timestamp_us": 1645614658400028,
+      "cov_forest": 0.0,
+      "status": "landmark_recovery",
+      "source_status": "no_match",
+      "recovered": true,
+      "query_water_fraction": 0.6517403409090909,
+      "gate_counts": {
+        "median_reprojection": 12,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 11,
+        "relaxed_geometry": 3,
+        "too_few_matched": 54
+      },
+      "candidates": [
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 12,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9170480549199085,
+            "iou": 0.8806303657532636,
+            "shore_median_m": 5.9150390625,
+            "shore_within_15m": 0.8025,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6533180778032036,
+            "query_water_fraction": 0.653563255966002
+          },
+          "pose": {
+            "enu_m": [
+              373520.2448828708,
+              5609792.752949854,
+              463.4958723253176
+            ],
+            "r_world_camera": [
+              [
+                0.9861591447176534,
+                0.15456450455687382,
+                -0.05999962683912274
+              ],
+              [
+                0.15667296450495516,
+                -0.9871267250716275,
+                0.032162258045613845
+              ],
+              [
+                -0.054256091666972324,
+                -0.04111742429252746,
+                -0.9976801260607396
+              ]
+            ],
+            "inliers": 40,
+            "hull_fraction": 0.12384280794921408,
+            "median_px": 3.7129219852247757
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 8,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9091206276560968,
+            "iou": 0.8698044725441986,
+            "shore_median_m": 6.0,
+            "shore_within_15m": 0.80575,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6516018306636155,
+            "query_water_fraction": 0.653563255966002
+          },
+          "pose": {
+            "enu_m": [
+              373511.698806032,
+              5609801.962188393,
+              467.2114915230257
+            ],
+            "r_world_camera": [
+              [
+                0.9837389930103674,
+                0.1746165175750012,
+                -0.04203171922403887
+              ],
+              [
+                0.1755174916147573,
+                -0.9842974176578265,
+                0.018767091660614122
+              ],
+              [
+                -0.038094668501153,
+                -0.025839221778404867,
+                -0.9989400036286833
+              ]
+            ],
+            "inliers": 37,
+            "hull_fraction": 0.1380203270112233,
+            "median_px": 3.922133691036581
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 9,
+          "turns": 3,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9089571755475646,
+            "iou": 0.8693101830126702,
+            "shore_median_m": 6.154419422149658,
+            "shore_within_15m": 0.80675,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.648659692710036,
+            "query_water_fraction": 0.653563255966002
+          },
+          "pose": {
+            "enu_m": [
+              373514.9049546975,
+              5609800.958365695,
+              468.0914790774369
+            ],
+            "r_world_camera": [
+              [
+                0.9839437557655387,
+                0.17252798678517667,
+                -0.04570316472477638
+              ],
+              [
+                0.1736572611773216,
+                -0.984560767695168,
+                0.021982956031726546
+              ],
+              [
+                -0.04120486779978372,
+                -0.02956667873392636,
+                -0.9987131572069365
+              ]
+            ],
+            "inliers": 46,
+            "hull_fraction": 0.1454495869523429,
+            "median_px": 3.844192586337421
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373520.2448828708,
+          5609792.752949854,
+          463.4958723253176
+        ],
+        "r_world_camera": [
+          [
+            0.9861591447176534,
+            0.15456450455687382,
+            -0.05999962683912274
+          ],
+          [
+            0.15667296450495516,
+            -0.9871267250716275,
+            0.032162258045613845
+          ],
+          [
+            -0.054256091666972324,
+            -0.04111742429252746,
+            -0.9976801260607396
+          ]
+        ],
+        "inliers": 40,
+        "hull_fraction": 0.12384280794921408,
+        "median_px": 3.7129219852247757
+      },
+      "landmark": {
+        "agreement": 0.9170480549199085,
+        "iou": 0.8806303657532636,
+        "shore_median_m": 5.9150390625,
+        "shore_within_15m": 0.8025,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.6533180778032036,
+        "query_water_fraction": 0.653563255966002
+      }
+    },
+    {
+      "frame": 75450,
+      "timestamp_us": 1645614659400021,
+      "cov_forest": 0.0,
+      "status": "landmark_recovery",
+      "source_status": "no_match",
+      "recovered": true,
+      "query_water_fraction": 0.6371056818181818,
+      "gate_counts": {
+        "median_reprojection": 3,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 16,
+        "refined_inlier_ratio": 2,
+        "relaxed_geometry": 1,
+        "too_few_matched": 58
+      },
+      "candidates": [
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 8,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9081399150049035,
+            "iou": 0.8663972423630096,
+            "shore_median_m": 5.599999904632568,
+            "shore_within_15m": 0.83525,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.644655116050997,
+            "query_water_fraction": 0.6386073880353057
+          },
+          "pose": {
+            "enu_m": [
+              373510.61784347397,
+              5609830.378094322,
+              466.3828015479525
+            ],
+            "r_world_camera": [
+              [
+                0.9945699253031711,
+                0.1040002364307918,
+                -0.0038228922016290833
+              ],
+              [
+                0.10404949478168386,
+                -0.9929607626688087,
+                0.056591752365994445
+              ],
+              [
+                0.0020895736699659867,
+                -0.05668222492560696,
+                -0.9983900836142958
+              ]
+            ],
+            "inliers": 33,
+            "hull_fraction": 0.11401685786507017,
+            "median_px": 3.6170930574230495
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373510.61784347397,
+          5609830.378094322,
+          466.3828015479525
+        ],
+        "r_world_camera": [
+          [
+            0.9945699253031711,
+            0.1040002364307918,
+            -0.0038228922016290833
+          ],
+          [
+            0.10404949478168386,
+            -0.9929607626688087,
+            0.056591752365994445
+          ],
+          [
+            0.0020895736699659867,
+            -0.05668222492560696,
+            -0.9983900836142958
+          ]
+        ],
+        "inliers": 33,
+        "hull_fraction": 0.11401685786507017,
+        "median_px": 3.6170930574230495
+      },
+      "landmark": {
+        "agreement": 0.9081399150049035,
+        "iou": 0.8663972423630096,
+        "shore_median_m": 5.599999904632568,
+        "shore_within_15m": 0.83525,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.644655116050997,
+        "query_water_fraction": 0.6386073880353057
+      }
+    },
+    {
+      "frame": 75500,
+      "timestamp_us": 1645614660400020,
+      "cov_forest": 0.0,
+      "status": "no_match",
+      "source_status": "no_match",
+      "recovered": false,
+      "query_water_fraction": 0.6280125,
+      "gate_counts": {
+        "median_reprojection": 1,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 15,
+        "too_few_matched": 64
+      },
+      "candidates": [],
+      "camera_pose": null,
+      "landmark": null
+    },
+    {
+      "frame": 75550,
+      "timestamp_us": 1645614661400021,
+      "cov_forest": 0.0,
+      "status": "landmark_recovery",
+      "source_status": "no_match",
+      "recovered": true,
+      "query_water_fraction": 0.623753409090909,
+      "gate_counts": {
+        "median_reprojection": 2,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 22,
+        "relaxed_geometry": 1,
+        "too_few_matched": 55
+      },
+      "candidates": [
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 2,
+          "window": 9,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.8613926119646943,
+            "iou": 0.7963985594237695,
+            "shore_median_m": 3.278759717941284,
+            "shore_within_15m": 0.87475,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.5969271003595946,
+            "query_water_fraction": 0.6260215756783263
+          },
+          "pose": {
+            "enu_m": [
+              373451.171327825,
+              5609935.293098249,
+              489.97668334808486
+            ],
+            "r_world_camera": [
+              [
+                0.9793074273184268,
+                0.1293381193227786,
+                0.1556554325714704
+              ],
+              [
+                0.12643226095143412,
+                -0.9915666465729834,
+                0.028468733633876836
+              ],
+              [
+                0.15802482776346682,
+                -0.008199774024620984,
+                -0.9874010925233332
+              ]
+            ],
+            "inliers": 21,
+            "hull_fraction": 0.05581087932364133,
+            "median_px": 2.9239437486133175
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373451.171327825,
+          5609935.293098249,
+          489.97668334808486
+        ],
+        "r_world_camera": [
+          [
+            0.9793074273184268,
+            0.1293381193227786,
+            0.1556554325714704
+          ],
+          [
+            0.12643226095143412,
+            -0.9915666465729834,
+            0.028468733633876836
+          ],
+          [
+            0.15802482776346682,
+            -0.008199774024620984,
+            -0.9874010925233332
+          ]
+        ],
+        "inliers": 21,
+        "hull_fraction": 0.05581087932364133,
+        "median_px": 2.9239437486133175
+      },
+      "landmark": {
+        "agreement": 0.8613926119646943,
+        "iou": 0.7963985594237695,
+        "shore_median_m": 3.278759717941284,
+        "shore_within_15m": 0.87475,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.5969271003595946,
+        "query_water_fraction": 0.6260215756783263
+      }
+    },
+    {
+      "frame": 75600,
+      "timestamp_us": 1645614662400020,
+      "cov_forest": 0.0,
+      "status": "landmark_recovery",
+      "source_status": "no_match",
+      "recovered": true,
+      "query_water_fraction": 0.6227261363636364,
+      "gate_counts": {
+        "median_reprojection": 8,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 18,
+        "relaxed_geometry": 2,
+        "too_few_matched": 52
+      },
+      "candidates": [
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 9,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9391958156260216,
+            "iou": 0.908306630515159,
+            "shore_median_m": 2.799999952316284,
+            "shore_within_15m": 0.916,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6408139915004903,
+            "query_water_fraction": 0.6246322327558026
+          },
+          "pose": {
+            "enu_m": [
+              373528.77333516494,
+              5609972.47229251,
+              459.3303344457708
+            ],
+            "r_world_camera": [
+              [
+                0.9805240581695327,
+                0.1786949577213354,
+                -0.0814903886094608
+              ],
+              [
+                0.18303337933501648,
+                -0.9818725793084581,
+                0.04924449259927253
+              ],
+              [
+                -0.07121343552978425,
+                -0.06320087093645158,
+                -0.9954568280507796
+              ]
+            ],
+            "inliers": 33,
+            "hull_fraction": 0.10746697218244303,
+            "median_px": 3.592363762259685
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 4,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9130434782608695,
+            "iou": 0.8693035253654342,
+            "shore_median_m": 4.800000190734863,
+            "shore_within_15m": 0.914,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6190748610657077,
+            "query_water_fraction": 0.6246322327558026
+          },
+          "pose": {
+            "enu_m": [
+              373500.0445855987,
+              5609955.891453518,
+              471.87318491590156
+            ],
+            "r_world_camera": [
+              [
+                0.9839575368591892,
+                0.1778839515021893,
+                -0.013596523672000142
+              ],
+              [
+                0.17838993182464244,
+                -0.9801089084630434,
+                0.08696872871889506
+              ],
+              [
+                0.0021442671465829967,
+                -0.08799901902491929,
+                -0.9961182534062187
+              ]
+            ],
+            "inliers": 30,
+            "hull_fraction": 0.10551944132770923,
+            "median_px": 3.7196583490182835
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373528.77333516494,
+          5609972.47229251,
+          459.3303344457708
+        ],
+        "r_world_camera": [
+          [
+            0.9805240581695327,
+            0.1786949577213354,
+            -0.0814903886094608
+          ],
+          [
+            0.18303337933501648,
+            -0.9818725793084581,
+            0.04924449259927253
+          ],
+          [
+            -0.07121343552978425,
+            -0.06320087093645158,
+            -0.9954568280507796
+          ]
+        ],
+        "inliers": 33,
+        "hull_fraction": 0.10746697218244303,
+        "median_px": 3.592363762259685
+      },
+      "landmark": {
+        "agreement": 0.9391958156260216,
+        "iou": 0.908306630515159,
+        "shore_median_m": 2.799999952316284,
+        "shore_within_15m": 0.916,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.6408139915004903,
+        "query_water_fraction": 0.6246322327558026
+      }
+    },
+    {
+      "frame": 75650,
+      "timestamp_us": 1645614663400012,
+      "cov_forest": 0.0,
+      "status": "no_match",
+      "source_status": "no_match",
+      "recovered": false,
+      "query_water_fraction": 0.6188789772727272,
+      "gate_counts": {
+        "median_reprojection": 14,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 11,
+        "too_few_matched": 55
+      },
+      "candidates": [],
+      "camera_pose": null,
+      "landmark": null
+    },
+    {
+      "frame": 75700,
+      "timestamp_us": 1645614664400019,
+      "cov_forest": 2.784090909090909e-05,
+      "status": "landmark_recovery",
+      "source_status": "no_match",
+      "recovered": true,
+      "query_water_fraction": 0.6150681818181818,
+      "gate_counts": {
+        "median_reprojection": 15,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 9,
+        "relaxed_geometry": 3,
+        "too_few_matched": 53
+      },
+      "candidates": [
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 4,
+          "window": 4,
+          "turns": 0,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9246485779666558,
+            "iou": 0.8879980563654033,
+            "shore_median_m": 3.196280002593994,
+            "shore_within_15m": 0.8865,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.653563255966002,
+            "query_water_fraction": 0.6166230794377248
+          },
+          "pose": {
+            "enu_m": [
+              373515.8480117442,
+              5610039.5183085175,
+              464.3080945739204
+            ],
+            "r_world_camera": [
+              [
+                0.9774580273845905,
+                0.16312336874256764,
+                -0.13403943923898365
+              ],
+              [
+                0.17392466248323332,
+                -0.9820348669084535,
+                0.07319652967312988
+              ],
+              [
+                -0.11969133837299278,
+                -0.09485929973477729,
+                -0.988269040682905
+              ]
+            ],
+            "inliers": 57,
+            "hull_fraction": 0.16421563391519367,
+            "median_px": 3.6846662182937235
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 3,
+          "window": 5,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9227688787185355,
+            "iou": 0.886717813473987,
+            "shore_median_m": 3.200000047683716,
+            "shore_within_15m": 0.8865,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6696632886564237,
+            "query_water_fraction": 0.6166230794377248
+          },
+          "pose": {
+            "enu_m": [
+              373526.9670354795,
+              5610034.93004382,
+              452.4587852364522
+            ],
+            "r_world_camera": [
+              [
+                0.9749638460084704,
+                0.1484033779360722,
+                -0.16559570161551682
+              ],
+              [
+                0.16320225646047112,
+                -0.9833770355116372,
+                0.07959038581735059
+              ],
+              [
+                -0.1510315280416065,
+                -0.10462334082558936,
+                -0.9829768227643569
+              ]
+            ],
+            "inliers": 61,
+            "hull_fraction": 0.1262328858278763,
+            "median_px": 3.8894881199286275
+          }
+        },
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 4,
+          "window": 5,
+          "turns": 2,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9099378881987578,
+            "iou": 0.8665213178294574,
+            "shore_median_m": 4.800000190734863,
+            "shore_within_15m": 0.89,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6427754168028768,
+            "query_water_fraction": 0.6166230794377248
+          },
+          "pose": {
+            "enu_m": [
+              373500.3772915562,
+              5610041.889623732,
+              471.7617382643655
+            ],
+            "r_world_camera": [
+              [
+                0.9820478080572769,
+                0.1590968687890735,
+                -0.10134243450505032
+              ],
+              [
+                0.16610033365667273,
+                -0.9839747426117557,
+                0.06484122964033845
+              ],
+              [
+                -0.08940235930354448,
+                -0.08051019962490127,
+                -0.9927362821551947
+              ]
+            ],
+            "inliers": 66,
+            "hull_fraction": 0.17583389137394453,
+            "median_px": 3.673551359039066
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373515.8480117442,
+          5610039.5183085175,
+          464.3080945739204
+        ],
+        "r_world_camera": [
+          [
+            0.9774580273845905,
+            0.16312336874256764,
+            -0.13403943923898365
+          ],
+          [
+            0.17392466248323332,
+            -0.9820348669084535,
+            0.07319652967312988
+          ],
+          [
+            -0.11969133837299278,
+            -0.09485929973477729,
+            -0.988269040682905
+          ]
+        ],
+        "inliers": 57,
+        "hull_fraction": 0.16421563391519367,
+        "median_px": 3.6846662182937235
+      },
+      "landmark": {
+        "agreement": 0.9246485779666558,
+        "iou": 0.8879980563654033,
+        "shore_median_m": 3.196280002593994,
+        "shore_within_15m": 0.8865,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.653563255966002,
+        "query_water_fraction": 0.6166230794377248
+      }
+    },
+    {
+      "frame": 75750,
+      "timestamp_us": 1645614665400012,
+      "cov_forest": 0.0,
+      "status": "landmark_recovery",
+      "source_status": "no_match",
+      "recovered": true,
+      "query_water_fraction": 0.5999068181818182,
+      "gate_counts": {
+        "median_reprojection": 17,
+        "pairs_considered": 80,
+        "ransac_inlier_ratio": 6,
+        "refined_inlier_ratio": 1,
+        "relaxed_geometry": 1,
+        "too_few_matched": 55
+      },
+      "candidates": [
+        {
+          "geometry_ok": false,
+          "centre_inside": false,
+          "cells": 4,
+          "window": 4,
+          "turns": 1,
+          "fusion_eligible": true,
+          "landmark": {
+            "agreement": 0.9181104936253678,
+            "iou": 0.873276843303402,
+            "shore_median_m": 5.200000286102295,
+            "shore_within_15m": 0.8885,
+            "samples": 12236,
+            "map_support": 1.0,
+            "shore_support": 1.0,
+            "map_water_fraction": 0.6086956521739131,
+            "query_water_fraction": 0.6018306636155606
+          },
+          "pose": {
+            "enu_m": [
+              373493.82362120936,
+              5610079.56907208,
+              478.045257246932
+            ],
+            "r_world_camera": [
+              [
+                0.9898735548676156,
+                0.1323033175793151,
+                -0.05144101020836015
+              ],
+              [
+                0.13601104070170164,
+                -0.9877191920231614,
+                0.07688819490892727
+              ],
+              [
+                -0.04063670977072061,
+                -0.08310613615503985,
+                -0.9957118197311862
+              ]
+            ],
+            "inliers": 61,
+            "hull_fraction": 0.1723410763693218,
+            "median_px": 3.538913811214382
+          }
+        }
+      ],
+      "camera_pose": {
+        "enu_m": [
+          373493.82362120936,
+          5610079.56907208,
+          478.045257246932
+        ],
+        "r_world_camera": [
+          [
+            0.9898735548676156,
+            0.1323033175793151,
+            -0.05144101020836015
+          ],
+          [
+            0.13601104070170164,
+            -0.9877191920231614,
+            0.07688819490892727
+          ],
+          [
+            -0.04063670977072061,
+            -0.08310613615503985,
+            -0.9957118197311862
+          ]
+        ],
+        "inliers": 61,
+        "hull_fraction": 0.1723410763693218,
+        "median_px": 3.538913811214382
+      },
+      "landmark": {
+        "agreement": 0.9181104936253678,
+        "iou": 0.873276843303402,
+        "shore_median_m": 5.200000286102295,
+        "shore_within_15m": 0.8885,
+        "samples": 12236,
+        "map_support": 1.0,
+        "shore_support": 1.0,
+        "map_water_fraction": 0.6086956521739131,
+        "query_water_fraction": 0.6018306636155606
+      }
+    }
+  ]
+}

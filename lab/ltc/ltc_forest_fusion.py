@@ -11,7 +11,7 @@ import numpy as np
 import scipy
 from .ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
 from .ltc_forest_inputs import IMU_AXES
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 from trailfix.core.filter import (
     ANGLE_STD, GRAVITY, H_POSE, INIT_DISTANCE_S, MAX_COAST_S, MAX_NIS,
     POSITION_STD, R_POSE, Filter, Fix, IMU, exp, skew,

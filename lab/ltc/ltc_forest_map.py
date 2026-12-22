@@ -13,7 +13,7 @@ from rasterio.windows import Window, from_bounds
 
 from .ltc_forest_cases import CASES, MAP_CRS, ORIGINAL
 from .ltc_forest_inputs import fetch_file
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 
 
 NRW = "https://www.opengeodata.nrw.de/produkte/geobasis/"

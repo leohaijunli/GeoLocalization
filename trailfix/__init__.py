@@ -1,1 +1,1 @@
-"""TrailFix: offline estimation of a hiker's visible ground point."""
+"""Stage 11 LTC geolocalization core package."""

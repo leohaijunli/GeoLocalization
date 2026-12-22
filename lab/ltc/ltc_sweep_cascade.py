@@ -20,7 +20,7 @@ import cv2
 import numpy as np
 
 from .ltc_forest_cases import MAP_CRS, case_for
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 from trailfix.core.map_store import MapStore
 from trailfix.core.matcher import (
     MIN_INLIERS, QUERY_MODEL_PX, RaCoAlikedLightGlueMatcher, TILE_MODEL_PX, solve_pose,

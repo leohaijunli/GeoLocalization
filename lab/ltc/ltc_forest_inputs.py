@@ -12,7 +12,7 @@ from zipfile import ZipFile, ZIP_STORED
 import zlib
 
 from .ltc_forest_cases import CASES, FOREST, MAP_CRS, ORIGINAL
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 
 
 FOREST_CODES = FOREST.codes

@@ -7,7 +7,7 @@ from pathlib import Path
 from . import RESULTS_DIR
 from .ltc_forest_cases import CASES, FOREST, ORIGINAL, case_for
 from .ltc_forest_score import METHODS, error_stats, frozen_rows, immutable_json, summarize, timeline
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 
 
 def case_group(case):

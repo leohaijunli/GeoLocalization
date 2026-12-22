@@ -1,4 +1,4 @@
-"""Core localization contracts shared by desktop TrailFix and LTC replay."""
+"""Core contracts for the Stage 11 LTC geolocalization stack."""
 
 from .types import Features, GuideOutput, HealthCode, Pose, PriorHint, Surface, VoMeasurement
 

@@ -11,7 +11,7 @@ import rasterio
 from pyproj import datadir
 from pyproj.transformer import TransformerGroup
 
-from lab.uav_visloc_check import fingerprint, write_json
+from .io_utils import fingerprint, write_json
 
 from . import RESULTS_DIR
 from .ltc_demo_video import DEFAULT

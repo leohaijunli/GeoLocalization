@@ -1,8 +1,0 @@
-{
-  "video": "morice-continuous-30s.mp4",
-  "fps": 24,
-  "duration_s": 30,
-  "rendered_frame_count": 720,
-  "guide_sample_period_s": 1,
-  "camera_motion": "Continuous Blender keyframes; no deliberate blank frames"
-}

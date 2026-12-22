@@ -20,7 +20,7 @@ from lab.ltc.ltc_forest_score import METHODS, compare, score
 from lab.ltc.ltc_forest_summary import case_files, case_group, continuity, controlled_comparison, join_scores
 from lab.ltc.ltc_pnp_compare import compare_case, compare_method, variant_files
 from lab.ltc.ltc_scene_selection import PIXELS, candidates, draw_each, fixed_box
-from lab.uav_visloc_check import fingerprint, write_json
+from lab.ltc.io_utils import fingerprint, write_json
 
 
 HAS_SCIPY = find_spec("scipy") is not None

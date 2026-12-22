@@ -1,0 +1,81 @@
+{
+  "schema": "ltc-stage11-eval-v1",
+  "case": "forest01",
+  "ltc_case": "forest01",
+  "visual_file": "base_visual_cached.json",
+  "visual_branch": "default",
+  "water_fraction_median": 0.0023,
+  "metrics": {
+    "outputs": 13,
+    "median_m": 6.85,
+    "rmse_m": 8.92,
+    "p95_m": 16.1,
+    "max_m": 18.06,
+    "within_m": {
+      "5": 3,
+      "10": 10,
+      "25": 13
+    }
+  },
+  "timing_ms": {
+    "dsm_vo": {
+      "calls": 9,
+      "valid": 8,
+      "skipped_by_fix": 3,
+      "p50": 583.25,
+      "p95": 755.11
+    },
+    "step_fast": {
+      "calls": 12,
+      "p50": 112.76,
+      "p95": 174.88
+    },
+    "apply_delayed_fix": {
+      "calls": 3,
+      "p50": 249.91,
+      "p95": 370.5
+    },
+    "initialize": {
+      "calls": 1,
+      "p50": 0.32
+    }
+  },
+  "dsm_vo_gate": {
+    "attempts": 9,
+    "valid": 8,
+    "skipped": 0,
+    "skipped_low_texture": 0
+  },
+  "stats": {
+    "fast_steps": 12,
+    "vo_updates": 8,
+    "local_prior_jobs": 0,
+    "global_full_jobs": 0,
+    "delayed_fixes_accepted": 3,
+    "delayed_fixes_rejected": 0,
+    "fixes_out_of_window": 0,
+    "fixes_gate_rejected": 0,
+    "gate_rejected_speed": 0,
+    "gate_rejected_nis": 0,
+    "gate_rejected_heading": 0,
+    "max_fix_lag_s": 0.0
+  },
+  "refit_count": 2,
+  "refit_rejected_count": 0,
+  "errors_m": [
+    null,
+    18.06,
+    7.13,
+    4.41,
+    14.8,
+    6.85,
+    5.88,
+    5.51,
+    5.83,
+    7.19,
+    8.75,
+    10.37,
+    4.63,
+    4.09
+  ]
+}
