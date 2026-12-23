@@ -28,6 +28,12 @@ ROTATIONS = (0, 2, 1, 3)  # Explore all four angles; do not take heading from la
 AMBIG_DISTANCE_M = 25.
 AMBIG_SCORE = .72
 SEED = 43
+# Stage12 Phase 1: retain a small, position-deduplicated candidate set so the
+# online fuser can moment-match multiple plausible hypotheses instead of
+# trusting one winner. 5 m removes near-duplicate tile/rotation solutions
+# while keeping genuinely distinct modes.
+MULTI_CANDIDATE_MAX = 4
+MULTI_CANDIDATE_DEDUP_M = 5.
 
 
 def solve_pose(source, xy, surface, camera, bounds=ORIGINAL.bounds, minimum_inliers=MIN_INLIERS):
@@ -99,6 +105,38 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
     return poses, max_pairs, max_inliers, pairs_evaluated
 
 
+def _pose_dict(pose: Pose) -> dict:
+    out = {
+        "enu_m": pose.easting_northing_height.tolist(),
+        "r_world_camera": pose.r_world_camera.tolist(),
+        "inliers": pose.inliers,
+        "hull_fraction": pose.hull_fraction,
+        "median_px": pose.median_px,
+        "geometry_ok": bool(pose.geometry_ok),
+    }
+    if pose.info_6x6 is not None:
+        out["info_6x6"] = pose.info_6x6.tolist()
+        out["pixel_sigma"] = pose.pixel_sigma
+        out["observability_rank"] = pose.observability_rank
+        out["pos_sigma_range_m"] = [
+            None if not np.isfinite(x) else x for x in pose.pos_sigma_range_m
+        ]
+    return out
+
+
+def _select_candidates(poses: list[Pose]) -> list[Pose]:
+    """Rank by matcher key, then keep position-distinct modes only."""
+    kept: list[Pose] = []
+    for pose in sorted(poses, key=Pose.key, reverse=True):
+        if any(np.linalg.norm((pose.easting_northing_height - q.easting_northing_height)[:2])
+               < MULTI_CANDIDATE_DEDUP_M for q in kept):
+            continue
+        kept.append(pose)
+        if len(kept) >= MULTI_CANDIDATE_MAX:
+            break
+    return kept
+
+
 def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inliers=MIN_INLIERS,
                rotations=ROTATIONS, *, prior: PriorHint | None = None, tile_boxes=None,
                allow_fallback: bool = True, allow_partial_geometry: bool = False, min_pos_rank: int = 2,
@@ -116,7 +154,8 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
                             "active_cell_fraction": round(gate.active_cell_fraction, 3),
                             "edge_density": round(gate.edge_density, 4),
                             "laplacian_var": round(gate.laplacian_var, 1)},
-                "latency_ms": round((perf_counter() - t0) * 1000., 3), "camera_pose": None}
+                "latency_ms": round((perf_counter() - t0) * 1000., 3), "camera_pose": None,
+                "candidates": []}
     query_cache, tried = {}, set()
     if prior is not None and tile_boxes is not None:
         plan_rots, plan_tiles, _ = prior_search_plan(prior, tile_boxes, camera, surface,
@@ -144,25 +183,22 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
               "search_mode": search_mode, "searched_tiles": searched_tiles,
               "searched_rotations": list(plan_rots),
               "query_extractions": len(query_cache), "pairs_evaluated": pairs_eval,
-              "latency_ms": round((perf_counter() - t0) * 1000., 3), "camera_pose": None}
+              "latency_ms": round((perf_counter() - t0) * 1000., 3), "camera_pose": None,
+              "candidates": []}
     if not poses:
         return result
+    candidates = _select_candidates(poses)
+    result["candidates"] = [_pose_dict(p) for p in candidates]
     best = max(poses, key=Pose.key)
     if any(p.geometry_ok == best.geometry_ok and p.inliers >= AMBIG_SCORE * best.inliers and
            np.linalg.norm((p.easting_northing_height - best.easting_northing_height)[:2]) > AMBIG_DISTANCE_M
            for p in poses):
+        # Ambiguous frames keep their candidate set for the online fuser but
+        # deliberately do not expose a single camera_pose.
         result["status"] = "ambiguous"
         return result
     result["status"] = "visual_fix" if best.geometry_ok else "partial_geometry_fix"
-    pose_dict = {"enu_m": best.easting_northing_height.tolist(), "r_world_camera": best.r_world_camera.tolist(),
-                 "inliers": best.inliers, "hull_fraction": best.hull_fraction, "median_px": best.median_px,
-                 "geometry_ok": bool(best.geometry_ok)}
-    if best.info_6x6 is not None:
-        pose_dict["info_6x6"] = best.info_6x6.tolist()
-        pose_dict["pixel_sigma"] = best.pixel_sigma
-        pose_dict["observability_rank"] = best.observability_rank
-        pose_dict["pos_sigma_range_m"] = [None if not np.isfinite(x) else x for x in best.pos_sigma_range_m]
-    result["camera_pose"] = pose_dict
+    result["camera_pose"] = _pose_dict(best)
     return result
 
 

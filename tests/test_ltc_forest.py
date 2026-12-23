@@ -329,10 +329,22 @@ class ForestTests(unittest.TestCase):
         random = [c for c in CASES.values() if case_group(c) == "random-terrain"]
         self.assertEqual(initial, {"suburb", "urban", "water"})
         self.assertCountEqual([c.terrain.name for c in random], initial)
+        # Long validation cases intentionally overlap the short frozen clips,
+        # so the overlap invariant only applies to the original fixed cases.
+        fixed = [c for c in CASES.values() if case_group(c) not in ("random-terrain", "long")]
         for case in random:
             self.assertFalse(any(other.campaign == case.campaign and case.first <= other.last
-                                 and other.first <= case.last for other in CASES.values()
-                                 if case_group(other) != "random-terrain"))
+                                 and other.first <= case.last for other in fixed))
+
+    def test_long_cases_form_their_own_group(self):
+        long_cases = {c.name for c in CASES.values() if case_group(c) == "long"}
+        self.assertEqual(long_cases, {"suburb_long_31s", "forest_long_31s", "water_long_31s"})
+        for case in CASES.values():
+            if case.name not in long_cases:
+                continue
+            self.assertIn("_long", case.name)
+            self.assertNotIn(case.name, {c.name for c in CASES.values()
+                                         if case_group(c) in ("terrain", "forest", "random-terrain")})
 
     def test_fixed_random_cases_match_the_frozen_draw(self):
         frozen = json.loads((RESULTS_DIR / "ltc-terrain-random-selection.json").read_bytes())

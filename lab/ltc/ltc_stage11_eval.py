@@ -61,6 +61,14 @@ CASES_STAGE11 = (
         "water_landmark", "random-water01", "random-water01", "water_landmark_visual.json",
         None, "ins-slice-random-water01.csv",
     ),
+    EvalCase(
+        "forest_long_31s", "forest_long_31s", "forest_long_31s", "forest_long_31s-visual.json",
+        None, "ins-slice-forest_long_31s.csv",
+    ),
+    EvalCase(
+        "water_long_31s", "water_long_31s", "water_long_31s", "water_long_31s-visual.json",
+        "water_long_31s-landmark-visual.json", "ins-slice-water_long_31s.csv",
+    ),
 )
 
 
@@ -68,6 +76,45 @@ def _pct(values: list[float], q: float) -> float | None:
     if not values:
         return None
     return round(float(np.percentile(values, q)), 2)
+
+
+def _stage12_multi_fixes(
+    row: dict, t: float, t_bc: np.ndarray, origin: np.ndarray
+) -> tuple[list, list]:
+    """Build Stage12 pose candidates, ignoring foreign candidate schemas.
+
+    Older landmark replay JSONs also carry a ``candidates`` list, but with
+    nested ``pose`` entries instead of ``enu_m``/``r_world_camera``.  Only
+    Stage12 pose candidates are eligible for multi-fix fusion; malformed or
+    non-finite candidates are skipped instead of poisoning a whole frame.
+    """
+    fixes: list = []
+    qualities: list = []
+    for candidate in row.get("candidates") or []:
+        if not isinstance(candidate, dict):
+            continue
+        if "enu_m" not in candidate or "r_world_camera" not in candidate:
+            continue
+        try:
+            enu = np.asarray(candidate["enu_m"], dtype=float)
+            rot = np.asarray(candidate["r_world_camera"], dtype=float)
+        except (TypeError, ValueError):
+            continue
+        if enu.shape != (3,) or rot.shape != (3, 3):
+            continue
+        if not (np.isfinite(enu).all() and np.isfinite(rot).all()):
+            continue
+        try:
+            fix = body_fix(candidate, t, t_bc, origin)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not (np.isfinite(fix.p).all() and np.isfinite(fix.r).all()):
+            continue
+        fixes.append(fix)
+        qualities.append(dict(candidate))
+    if len(fixes) > 1 or (row.get("status") == "ambiguous" and fixes):
+        return fixes, qualities
+    return [], []
 
 
 def _select_visual_branch(data: Path, assets: Path, spec: EvalCase) -> tuple[Path, str, float]:
@@ -120,10 +167,12 @@ def run_case(spec: EvalCase, cache: Path, assets: Path, ins_dir: Path) -> dict:
         t = (stamp - t0) * 1e-6
         pose = row.get("camera_pose")
         fixes = [(body_fix(pose, t, t_bc, origin), pose)] if pose is not None else []
+        multi_fixes, multi_qualities = _stage12_multi_fixes(row, t, t_bc, origin)
+        has_visual = bool(fixes) or bool(multi_fixes)
         gray = cv2.imdecode(np.frombuffer((data / f"{row['frame']}.png").read_bytes(), np.uint8), cv2.IMREAD_GRAYSCALE)
         est = None
         if loc.state is not None and prev_gray is not None and prev_p_cam is not None:
-            if fixes:
+            if has_visual:
                 skipped_by_fix += 1
             else:
                 pred = loc.state.clone()
@@ -144,11 +193,16 @@ def run_case(spec: EvalCase, cache: Path, assets: Path, ins_dir: Path) -> dict:
                 loc.initialize(fix)
                 init_ms.append((time.perf_counter() - tic) * 1000.0)
                 pos = (loc.state.p[:2] + origin[:2]).tolist()
+            elif multi_fixes:
+                tic = time.perf_counter()
+                loc.initialize(multi_fixes[0])
+                init_ms.append((time.perf_counter() - tic) * 1000.0)
+                pos = (loc.state.p[:2] + origin[:2]).tolist()
         else:
             use_vo = (
                 est is not None and est.valid
                 and est.velocity_world is not None and est.cov_vel is not None
-                and not fixes
+                and not has_visual
             )
             tic = time.perf_counter()
             loc.step_fast(
@@ -157,19 +211,26 @@ def run_case(spec: EvalCase, cache: Path, assets: Path, ins_dir: Path) -> dict:
                 vo_cov=est.cov_vel if use_vo else None,
             )
             step_ms.append((time.perf_counter() - tic) * 1000.0)
-            if fixes:
-                fix, pose_dict = fixes[0]
+            if has_visual:
+                ref_pose = pose if pose is not None else (multi_qualities[0] if multi_qualities else {})
                 coast_s = t - loc.state.last
                 strong = (
                     coast_s >= REACQ_AGE_S
-                    and (pose_dict.get("inliers") or 0) >= REACQ_MIN_INLIERS
-                    and (pose_dict.get("hull_fraction") or 0.0) >= REACQ_MIN_HULL
+                    and (ref_pose.get("inliers") or 0) >= REACQ_MIN_INLIERS
+                    and (ref_pose.get("hull_fraction") or 0.0) >= REACQ_MIN_HULL
                 )
                 tic = time.perf_counter()
-                loc.apply_delayed_fix(
-                    fix, imu, noise, current_t=t, pose_quality=pose_dict,
-                    strong_reacq=strong, single_candidate=True,
-                )
+                if multi_fixes:
+                    loc.apply_multi_fix(
+                        multi_fixes, multi_qualities, imu, noise, current_t=t,
+                        strong_reacq=strong, single_candidate=True,
+                    )
+                else:
+                    fix, pose_dict = fixes[0]
+                    loc.apply_delayed_fix(
+                        fix, imu, noise, current_t=t, pose_quality=pose_dict,
+                        strong_reacq=strong, single_candidate=True,
+                    )
                 fix_ms.append((time.perf_counter() - tic) * 1000.0)
             pos = (loc.state.p[:2] + origin[:2]).tolist()
         positions.append(pos)

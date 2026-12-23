@@ -5,13 +5,20 @@ from itertools import groupby
 from pathlib import Path
 
 from . import RESULTS_DIR
-from .ltc_forest_cases import CASES, FOREST, ORIGINAL, case_for
+from .ltc_forest_cases import CASES, FOREST, LONG_CASE_NAMES, ORIGINAL, case_for
 from .ltc_forest_score import METHODS, error_stats, frozen_rows, immutable_json, summarize, timeline
 from .io_utils import fingerprint, write_json
 
 
 def case_group(case):
-    if case.terrain == FOREST:
+    # Long validation cases intentionally overlap the short frozen clips, so
+    # they form their own group and never enter the terrain/forest summaries.
+    if case.name in LONG_CASE_NAMES:
+        return "long"
+    # Compare by terrain class name rather than object identity: relaxed long
+    # cases such as forest_long_31s use a distinct Terrain instance with a
+    # lower minimum share but still belong to the forest group.
+    if case.terrain.name == FOREST.name:
         return "forest"
     return "random-terrain" if case.name.startswith("random-") else "terrain"
 
