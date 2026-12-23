@@ -1,6 +1,7 @@
 """Pluggable matcher backends (SIFT, RaCo-ALIKED+LightGlue, SE2-LoFTR) & PnP."""
 
 from __future__ import annotations
+from dataclasses import dataclass
 from hashlib import sha256
 import math
 from pathlib import Path
@@ -14,7 +15,14 @@ MIN_INLIER_RATIO = .30
 MIN_HULL_COVERAGE = .10
 MAX_REPROJECT_PX = 8.
 MAX_MEDIAN_PX = 4.
+MIN_GRID_CELLS = 4
 MAX_OBS_POS_SIGMA_M = 50.
+# Stage12 Phase 4 relaxed-acceptance floors. Only used by the explicit
+# adaptive/soft acceptance path; the strict solve_pose path is unchanged.
+SOFT_MIN_INLIER_RATIO = .20
+SOFT_MAX_MEDIAN_PX = 7.
+SOFT_MIN_HULL = .06
+SOFT_MIN_GRID_CELLS = 3
 TILE_MODEL_PX = 640
 QUERY_MODEL_PX = 448
 RACO_ALIKED_MODELS = {
@@ -206,46 +214,154 @@ class Se2LoFtrMatcher:
         return q_xy.astype(np.float32), np.column_stack((ex, ny)).astype(np.float32)
 
 
-def solve_pose(source, xy, surface: Surface, camera: dict, bounds, minimum_inliers=MIN_INLIERS):
+@dataclass
+class PnpAttempt:
+    """Single-pass PnP result, including diagnostics for rejected near-misses."""
+
+    pose: Pose | None
+    count: int
+    total: int = 0
+    raw_inliers: int = 0
+    median_px: float = float("inf")
+    hull_fraction: float = 0.0
+    grid_cells: int = 0
+    centre_in: bool = False
+    physical_ok: bool = False
+    reason: str = "ok"
+
+
+def _solve_pnp_attempt(source, xy, surface: Surface, camera: dict, bounds,
+                       minimum_inliers: int = MIN_INLIERS, *,
+                       min_inlier_ratio: float = MIN_INLIER_RATIO,
+                       max_median_px: float = MAX_MEDIAN_PX,
+                       min_hull: float = MIN_HULL_COVERAGE,
+                       min_cells: int = MIN_GRID_CELLS,
+                       max_reproject_px: float = MAX_REPROJECT_PX,
+                       allow_partial_geometry: bool = False,
+                       enforce_geometry_gate: bool = True,
+                       strict_partial_reference: bool = False,
+                       min_pos_rank: int = 2,
+                       max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M,
+                       compute_info: bool = False) -> PnpAttempt:
     z, good = surface.heights(xy)
     image = np.ascontiguousarray(source[good], dtype=np.float64)
     n = len(image)
     if n < minimum_inliers:
-        return None, 0
+        return PnpAttempt(None, 0, n, reason="too_few_pairs")
     origin = np.array([*bounds[:2], 0.])
     xyz = np.column_stack((xy[good], z)) - origin
     k, dist = np.asarray(camera["K"]), np.asarray(camera["dist"])
     ok, rv, tv, ii = cv2.solvePnPRansac(xyz, image, k, dist, iterationsCount=2500,
-                                        reprojectionError=MAX_REPROJECT_PX, confidence=.999,
+                                        reprojectionError=max_reproject_px, confidence=.999,
                                         flags=cv2.SOLVEPNP_AP3P)
     if not ok or ii is None:
-        return None, 0
-    if len(ii) < minimum_inliers or len(ii) / n < MIN_INLIER_RATIO:
-        return None, len(ii)
+        return PnpAttempt(None, 0, n, reason="ransac_failed")
+    raw = len(ii)
+    if raw < minimum_inliers:
+        return PnpAttempt(None, raw, n, raw_inliers=raw, reason="raw_inliers")
+    if raw / n < min_inlier_ratio:
+        return PnpAttempt(None, raw, n, raw_inliers=raw, reason="ratio")
     keep = ii.ravel()
     rv, tv = cv2.solvePnPRefineLM(xyz[keep], image[keep], k, dist, rv, tv)
     proj, _ = cv2.projectPoints(xyz, rv, tv, k, dist)
     residual = np.linalg.norm(proj.reshape((-1, 2)) - image, axis=1)
-    keep = np.flatnonzero(residual <= MAX_REPROJECT_PX)
+    keep = np.flatnonzero(residual <= max_reproject_px)
     count = len(keep)
-    if count < minimum_inliers or count / n < MIN_INLIER_RATIO or np.median(residual[keep]) > MAX_MEDIAN_PX:
-        return None, count
+    if count < minimum_inliers:
+        return PnpAttempt(None, count, n, raw_inliers=raw, reason="inliers")
+    ratio = count / n
     size = np.array([camera["width"], camera["height"]])
     hull = cv2.convexHull(np.float32(image[keep]))
-    fraction = cv2.contourArea(hull) / np.prod(size)
+    fraction = float(cv2.contourArea(hull) / np.prod(size))
     cells = np.clip(np.floor(image[keep] * (3 / size)), 0, 2)
-    if (fraction < MIN_HULL_COVERAGE or len(np.unique(cells, axis=0)) < 4
-            or cv2.pointPolygonTest(hull, k[:2, 2].tolist(), False) < 0):
-        return None, count
+    cells_n = int(len(np.unique(cells, axis=0)))
+    centre_in = bool(cv2.pointPolygonTest(hull, k[:2, 2].tolist(), False) >= 0)
+    geometry_ok = bool(fraction >= min_hull and cells_n >= min_cells and centre_in)
+    strict_geometry_ok = bool(fraction >= MIN_HULL_COVERAGE and cells_n >= MIN_GRID_CELLS
+                              and centre_in)
+    median_px = float(np.median(residual[keep]))
     rcw = cv2.Rodrigues(rv)[0]
     r = rcw.T
     p = origin - r @ tv.ravel()
     depth = (xyz[keep] @ rcw[2]) + tv.ravel()[2]
-    if (not np.isfinite(p).all() or r[2, 2] > -.60 or (depth <= 0).any()
-            or not 65 < p[2] - np.median(z[keep]) < 850
-            or not (bounds[0] <= p[0] <= bounds[2] and bounds[1] <= p[1] <= bounds[3])):
-        return None, count
-    return Pose(p, r, count, float(fraction), float(np.median(residual[keep]))), count
+    physical_ok = bool(
+        np.isfinite(p).all() and r[2, 2] <= -.60 and not (depth <= 0).any()
+        and 65 < p[2] - np.median(z[keep]) < 850
+        and bounds[0] <= p[0] <= bounds[2] and bounds[1] <= p[1] <= bounds[3]
+    )
+    attempt = PnpAttempt(None, count, n, raw, median_px, fraction, cells_n, centre_in,
+                         physical_ok, "ok")
+    if ratio < min_inlier_ratio:
+        attempt.reason = "ratio"
+        return attempt
+    if median_px > max_median_px:
+        attempt.reason = "median"
+        return attempt
+    if not geometry_ok and enforce_geometry_gate:
+        attempt.reason = "geometry"
+        return attempt
+    if not physical_ok:
+        attempt.reason = "physical"
+        return attempt
+    info = sigma_px = pos_rank = sigma_range = None
+    if compute_info or allow_partial_geometry:
+        info, sigma_px, pos_rank, sigma_range = pnp_information_matrix(
+            xyz[keep], image[keep], rv, tv, k, dist,
+            max_obs_pos_sigma_m=max_obs_pos_sigma_m)
+    partial_basis = strict_geometry_ok if strict_partial_reference else geometry_ok
+    if not partial_basis and allow_partial_geometry:
+        if pos_rank is None or pos_rank < min_pos_rank:
+            attempt.reason = "unobservable"
+            return attempt
+    pose = Pose(p, r, count, fraction, median_px,
+                info_6x6=info, pixel_sigma=sigma_px, geometry_ok=geometry_ok,
+                observability_rank=pos_rank, pos_sigma_range_m=sigma_range)
+    attempt.pose = pose
+    return attempt
+
+
+def solve_pose(source, xy, surface: Surface, camera: dict, bounds, minimum_inliers=MIN_INLIERS, *,
+               min_inlier_ratio: float = MIN_INLIER_RATIO,
+               max_median_px: float = MAX_MEDIAN_PX,
+               min_hull: float = MIN_HULL_COVERAGE,
+               max_reproject_px: float = MAX_REPROJECT_PX,
+               min_cells: int = MIN_GRID_CELLS):
+    attempt = _solve_pnp_attempt(
+        source, xy, surface, camera, bounds, minimum_inliers,
+        min_inlier_ratio=min_inlier_ratio, max_median_px=max_median_px,
+        min_hull=min_hull, min_cells=min_cells, max_reproject_px=max_reproject_px,
+        allow_partial_geometry=False, enforce_geometry_gate=True,
+        compute_info=False)
+    return attempt.pose, attempt.count
+
+
+def solve_pose_relaxed(source, xy, surface: Surface, camera: dict, bounds,
+                       minimum_inliers=MIN_INLIERS, *,
+                       min_inlier_ratio: float = SOFT_MIN_INLIER_RATIO,
+                       max_median_px: float = SOFT_MAX_MEDIAN_PX,
+                       min_hull: float = SOFT_MIN_HULL,
+                       min_cells: int = SOFT_MIN_GRID_CELLS,
+                       max_reproject_px: float = MAX_REPROJECT_PX,
+                       min_pos_rank: int = 2,
+                       max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M):
+    """Return a relaxed-gate Pose plus full PnpAttempt diagnostics.
+
+    The strict ``geometry_ok`` flag is still computed with the Stage11
+    thresholds, so a relaxed pose with sub-threshold hull remains marked as
+    partial geometry and must pass the PnP observability rank check.
+    """
+    attempt = _solve_pnp_attempt(
+        source, xy, surface, camera, bounds, minimum_inliers,
+        min_inlier_ratio=min_inlier_ratio, max_median_px=max_median_px,
+        min_hull=min_hull, min_cells=min_cells, max_reproject_px=max_reproject_px,
+        allow_partial_geometry=True, enforce_geometry_gate=True,
+        strict_partial_reference=True, min_pos_rank=min_pos_rank,
+        max_obs_pos_sigma_m=max_obs_pos_sigma_m, compute_info=True)
+    if attempt.pose is not None:
+        attempt.pose.geometry_ok = bool(
+            attempt.hull_fraction >= MIN_HULL_COVERAGE
+            and attempt.grid_cells >= MIN_GRID_CELLS and attempt.centre_in)
+    return attempt.pose, attempt
 
 
 def tile_bounds(image_shape, affine, tile_meters, stride_meters):
@@ -417,7 +533,12 @@ def solve_pose_info(source, xy, surface: Surface, camera: dict, bounds,
                     minimum_inliers: int = MIN_INLIERS, *,
                     allow_partial_geometry: bool = True,
                     min_pos_rank: int = 2,
-                    max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M):
+                    max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M,
+                    min_inlier_ratio: float = MIN_INLIER_RATIO,
+                    max_median_px: float = MAX_MEDIAN_PX,
+                    min_hull: float = MIN_HULL_COVERAGE,
+                    max_reproject_px: float = MAX_REPROJECT_PX,
+                    min_cells: int = MIN_GRID_CELLS):
     """PnP solver returning Pose with exact 6x6 Jacobian information matrix.
 
     Preserves full-geometry poses identically to solve_pose, and when
@@ -425,47 +546,12 @@ def solve_pose_info(source, xy, surface: Surface, camera: dict, bounds,
     frames (e.g., single-sided shoreline) so the ESKF can fuse only the
     observable subspace without hard-rejecting the whole frame.
     """
-    z, good = surface.heights(xy)
-    image = np.ascontiguousarray(source[good], dtype=np.float64)
-    n = len(image)
-    if n < minimum_inliers:
-        return None, 0
-    origin = np.array([*bounds[:2], 0.])
-    xyz = np.column_stack((xy[good], z)) - origin
-    k, dist = np.asarray(camera["K"]), np.asarray(camera["dist"])
-    ok, rv, tv, ii = cv2.solvePnPRansac(xyz, image, k, dist, iterationsCount=2500,
-                                        reprojectionError=MAX_REPROJECT_PX, confidence=.999,
-                                        flags=cv2.SOLVEPNP_AP3P)
-    if not ok or ii is None:
-        return None, 0
-    if len(ii) < minimum_inliers or len(ii) / n < MIN_INLIER_RATIO:
-        return None, len(ii)
-    keep = ii.ravel()
-    rv, tv = cv2.solvePnPRefineLM(xyz[keep], image[keep], k, dist, rv, tv)
-    proj, _ = cv2.projectPoints(xyz, rv, tv, k, dist)
-    residual = np.linalg.norm(proj.reshape((-1, 2)) - image, axis=1)
-    keep = np.flatnonzero(residual <= MAX_REPROJECT_PX)
-    count = len(keep)
-    if count < minimum_inliers or count / n < MIN_INLIER_RATIO or np.median(residual[keep]) > MAX_MEDIAN_PX:
-        return None, count
-    size = np.array([camera["width"], camera["height"]])
-    hull = cv2.convexHull(np.float32(image[keep]))
-    fraction = float(cv2.contourArea(hull) / np.prod(size))
-    cells = np.clip(np.floor(image[keep] * (3 / size)), 0, 2)
-    geometry_ok = bool(fraction >= MIN_HULL_COVERAGE and len(np.unique(cells, axis=0)) >= 4
-                       and cv2.pointPolygonTest(hull, k[:2, 2].tolist(), False) >= 0)
-    rcw = cv2.Rodrigues(rv)[0]
-    r = rcw.T
-    p = origin - r @ tv.ravel()
-    depth = (xyz[keep] @ rcw[2]) + tv.ravel()[2]
-    if (not np.isfinite(p).all() or r[2, 2] > -.60 or (depth <= 0).any()
-            or not 65 < p[2] - np.median(z[keep]) < 850
-            or not (bounds[0] <= p[0] <= bounds[2] and bounds[1] <= p[1] <= bounds[3])):
-        return None, count
-    info, sigma_px, pos_rank, sigma_range = pnp_information_matrix(
-        xyz[keep], image[keep], rv, tv, k, dist, max_obs_pos_sigma_m=max_obs_pos_sigma_m)
-    if not geometry_ok and (not allow_partial_geometry or pos_rank < min_pos_rank):
-        return None, count
-    return Pose(p, r, count, fraction, float(np.median(residual[keep])),
-                info_6x6=info, pixel_sigma=sigma_px, geometry_ok=geometry_ok,
-                observability_rank=pos_rank, pos_sigma_range_m=sigma_range), count
+    attempt = _solve_pnp_attempt(
+        source, xy, surface, camera, bounds, minimum_inliers,
+        min_inlier_ratio=min_inlier_ratio, max_median_px=max_median_px,
+        min_hull=min_hull, min_cells=min_cells, max_reproject_px=max_reproject_px,
+        allow_partial_geometry=allow_partial_geometry,
+        enforce_geometry_gate=not allow_partial_geometry,
+        min_pos_rank=min_pos_rank, max_obs_pos_sigma_m=max_obs_pos_sigma_m,
+        compute_info=True)
+    return attempt.pose, attempt.count

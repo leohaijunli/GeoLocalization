@@ -1,7 +1,9 @@
 """Recover camera poses in a fixed forest search region without navigation labels."""
 
 from argparse import ArgumentParser
+from dataclasses import asdict, dataclass
 import json
+import math
 from pathlib import Path
 from time import perf_counter
 
@@ -12,10 +14,12 @@ from .ltc_forest_cases import MAP_CRS, ORIGINAL, case_for
 from .io_utils import fingerprint, write_json
 from trailfix.core.map_store import MapStore
 from trailfix.core.matcher import (
-    MAX_MEDIAN_PX, MAX_REPROJECT_PX, MIN_HULL_COVERAGE, MIN_INLIER_RATIO, MIN_INLIERS,
-    QUERY_MODEL_PX, RACO_ALIKED_MODELS as MODELS, RaCoAlikedLightGlueMatcher as Matcher,
-    Se2LoFtrMatcher, TILE_MODEL_PX, extract_reference_tiles, prior_search_plan,
-    solve_pose as _solve_pose, solve_pose_info, source_pixels, tile_bounds,
+    MAX_MEDIAN_PX, MAX_REPROJECT_PX, MIN_GRID_CELLS, MIN_HULL_COVERAGE, MIN_INLIER_RATIO,
+    MIN_INLIERS, QUERY_MODEL_PX, RACO_ALIKED_MODELS as MODELS,
+    RaCoAlikedLightGlueMatcher as Matcher, SOFT_MAX_MEDIAN_PX, SOFT_MIN_GRID_CELLS,
+    SOFT_MIN_HULL, SOFT_MIN_INLIER_RATIO, Se2LoFtrMatcher, TILE_MODEL_PX,
+    extract_reference_tiles, prior_search_plan, solve_pose as _solve_pose,
+    solve_pose_info, solve_pose_relaxed, source_pixels, tile_bounds,
     tile_starts as starts,
 )
 from trailfix.core.pregate import assess_matchability
@@ -34,6 +38,37 @@ SEED = 43
 # while keeping genuinely distinct modes.
 MULTI_CANDIDATE_MAX = 4
 MULTI_CANDIDATE_DEDUP_M = 5.
+
+
+@dataclass(frozen=True)
+class AdaptiveAcceptance:
+    """Stage12 Phase 4 relaxed acceptance gated by prior consistency / consensus."""
+
+    enabled: bool = False
+    use_consensus: bool = True
+    use_prior: bool = True
+    consensus_radius_m: float = 20.0
+    min_consensus_tiles: int = 2
+    require_strict_geometry: bool = True
+    prior_k_sigma: float = 3.0
+    prior_min_radius_m: float = 50.0
+    # The ESKF position covariance is often overconfident after long visual
+    # coasting, so keep a conservative sigma floor for the soft gate.
+    prior_min_sigma_m: float = 40.0
+    prior_max_radius_m: float = 100.0
+    prior_heading_k_sigma: float = 2.0
+    prior_min_heading_deg: float = 10.0
+    prior_search_k_sigma: float = 3.0
+    prior_max_tiles: int = 4
+    # P1: a prior-only local soft fix may skip the expensive global fallback
+    # only when its geometry coverage is strong; low-hull prior-only poses
+    # are known to lock onto a wrong tile when the causal prior has drifted
+    # (e.g. cross-season suburb). Consensus-gated soft fixes are always strong.
+    fallback_skip_min_hull: float = 0.30
+    min_inlier_ratio: float = SOFT_MIN_INLIER_RATIO
+    max_median_px: float = SOFT_MAX_MEDIAN_PX
+    min_hull: float = SOFT_MIN_HULL
+    min_cells: int = SOFT_MIN_GRID_CELLS
 
 
 def solve_pose(source, xy, surface, camera, bounds=ORIGINAL.bounds, minimum_inliers=MIN_INLIERS):
@@ -60,19 +95,79 @@ def _reference_crops(image, affine):
             for v in starts(h, side, stride) for u in starts(w, side, stride)]
 
 
+def _strict_attempt(attempt, allow_partial_geometry: bool, min_pos_rank: int) -> bool:
+    """Exact Stage11 strict-eligibility check on a relaxed PnP attempt.
+
+    ``solve_pose_relaxed`` defers the strict raw-RANSAC ratio gate so the same
+    PnP run can also describe a near-miss.  Re-apply the raw gate here so the
+    strict set under adaptive acceptance is identical to the pre-Phase4 path
+    (which rejects raw ratio < 0.30 before LM refinement).
+    """
+    if attempt.pose is None or not attempt.physical_ok:
+        return False
+    if attempt.total <= 0:
+        return False
+    if (attempt.raw_inliers / attempt.total < MIN_INLIER_RATIO
+            or attempt.count / attempt.total < MIN_INLIER_RATIO):
+        return False
+    if attempt.median_px > MAX_MEDIAN_PX:
+        return False
+    if (attempt.hull_fraction >= MIN_HULL_COVERAGE and attempt.grid_cells >= MIN_GRID_CELLS
+            and attempt.centre_in):
+        return True
+    if allow_partial_geometry:
+        rank = attempt.pose.observability_rank
+        return rank is not None and rank >= min_pos_rank
+    return False
+
+
 def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, rotations,
-                tile_indices, allow_partial_geometry, min_pos_rank, *, query_cache=None, tried=None):
-    poses = []
+                tile_indices, allow_partial_geometry, min_pos_rank, *, query_cache=None, tried=None,
+                adaptive: AdaptiveAcceptance | None = None):
+    poses, soft_records = [], []
     max_pairs = max_inliers = pairs_evaluated = 0
     indices = range(len(refs)) if tile_indices is None else tile_indices
     query_cache = {} if query_cache is None else query_cache
     tried = set() if tried is None else tried
+    adaptive_on = adaptive is not None and adaptive.enabled
 
     def _solve(src, dst):
         if allow_partial_geometry:
             return solve_pose_info(src, dst, surface, camera, bounds, minimum_inliers,
                                    allow_partial_geometry=True, min_pos_rank=min_pos_rank)
         return solve_pose(src, dst, surface, camera, bounds, minimum_inliers)
+
+    def _record(src, dst, turns, i):
+        nonlocal max_pairs, max_inliers, pairs_evaluated
+        pairs_evaluated += 1
+        max_pairs = max(max_pairs, len(src))
+        if adaptive_on:
+            # When partial geometry is explicitly requested, preserve the old
+            # behavior of accepting low-coverage poses by PnP observability;
+            # soft filtering below still applies the configured relaxed floor.
+            hull_floor = 0.0 if allow_partial_geometry else adaptive.min_hull
+            cells_floor = 1 if allow_partial_geometry else adaptive.min_cells
+            pose, attempt = solve_pose_relaxed(
+                src, dst, surface, camera, bounds, minimum_inliers,
+                min_inlier_ratio=adaptive.min_inlier_ratio,
+                max_median_px=adaptive.max_median_px,
+                min_hull=hull_floor, min_cells=cells_floor,
+                min_pos_rank=min_pos_rank)
+            max_inliers = max(max_inliers, attempt.count)
+            if pose is None:
+                return
+            if _strict_attempt(attempt, allow_partial_geometry, min_pos_rank):
+                pose.acceptance_mode = "strict"
+                poses.append(pose)
+            else:
+                pose.acceptance_mode = "soft"
+                soft_records.append({"pose": pose, "turns": turns, "tile": i,
+                                     "attempt": attempt})
+        else:
+            pose, inliers = _solve(src, dst)
+            max_inliers = max(max_inliers, inliers)
+            if pose is not None:
+                poses.append(pose)
 
     for turns in rotations:
         pending = [i for i in indices if (turns, i) not in tried]
@@ -83,12 +178,7 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
                 tried.add((turns, i))
                 crop, crop_affine = refs[i]
                 src, dst = detector.pairs_dense(gray, crop, crop_affine, QUERY_MODEL_PX, TILE_MODEL_PX, turns)
-                pairs_evaluated += 1
-                max_pairs = max(max_pairs, len(src))
-                pose, inliers = _solve(src, dst)
-                max_inliers = max(max_inliers, inliers)
-                if pose is not None:
-                    poses.append(pose)
+                _record(src, dst, turns, i)
         else:
             if turns not in query_cache:
                 query_cache[turns] = detector.features(gray, QUERY_MODEL_PX, turns)
@@ -96,13 +186,8 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
             for i in pending:
                 tried.add((turns, i))
                 src, dst = detector.pairs(query, refs[i])
-                pairs_evaluated += 1
-                max_pairs = max(max_pairs, len(src))
-                pose, inliers = _solve(src, dst)
-                max_inliers = max(max_inliers, inliers)
-                if pose is not None:
-                    poses.append(pose)
-    return poses, max_pairs, max_inliers, pairs_evaluated
+                _record(src, dst, turns, i)
+    return poses, max_pairs, max_inliers, pairs_evaluated, soft_records
 
 
 def _pose_dict(pose: Pose) -> dict:
@@ -113,6 +198,7 @@ def _pose_dict(pose: Pose) -> dict:
         "hull_fraction": pose.hull_fraction,
         "median_px": pose.median_px,
         "geometry_ok": bool(pose.geometry_ok),
+        "acceptance_mode": pose.acceptance_mode,
     }
     if pose.info_6x6 is not None:
         out["info_6x6"] = pose.info_6x6.tolist()
@@ -122,6 +208,111 @@ def _pose_dict(pose: Pose) -> dict:
             None if not np.isfinite(x) else x for x in pose.pos_sigma_range_m
         ]
     return out
+
+
+def _prior_consistent(pose: Pose, prior: PriorHint, adaptive: AdaptiveAcceptance) -> bool:
+    sigma_m = max(float(prior.sigma_m), float(adaptive.prior_min_sigma_m))
+    radius = min(adaptive.prior_max_radius_m,
+                 max(adaptive.prior_min_radius_m, adaptive.prior_k_sigma * sigma_m))
+    d_xy = float(np.linalg.norm((pose.easting_northing_height - prior.position_m)[:2]))
+    if not np.isfinite(d_xy) or d_xy > radius:
+        return False
+    r1, r2 = np.asarray(pose.r_world_camera, float), np.asarray(prior.rotation_world_camera, float)
+    cos_angle = float(np.clip((np.trace(r1.T @ r2) - 1.0) * 0.5, -1.0, 1.0))
+    angle_deg = math.degrees(math.acos(cos_angle))
+    max_angle = max(adaptive.prior_min_heading_deg,
+                    adaptive.prior_heading_k_sigma * prior.heading_sigma_deg)
+    return angle_deg <= max_angle
+
+
+def _accept_soft_records(records: list[dict], prior: PriorHint | None,
+                         adaptive: AdaptiveAcceptance | None) -> tuple[list[Pose], dict]:
+    """Cluster relaxed PnP near-misses and accept only prior- or consensus-gated modes."""
+    summary = {"soft_records_raw": len(records), "soft_records_valid": 0,
+               "soft_clusters": 0, "soft_accepted": 0, "soft_cluster_modes": [],
+               "soft_suppressed_prior_only": 0}
+    if not records or adaptive is None or not adaptive.enabled:
+        return [], summary
+    valid = []
+    for rec in records:
+        attempt, pose = rec["attempt"], rec["pose"]
+        ratio = attempt.count / max(attempt.total, 1)
+        if (attempt.physical_ok and attempt.centre_in
+                and ratio >= adaptive.min_inlier_ratio
+                and attempt.median_px <= adaptive.max_median_px
+                and attempt.hull_fraction >= adaptive.min_hull
+                and attempt.grid_cells >= adaptive.min_cells
+                and (pose.geometry_ok or not adaptive.require_strict_geometry)):
+            valid.append(rec)
+    summary["soft_records_valid"] = len(valid)
+    if not valid:
+        return [], summary
+    clusters: list[list[dict]] = []
+    ordered = sorted(valid, key=lambda r: (
+        bool(r["pose"].geometry_ok), r["pose"].inliers, r["pose"].hull_fraction,
+        -r["pose"].median_px), reverse=True)
+    for rec in ordered:
+        p = rec["pose"].easting_northing_height
+        for cluster in clusters:
+            seed = cluster[0]["pose"].easting_northing_height
+            if np.linalg.norm((p - seed)[:2]) <= adaptive.consensus_radius_m:
+                cluster.append(rec)
+                break
+        else:
+            clusters.append([rec])
+    summary["soft_clusters"] = len(clusters)
+    candidates: list[tuple[str, Pose, dict]] = []
+    for cluster in clusters:
+        eligible = cluster if not adaptive.require_strict_geometry else [
+            r for r in cluster if r["pose"].geometry_ok
+        ]
+        tiles = {r["tile"] for r in eligible}
+        consensus_ok = bool(
+            adaptive.use_consensus and len(tiles) >= adaptive.min_consensus_tiles
+            and bool(eligible)
+        )
+        prior_members = [
+            r for r in eligible
+            if prior is not None and adaptive.use_prior
+            and _prior_consistent(r["pose"], prior, adaptive)
+        ]
+        prior_ok = bool(prior_members)
+        if not (consensus_ok or prior_ok):
+            summary["soft_cluster_modes"].append({
+                "mode": "rejected", "tiles": len(tiles), "members": len(cluster),
+                "best_inliers": max(r["pose"].inliers for r in cluster),
+                "best_median_px": round(min(r["pose"].median_px for r in cluster), 3),
+            })
+            continue
+        pool = prior_members if prior_ok else eligible
+        best = max(pool, key=lambda r: r["pose"].key())
+        mode = ("relaxed_prior_consensus" if prior_ok and consensus_ok
+                else "relaxed_prior" if prior_ok else "relaxed_consensus")
+        entry = {
+            "mode": mode, "tiles": len(tiles), "members": len(cluster),
+            "best_inliers": best["pose"].inliers,
+            "best_median_px": round(best["pose"].median_px, 3),
+            "enu_m": best["pose"].easting_northing_height.tolist(),
+        }
+        candidates.append((mode, best["pose"], entry))
+    # A consensus-supported cluster is stronger evidence than a single-tile
+    # prior-only near-miss; when both exist, suppress the weaker modes so the
+    # frame is not needlessly ambiguous / multimodal in Phase 1 fusion.
+    has_consensus = any(m in ("relaxed_consensus", "relaxed_prior_consensus")
+                        for m, _, _ in candidates)
+    accepted: list[Pose] = []
+    for mode, pose, entry in candidates:
+        is_consensus = mode in ("relaxed_consensus", "relaxed_prior_consensus")
+        if has_consensus and not is_consensus:
+            summary["soft_suppressed_prior_only"] += 1
+            summary["soft_cluster_modes"].append({**entry, "mode": "suppressed_prior_only",
+                                                  "original_mode": mode})
+            continue
+        pose.acceptance_mode = mode
+        accepted.append(pose)
+        summary["soft_cluster_modes"].append(entry)
+    summary["soft_accepted"] = len(accepted)
+    return accepted, summary
 
 
 def _select_candidates(poses: list[Pose]) -> list[Pose]:
@@ -137,11 +328,32 @@ def _select_candidates(poses: list[Pose]) -> list[Pose]:
     return kept
 
 
+def _soft_strong_enough_to_skip_fallback(poses, cfg: AdaptiveAcceptance) -> bool:
+    """Whether locally accepted soft poses may skip the global fallback.
+
+    Consensus-backed soft modes are strong by construction. Prior-only soft
+    modes must additionally have strong hull coverage; otherwise prior drift
+    can trap the local search in a wrong tile and hide the strict global fix.
+    """
+    if not poses:
+        return False
+    min_hull = float(cfg.fallback_skip_min_hull)
+    for pose in poses:
+        mode = str(getattr(pose, "acceptance_mode", "") or "")
+        if mode in ("relaxed_consensus", "relaxed_prior_consensus"):
+            continue
+        if float(getattr(pose, "hull_fraction", 0.0) or 0.0) < min_hull:
+            return False
+    return True
+
+
 def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inliers=MIN_INLIERS,
                rotations=ROTATIONS, *, prior: PriorHint | None = None, tile_boxes=None,
                allow_fallback: bool = True, allow_partial_geometry: bool = False, min_pos_rank: int = 2,
-               use_pregate: bool = False):
+               use_pregate: bool = False, adaptive: AdaptiveAcceptance | None = None):
     t0 = perf_counter()
+    cfg = adaptive if adaptive is not None else AdaptiveAcceptance()
+    adaptive_on = bool(cfg.enabled)
     cv2.setRNGSeed(SEED)
     gate = assess_matchability(gray) if use_pregate else None
     if gate is not None and not gate.matchable:
@@ -158,24 +370,60 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
                 "candidates": []}
     query_cache, tried = {}, set()
     if prior is not None and tile_boxes is not None:
-        plan_rots, plan_tiles, _ = prior_search_plan(prior, tile_boxes, camera, surface,
-                                                     fallback_rotations=rotations)
+        plan_rots, plan_tiles, _ = prior_search_plan(
+            prior, tile_boxes, camera, surface, fallback_rotations=rotations,
+            k_sigma=cfg.prior_search_k_sigma if adaptive_on else 3.0,
+            max_tiles=cfg.prior_max_tiles if adaptive_on else 4)
         search_mode = "prior_local"
     else:
         plan_rots, plan_tiles, search_mode = tuple(rotations), None, "global"
-    poses, max_pairs, max_inliers, pairs_eval = _run_search(
+    poses, max_pairs, max_inliers, pairs_eval, soft_records = _run_search(
         gray, refs, detector, surface, camera, bounds, minimum_inliers, plan_rots,
-        plan_tiles, allow_partial_geometry, min_pos_rank, query_cache=query_cache, tried=tried)
+        plan_tiles, allow_partial_geometry, min_pos_rank, query_cache=query_cache, tried=tried,
+        adaptive=cfg)
+    adaptive_summary = None
+    strict_count = len(poses)
+    if adaptive_on:
+        adaptive_summary = {"enabled": True, "strict_poses": strict_count,
+                            "soft_records_raw": len(soft_records)}
+        if not poses:
+            accepted_soft, detail = _accept_soft_records(soft_records, prior, cfg)
+            adaptive_summary.update(detail)
+            if accepted_soft:
+                can_fallback = search_mode == "prior_local" and allow_fallback
+                strong = _soft_strong_enough_to_skip_fallback(accepted_soft, cfg)
+                if not can_fallback or strong:
+                    poses.extend(accepted_soft)
+                    if search_mode == "prior_local":
+                        # A gated local soft fix is accepted instead of paying for
+                        # a full global fallback; weak prior-only geometry still
+                        # falls through so global search can correct prior drift.
+                        adaptive_summary["fallback_skipped_soft"] = True
     if not poses and search_mode == "prior_local" and allow_fallback:
         search_mode = "fallback_global"
         # Reuse cached query features and skip every (rotation, tile) already tested.
         rem_rots = tuple(plan_rots) + tuple(r for r in rotations if r not in plan_rots)
-        poses, p2, i2, eval2 = _run_search(
+        poses, p2, i2, eval2, soft2 = _run_search(
             gray, refs, detector, surface, camera, bounds, minimum_inliers, rem_rots,
-            None, allow_partial_geometry, min_pos_rank, query_cache=query_cache, tried=tried)
+            None, allow_partial_geometry, min_pos_rank, query_cache=query_cache, tried=tried,
+            adaptive=cfg)
+        soft_records.extend(soft2)
         max_pairs, max_inliers = max(max_pairs, p2), max(max_inliers, i2)
         pairs_eval += eval2
         plan_rots = rem_rots
+        if adaptive_on and adaptive_summary is not None:
+            adaptive_summary["soft_records_raw"] = len(soft_records)
+            strict_count = len(poses)
+            adaptive_summary["strict_poses"] = strict_count
+            if not poses:
+                accepted_soft, detail = _accept_soft_records(soft_records, prior, cfg)
+                adaptive_summary.update(detail)
+                poses.extend(accepted_soft)
+    if adaptive_on and adaptive_summary is not None and strict_count:
+        # Soft near-misses are diagnostic only when a strict pose exists:
+        # never let a relaxed candidate outrank or perturb a strict frame.
+        adaptive_summary["soft_accepted"] = 0
+        adaptive_summary["skipped_strict_present"] = True
     searched_tiles = len({i for _, i in tried})
     result = {"frame": row["frame"], "timestamp_us": row["timestamp_us"], "cov_forest": row["forest_fraction"],
               "status": "no_match", "max_pairs": max_pairs, "max_pnp_inliers": max_inliers,
@@ -185,6 +433,8 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
               "query_extractions": len(query_cache), "pairs_evaluated": pairs_eval,
               "latency_ms": round((perf_counter() - t0) * 1000., 3), "camera_pose": None,
               "candidates": []}
+    if adaptive_summary is not None:
+        result["adaptive"] = adaptive_summary
     if not poses:
         return result
     candidates = _select_candidates(poses)
@@ -231,9 +481,10 @@ def _load_causal_priors(path: Path | None, t_bc: np.ndarray, origin: np.ndarray)
 def estimate(data, models, out, threads, minimum_inliers=MIN_INLIERS, *,
              matcher_kind="raco-aliked", se2_model=None, se2_sha256=None, cache_dir=None, rotations=None,
              prior_trajectories=None, allow_fallback=True, allow_partial_geometry=False, min_pos_rank=2,
-             use_pregate=False):
+             use_pregate=False, adaptive: AdaptiveAcceptance | None = None):
     if out.exists():
         raise FileExistsError(out)
+    cfg = adaptive if adaptive is not None else AdaptiveAcceptance()
     cv2.setNumThreads(1)
     cv2.ocl.setUseOpenCL(False)
     manifest = json.loads((data / "inputs.json").read_bytes())
@@ -282,21 +533,33 @@ def estimate(data, models, out, threads, minimum_inliers=MIN_INLIERS, *,
                             prior=priors.get(row["frame"]), tile_boxes=boxes if priors else None,
                             allow_fallback=allow_fallback,
                             allow_partial_geometry=allow_partial_geometry, min_pos_rank=min_pos_rank,
-                            use_pregate=use_pregate)
+                            use_pregate=use_pregate, adaptive=cfg)
         rows.append(result)
+        extra = ""
+        if cfg.enabled:
+            ad = result.get("adaptive", {})
+            extra = (f"; {ad.get('soft_records_raw', 0)} soft, "
+                     f"{ad.get('soft_accepted', 0)} accepted")
         print(f"{result['frame']}: {result['status']}; {result['max_pairs']} pairs, "
-              f"{result['max_pnp_inliers']} max PnP inliers", flush=True)
+              f"{result['max_pnp_inliers']} max PnP inliers{extra}", flush=True)
+    method = {
+        "matcher_id": matcher.model_id, "reference_cache_hit": cache_hit, "reference_windows": len(refs),
+        "tile_m": TILE_METERS, "max_stride_m": STRIDE_METERS,
+        "query_long_edge_px": QUERY_MODEL_PX, "tile_edge_px": TILE_MODEL_PX,
+        "quarter_turns_ccw": chosen_rot, "inliers_min": minimum_inliers,
+        "inlier_ratio_min": MIN_INLIER_RATIO, "hull_min": MIN_HULL_COVERAGE,
+        "ransac_reprojection_px": MAX_REPROJECT_PX, "median_reprojection_px": MAX_MEDIAN_PX,
+        "ambiguous_distance_m": AMBIG_DISTANCE_M, "ambiguous_inliers_fraction": AMBIG_SCORE,
+        "onnxruntime": matcher.runtime, "opencv": cv2.__version__,
+    }
+    if cfg.enabled:
+        method["adaptive_acceptance"] = asdict(cfg)
     write_json(out, {
         "schema": "ltc-forest-visual-v1", "campaign": case.campaign, "horizontal_crs": MAP_CRS,
         **({} if case == ORIGINAL else {"case": case.name}),
         "inputs_sha256": fingerprint(data / "inputs.json"), "map_sha256": fingerprint(data / "map.json"),
         "code_sha256": fingerprint(Path(__file__)), "model_sha256": matcher.model_sha256,
-        "method": {"matcher_id": matcher.model_id, "reference_cache_hit": cache_hit, "reference_windows": len(refs), "tile_m": TILE_METERS, "max_stride_m": STRIDE_METERS,
-                   "query_long_edge_px": QUERY_MODEL_PX, "tile_edge_px": TILE_MODEL_PX,
-                   "quarter_turns_ccw": chosen_rot, "inliers_min": minimum_inliers, "inlier_ratio_min": MIN_INLIER_RATIO,
-                   "hull_min": MIN_HULL_COVERAGE, "ransac_reprojection_px": MAX_REPROJECT_PX,
-                   "median_reprojection_px": MAX_MEDIAN_PX, "ambiguous_distance_m": AMBIG_DISTANCE_M,
-                   "ambiguous_inliers_fraction": AMBIG_SCORE, "onnxruntime": matcher.runtime, "opencv": cv2.__version__},
+        "method": method,
         "rows": rows,
     })
     print(f"Frozen visual estimates: {out} sha256 {fingerprint(out)}", flush=True)
@@ -319,11 +582,47 @@ if __name__ == "__main__":
     p.add_argument("--pregate", action="store_true", help="Skip low-texture/canopy frames before matching")
     p.add_argument("--allow-partial-geometry", action="store_true")
     p.add_argument("--min-pos-rank", type=int, default=2)
+    p.add_argument("--adaptive-acceptance", action="store_true",
+                   help="Stage12 Phase4 relaxed near-miss acceptance gated by prior/consensus")
+    p.add_argument("--adaptive-no-prior", action="store_true")
+    p.add_argument("--adaptive-no-consensus", action="store_true")
+    p.add_argument("--adaptive-min-tiles", type=int, default=2)
+    p.add_argument("--adaptive-consensus-radius-m", type=float, default=20.0)
+    p.add_argument("--adaptive-max-median-px", type=float, default=SOFT_MAX_MEDIAN_PX)
+    p.add_argument("--adaptive-min-ratio", type=float, default=SOFT_MIN_INLIER_RATIO)
+    p.add_argument("--adaptive-min-hull", type=float, default=SOFT_MIN_HULL)
+    p.add_argument("--adaptive-min-cells", type=int, default=SOFT_MIN_GRID_CELLS)
+    p.add_argument("--adaptive-prior-max-radius-m", type=float, default=100.0)
+    p.add_argument("--adaptive-prior-min-radius-m", type=float, default=50.0)
+    p.add_argument("--adaptive-prior-min-sigma-m", type=float, default=40.0)
+    p.add_argument("--adaptive-prior-k-sigma", type=float, default=3.0)
+    p.add_argument("--adaptive-prior-min-heading-deg", type=float, default=10.0)
+    p.add_argument("--adaptive-fallback-skip-min-hull", type=float, default=0.30)
+    p.add_argument("--adaptive-allow-partial-geometry", action="store_true",
+                   help="Allow relaxed poses below strict hull/cell coverage after observability check")
     args = p.parse_args()
+    adaptive = AdaptiveAcceptance(
+        enabled=args.adaptive_acceptance,
+        use_prior=not args.adaptive_no_prior,
+        use_consensus=not args.adaptive_no_consensus,
+        min_consensus_tiles=args.adaptive_min_tiles,
+        consensus_radius_m=args.adaptive_consensus_radius_m,
+        max_median_px=args.adaptive_max_median_px,
+        min_inlier_ratio=args.adaptive_min_ratio,
+        min_hull=args.adaptive_min_hull,
+        min_cells=args.adaptive_min_cells,
+        prior_max_radius_m=args.adaptive_prior_max_radius_m,
+        prior_min_radius_m=args.adaptive_prior_min_radius_m,
+        prior_min_sigma_m=args.adaptive_prior_min_sigma_m,
+        prior_k_sigma=args.adaptive_prior_k_sigma,
+        prior_min_heading_deg=args.adaptive_prior_min_heading_deg,
+        fallback_skip_min_hull=args.adaptive_fallback_skip_min_hull,
+        require_strict_geometry=not args.adaptive_allow_partial_geometry,
+    )
     estimate(args.data, args.models, args.out, args.threads, args.min_inliers,
              matcher_kind=args.matcher, se2_model=args.se2_model, se2_sha256=args.se2_sha256,
              cache_dir=args.cache_dir, rotations=args.rotations,
              prior_trajectories=args.prior_trajectories,
              allow_fallback=not args.no_fallback,
              allow_partial_geometry=args.allow_partial_geometry, min_pos_rank=args.min_pos_rank,
-             use_pregate=args.pregate)
+             use_pregate=args.pregate, adaptive=adaptive)

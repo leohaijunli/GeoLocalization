@@ -214,8 +214,10 @@ def run_case(spec: EvalCase, cache: Path, assets: Path, ins_dir: Path) -> dict:
             if has_visual:
                 ref_pose = pose if pose is not None else (multi_qualities[0] if multi_qualities else {})
                 coast_s = t - loc.state.last
+                strict_mode = str(ref_pose.get("acceptance_mode") or "strict") == "strict"
                 strong = (
-                    coast_s >= REACQ_AGE_S
+                    strict_mode
+                    and coast_s >= REACQ_AGE_S
                     and (ref_pose.get("inliers") or 0) >= REACQ_MIN_INLIERS
                     and (ref_pose.get("hull_fraction") or 0.0) >= REACQ_MIN_HULL
                 )

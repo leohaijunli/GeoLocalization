@@ -200,9 +200,33 @@
 
 - RMSE 8.92、median 6.85、P95 16.10、max 18.06，与 Stage11 基线逐项一致。
 
+### forest_long_31s（1 Hz，32 帧）
+
+使用当前 `ltc_forest_vision` 重新生成 `forest_long_31s_candidates_visual.json`（耗时约 47 min），再用 Stage12 多候选路径评估：
+
+| 版本 | 输出 | RMSE | 中位 | P95 | Max | ≤5 / ≤10 / ≤25 m |
+|---|---:|---:|---:|---:|---:|---|
+| Stage11 单 fix 基线 | 31 | 21.59 | 12.83 | 34.20 | 80.90 | 1 / 12 / 29 |
+| Stage12 Phase1 多候选 | 31 | 21.70 | **12.58** | 34.20 | 80.90 | 1 / 12 / 29 |
+
+- 32 帧视觉状态：`visual_fix=11`、`no_match=21`、`ambiguous=0`；
+- 仅 6 帧有多个候选，其中 row1 为初始化帧不融合，row16 因 `strong_reacq` 走单候选，实际 `multi_fix_updates=4`；
+- `multi_fix_ambiguous=3`、`multi_fix_rejected=0`、`multi_fix_candidates_used=6`、`refit_count=1`；
+- 多候选帧候选误差与融合效果：
+
+| 帧 | 候选误差（m） | 候选间距（m） | 处理 | 该帧误差变化（m） |
+|---|---|---:|---|---:|
+| row16 | 15.1 / 7.3 | 9.2 | `strong_reacq` 单候选 c0 | 16.12 → 16.12 |
+| row18 | 0.8 / 7.2 / 20.6 | 7.1（c0-c1） | 融合 c0+c1，c2 判为次级模式 | 2.24 → 3.96 |
+| row22 | 10.4 / 10.3 | 9.3 | 同簇融合 | 7.01 → 8.26 |
+| row23 | 21.0 / 11.6 | 24.8 | 不同模式，选 dominant c0 | 13.51 → 14.63 |
+| row25 | 15.5 / 9.1 | 24.3 | 不同模式，选 dominant c0 | 12.83 → 12.58 |
+
+结论：`forest_long_31s` 的主要瓶颈是**视觉召回**（21/32 帧 `no_match`，row2–3 连续失配造成 45–81 m 漂移），而不是候选融合；且少数多候选帧中，融合会将被次级候选污染的近真值 c0 拉偏，或在不同模式时仍选中质量较高但误差更大的 dominant 模式。多候选融合单独无法提升该长航迹，需要配合 Phase 2 质量权重、更强匹配器/自适应搜索或跨帧假设消歧。
+
 ### 基线回归
 
-无 Stage12 `candidates` 的 6 个短用例与 2 个 31 s 长用例复跑结果与 Stage11 基线一致：
+无 Stage12 `candidates` 的 6 个短用例与其余 31 s 长用例复跑结果与 Stage11 基线一致：
 
 | 用例 | Stage11 / 当前 RMSE |
 |---|---:|
@@ -217,7 +241,7 @@
 
 ## 当前限制与下一步
 
-1. 目前只有 `forest02` 具备完整 4 候选视觉重放；`forest_long_31s` / `water_long_31s` 重新生成候选约需 50 min CPU/用例，按 `LTC-FULL-TRAJECTORY-EVAL.md` 推迟；
+1. 目前具备多候选视觉重放的长用例只有 `forest_long_31s`（6 帧多候选、仅 4 次实际融合，未提升 RMSE）；`water_long_31s` 尚未重新生成候选；
 2. 融合仍只用 `observation_cov` 质量协方差，未利用 `info_6x6`；
 3. 歧义只做计数与阈值拒绝，未维护跨帧多假设或后续帧显式消歧；
 4. 初始化帧使用第一候选，未融合该帧全部候选；refit 的 seed #0 使用 `BASE_R_POSE`；

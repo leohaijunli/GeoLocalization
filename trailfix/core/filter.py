@@ -78,13 +78,28 @@ class IMU:
             yield step, value[:3], value[3:]
 
 
+# Stage12 Phase4: relaxed-acceptance fixes are never allowed to look as
+# trustworthy as strict Geometry+median fixes.  Multipliers scale the
+# observation covariance standard deviation (quality_scale is squared in
+# observation_cov); prior+consensus agreement is stronger than either alone.
+ACCEPTANCE_COV_SCALES = {
+    "strict": 1.0,
+    "relaxed_prior": 1.6,
+    "relaxed_consensus": 1.4,
+    "relaxed_prior_consensus": 1.2,
+}
+
+
 def quality_scale(pose):
     inliers = max(float(pose.get("inliers") or 0), 1.0)
     hull = max(float(pose.get("hull_fraction") or 0), 1e-3)
     residual = max(float(pose.get("median_px") or 0), .1)
+    acceptance = str(pose.get("acceptance_mode") or "strict")
+    mode_scale = ACCEPTANCE_COV_SCALES.get(acceptance, ACCEPTANCE_COV_SCALES["strict"])
     return float(math.sqrt(np.clip(INLIER_REF / inliers, 1., INLIER_CAP)
                            * np.clip(HULL_REF / hull, 1., HULL_CAP))
-                 * np.clip(residual / RESIDUAL_REF_PX, 1., RESIDUAL_CAP))
+                 * np.clip(residual / RESIDUAL_REF_PX, 1., RESIDUAL_CAP)
+                 * mode_scale)
 
 
 def observation_cov(pose):
