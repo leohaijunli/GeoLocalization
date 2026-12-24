@@ -43,7 +43,7 @@ use_multi_hypothesis=True`.
 | Case | Frames | Frozen latency | Fast latency | Speedup | Same status | Max pose diff | Fusion RMSE frozen -> fast | Fusion max frozen -> fast |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `suburb_winter_11s` | 12 | 126.12 s | 83.28 s | 1.51x | 12/12 | 7.89 m | 3.63 -> 3.55 m | 7.11 -> 6.22 m |
-| `suburb_summer_11s` | 12 | 472.12 s | 212.41 s | 2.22x | 12/12 | 9.34 m | 10.26 -> 9.73 m | 16.14 -> 13.52 m |
+| `suburb_summer_11s` | 12 | 472.12 s | 212.41 s | 2.22x | 12/12 | 9.34 m | 10.68 -> 9.73 m | 17.99 -> 13.52 m |
 | `water_long_31s` | 32 | 1392.7 s | 530.6 s | 2.63x | 32/32 | 0.00 m | 5.46 -> 5.46 m | 14.77 -> 14.77 m |
 | `suburb_long_31s` | 32 | 539.8 s | 416.7 s | 1.30x | 32/32 | 13.10 m | 3.67 -> 3.46 m | 7.40 -> 7.40 m |
 | `forest_long_31s` | 32 | 800.7 s | 759.3 s | 1.05x | 32/32 | 0.00 m | 6.18 -> 6.18 m | 18.53 -> 18.53 m |
@@ -130,7 +130,7 @@ End-to-end results with `--fast-search --prune-global-pairs` (CPU 4 threads):
 | Case | Frozen latency | Pruned latency | Speedup | Same status | Max pose diff | Fusion RMSE frozen -> pruned | Fusion max frozen -> pruned |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `suburb_winter_11s` | 126.12 s | 32.42 s | 3.89x | 12/12 | 7.89 m | 3.63 -> 3.33 m | 7.11 -> 5.79 m |
-| `suburb_summer_11s` | 472.12 s | 136.50 s | 3.46x | 12/12 | 13.05 m | 10.26 -> 6.55 m | 16.14 -> 10.36 m |
+| `suburb_summer_11s` | 472.12 s | 136.50 s | 3.46x | 12/12 | 13.05 m | 10.68 -> 6.55 m | 17.99 -> 10.36 m |
 
 Mechanics: `suburb_winter_11s` first frame `163900` drops from 100 pairs / 82 s
 to 1 pair / 7.8 s (the top-ranked pair is a confident 75-inlier strict pose, so
