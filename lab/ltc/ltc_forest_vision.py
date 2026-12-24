@@ -202,7 +202,8 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
                 early_exit_on_strict: bool = False,
                 early_exit_min_inliers: int | None = None,
                 prune_global_pairs: bool = False,
-                prune_top_k: int | None = None):
+                prune_top_k: int | None = None,
+                prior: PriorHint | None = None):
     poses, soft_records = [], []
     max_pairs = max_inliers = pairs_evaluated = 0
     indices = range(len(refs)) if tile_indices is None else tile_indices
@@ -299,6 +300,11 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
             if pose is not None:
                 poses.append(pose)
 
+    # Accumulate per-rotation correspondences across pruned shortlist + fallback
+    # passes so joint-PnP always pools the full tile set instead of splitting a
+    # rotation into two isolated chunks (e.g. top-8 vs remaining-20).
+    rot_pairs_by_turn: dict[int, list] = {}
+
     def _run_plan(plan):
         """Run one (rotation, pending tiles) plan; True means early exit fired."""
         for turns, pending in plan:
@@ -336,7 +342,9 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
                 and int(p.inliers) >= skip_inliers
                 for p in poses[rot_poses_before:]
             )
-            _record_joint(rot_pairs, turns, has_rot_strict=has_rot_strict)
+            pooled_pairs = rot_pairs_by_turn.setdefault(turns, [])
+            pooled_pairs.extend(rot_pairs)
+            _record_joint(pooled_pairs, turns, has_rot_strict=has_rot_strict)
             if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers):
                 return True
         return False
@@ -362,12 +370,21 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
                 plan.append((turns, by_turns[turns]))
             by_turns[turns].append(i)
         stopped = _run_plan(plan)
-        if not stopped and not poses and not soft_records:
-            # The pruned shortlist found nothing; search the remaining pairs so
-            # recall is preserved on hard frames.
-            remaining = [(turns, [i for i in indices if (turns, i) not in tried])
-                         for turns in rotations]
-            _run_plan(remaining)
+        if not stopped and not poses:
+            has_usable_soft = False
+            if adaptive_on and soft_records:
+                # Only skip the remaining pairs when the shortlist produced at
+                # least one *accepted* soft candidate. Rejected near-misses
+                # (e.g. water_long_31s 75750, forest_long_31s 109500) must not
+                # block fallback to the full search.
+                accepted_soft, _ = _accept_soft_records(
+                    soft_records, prior, adaptive, min_pos_rank=min_pos_rank
+                )
+                has_usable_soft = bool(accepted_soft)
+            if not has_usable_soft:
+                remaining = [(turns, [i for i in indices if (turns, i) not in tried])
+                             for turns in rotations]
+                _run_plan(remaining)
     else:
         plan = [(turns, [i for i in indices if (turns, i) not in tried])
                 for turns in rotations]
@@ -583,7 +600,8 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
         dsm_sigma_m=dsm_sigma_m,
         early_exit_on_strict=early_exit_on_strict,
         prune_global_pairs=prune_global_pairs,
-        prune_top_k=prune_top_k)
+        prune_top_k=prune_top_k,
+        prior=prior)
     adaptive_summary = None
     strict_count = len(poses)
     if adaptive_on:
@@ -624,7 +642,8 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
             dsm_sigma_m=dsm_sigma_m,
             early_exit_on_strict=early_exit_on_strict,
             prune_global_pairs=prune_global_pairs,
-            prune_top_k=prune_top_k)
+            prune_top_k=prune_top_k,
+            prior=prior)
         soft_records.extend(soft2)
         max_pairs, max_inliers = max(max_pairs, p2), max(max_inliers, i2)
         pairs_eval += eval2
@@ -643,7 +662,8 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
                 dsm_sigma_m=dsm_sigma_m,
                 early_exit_on_strict=early_exit_on_strict,
                 prune_global_pairs=prune_global_pairs,
-                prune_top_k=prune_top_k)
+                prune_top_k=prune_top_k,
+                prior=prior)
             soft_records.extend(soft3)
             max_pairs, max_inliers = max(max_pairs, p3), max(max_inliers, i3)
             pairs_eval += eval3
@@ -687,6 +707,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
             early_exit_on_strict=early_exit_on_strict,
             prune_global_pairs=prune_global_pairs,
             prune_top_k=prune_top_k,
+            prior=prior,
         )
         max_pairs = max(max_pairs, p_fb)
         max_inliers = max(max_inliers, i_fb)

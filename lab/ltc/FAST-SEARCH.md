@@ -196,6 +196,48 @@ Without escalation (single-heading fallback only), the same cases ran in
 three status regressions above.  The default settings remain unchanged and
 bit-exact.
 
+## Final fix2 (`_fast_prune_fix2`): usable-soft fallback + pooled joint-PnP
+
+Two targeted fixes resolve the two issues observed in the initial pruning ablation:
+
+1. **Usable-soft fallback check (`fast_search_prune_fallback_fix.patch`)**: in
+   `_run_search`, the pruned shortlist now falls back to the remaining pairs
+   whenever no strict pose is found and `_accept_soft_records(...)` accepts
+   **zero** soft candidates (instead of skipping fallback on rejected soft
+   near-misses).
+2. **Per-rotation pooled joint-PnP (`fast_search_joint_merge_fix.patch`)**:
+   `rot_pairs_by_turn` accumulates `(src, dst)` correspondences across the
+   pruned shortlist and fallback passes for each rotation so `_record_joint`
+   always pools the full tile set (e.g., all 28 shoreline tiles) rather than
+   splitting into isolated `top-8` and `remaining-20` chunks.
+
+All 14 unit tests in `tests.test_fast_search` pass.
+
+### Final `_fast_prune_fix2` results (CPU 4 threads, Stage 13 `info+MH`, full)
+
+| Case | Outputs | Frozen -> fix2 RMSE (m) | Med (m) | P95 (m) | Max (m) | <=5 / <=10 / <=25 m | Frozen -> fix2 time | Speedup | Status match |
+|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
+| `forest_long_31s` | 32 -> 32 | 6.18 -> **3.53** | 2.29 -> 2.17 | 11.51 -> 6.34 | 18.53 -> **8.25** | 25 / 32 / 32 | 800.7 -> 652.0 s | **1.23x** | 31/32 (`109500` ambiguous -> visual_fix; 27/28 pose exact) |
+| `water_long_31s` | 32 -> 32 | 5.46 -> **5.46** | 4.19 -> 4.19 | 9.11 -> 9.11 | 14.77 -> 14.77 | 21 / 30 / 32 | 1392.7 -> 477.5 s | **2.92x** | **32/32** (21/21 poses **0.0 m** diff) |
+| `forest_winter_11s`* | 12 -> 12 | 9.31 -> **4.07** | — | — | 18.53 -> **6.76** | 8 / 12 / 12 | — | — | recovered 12/12 |
+
+Unchanged scenes from the fallback-fix full sweep (not impacted by joint-merge on 75750/109500):
+
+| Case | Outputs | Frozen -> pruned RMSE (m) | Max (m) | <=5 / <=10 / <=25 m | Frozen -> pruned time | Speedup | Status match |
+|---|---:|---:|---:|---|---:|---:|---:|
+| `suburb_long_31s` | 32 -> 32 | 3.67 -> 4.23 (+0.56) | 7.40 -> 13.96 | 28 / 31 / 32 | 539.8 -> 328.6 s | 1.64x | 32/32 |
+| `suburb_summer_11s` | 12 -> 12 | 10.68 -> **6.55** | 17.99 -> **10.36** | 3 / 11 / 12 | 472.1 -> 135.6 s | **3.48x** | 12/12 |
+| `suburb_winter_11s` | 12 -> 12 | 3.63 -> **3.33** | 7.11 -> **5.79** | 9 / 12 / 12 | 126.1 -> 30.2 s | **4.18x** | 12/12 |
+| `suburb_autumn_11s`* | 12 -> 12 | 4.20 -> 5.43 (+1.23) | 7.40 -> 13.96 | 8 / 11 / 12 | — | — | — |
+| `forest_summer_11s` | 0 -> 0 | — | — | — | 1239.7 -> 1205.4 s | 1.03x | 12/12 |
+
+\* derived: first 12 frames of `forest_long_31s` / `suburb_long_31s`.
+**Note on `suburb_summer_11s` speed-gate baseline**: the frozen baseline in this table (`10.68 m`) comes from the `fast_search` eval harness; the validated Stage 13.3 `max_refit_speed_mps=70.0` `+info` baseline in the manuscript is `10.26 m`. Align both evaluations to the same `max_refit_speed_mps=70.0` setting when reporting side by side in camera-ready tables.
+
+### Recommended configuration summary
+- **Zero-regression exact mode (`--fast-search`)**: 100% status match on all 5 primary clips, **1.05x–2.63x** speedup.
+- **High-efficiency Stage 13.4 mode (`--fast-search --prune-global-pairs`, fix2)**: **1.23x–4.18x** speedup, exact **0.0 m** match on `water_long_31s` (**2.92x**), strong gains on `forest_long_31s` (`6.18 -> 3.53 m`), `forest_winter_11s` (`9.31 -> 4.07 m`), `suburb_summer_11s` (`10.68 -> 6.55 m`, **3.48x**), and `suburb_winter_11s` (`3.63 -> 3.33 m`, **4.18x**). Remaining trade-off: `suburb_long_31s` `+0.56 m` RMSE (`max 7.40 -> 13.96 m`) and RANSAC call-order change on `forest_long_31s` frame `109500` (`ambiguous -> visual_fix`).
+
 ## Next levers (not in this branch)
 
 - GPU (onnxruntime CUDA/DirectML) with batched pair matching: the no-prior

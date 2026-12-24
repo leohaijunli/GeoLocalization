@@ -140,6 +140,79 @@ class TestGlobalPairPruning(unittest.TestCase):
         # 2 pruned pairs + 6 remaining pairs = all 8 pairs searched.
         self.assertEqual(det.pair_calls, 8)
 
+    def test_pruned_search_falls_back_when_soft_records_are_rejected(self):
+        det = _CountingDetector()
+        soft_pose = _strict_pose(15)
+        attempt = type("_A", (), {
+            "pose": soft_pose, "count": 15, "raw_inliers": 15, "total": 60,
+            "physical_ok": True, "centre_in": False, "median_px": 2.0,
+            "hull_fraction": 0.25, "grid_cells": 2,
+        })()
+        with patch.object(fv, "_rank_global_pairs", return_value=[(2, 1), (0, 3)]), \
+             patch.object(fv, "solve_pose_relaxed", return_value=(soft_pose, attempt)), \
+             patch.object(fv, "_accept_soft_records", return_value=([], {})) as acc:
+            poses, *_ = fv._run_search(
+                np.zeros((16, 16), dtype=np.uint8), [object()] * 4, det,
+                object(), _camera(), (0, 0, 100, 100), 20, (0, 2), None, False, 2,
+                adaptive=fv.AdaptiveAcceptance(enabled=True, require_centre_in=False),
+                prune_global_pairs=True, prune_top_k=2,
+            )
+        self.assertFalse(poses)
+        self.assertEqual(acc.call_count, 1)
+        # Rejected soft records must NOT suppress fallback: all 8 pairs searched.
+        self.assertEqual(det.pair_calls, 8)
+
+    def test_pruned_search_skips_fallback_when_soft_record_accepted(self):
+        det = _CountingDetector()
+        soft_pose = _strict_pose(15)
+        attempt = type("_A", (), {
+            "pose": soft_pose, "count": 15, "raw_inliers": 15, "total": 60,
+            "physical_ok": True, "centre_in": False, "median_px": 2.0,
+            "hull_fraction": 0.25, "grid_cells": 2,
+        })()
+        with patch.object(fv, "_rank_global_pairs", return_value=[(2, 1), (0, 3)]), \
+             patch.object(fv, "solve_pose_relaxed", return_value=(soft_pose, attempt)), \
+             patch.object(fv, "_accept_soft_records", return_value=([soft_pose], {})) as acc:
+            poses, *_, soft_out = fv._run_search(
+                np.zeros((16, 16), dtype=np.uint8), [object()] * 4, det,
+                object(), _camera(), (0, 0, 100, 100), 20, (0, 2), None, False, 2,
+                adaptive=fv.AdaptiveAcceptance(enabled=True, require_centre_in=False),
+                prune_global_pairs=True, prune_top_k=2,
+            )
+        self.assertFalse(poses)
+        self.assertTrue(soft_out)
+        self.assertEqual(acc.call_count, 1)
+        # Accepted soft candidate skips remaining pairs (only 2 pruned pairs evaluated).
+        self.assertEqual(det.pair_calls, 2)
+
+    def test_pruned_fallback_pools_all_rotation_pairs_for_joint_pnp(self):
+        det = _CountingDetector()
+        joint_sizes = []
+
+        def _fake_joint(rot_pairs, *a, **kw):
+            joint_sizes.append(len(rot_pairs))
+            attempt = type("_A", (), {
+                "pose": None, "count": 0, "raw_inliers": 0, "total": 0,
+                "physical_ok": False, "centre_in": False, "median_px": 99.0,
+                "hull_fraction": 0.0, "grid_cells": 0,
+            })()
+            return None, attempt
+
+        with patch.object(fv, "_rank_global_pairs", return_value=[(0, 0), (0, 1)]), \
+             patch.object(fv, "solve_pose", return_value=(None, 4)), \
+             patch.object(fv, "solve_pose_joint", side_effect=_fake_joint):
+            poses, *_ = fv._run_search(
+                np.zeros((16, 16), dtype=np.uint8), [object()] * 5, det,
+                object(), _camera(), (0, 0, 100, 100), 20, (0,), None, False, 2,
+                merge_tile_correspondences=True,
+                prune_global_pairs=True, prune_top_k=2,
+            )
+        self.assertFalse(poses)
+        self.assertEqual(det.pair_calls, 5)
+        # First pass pools top-2 tiles; fallback pass pools ALL 5 tiles (2 + 3),
+        # never an isolated 3-tile chunk.
+        self.assertEqual(joint_sizes, [2, 5])
+
     def test_rank_global_pairs_prefers_descriptor_matching_pair(self):
         rng = np.random.default_rng(0)
 
