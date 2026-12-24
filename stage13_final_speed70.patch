@@ -1,0 +1,46 @@
+diff --git a/trailfix/core/online_refit.py b/trailfix/core/online_refit.py
+index 1236a5e..50e4c1a 100644
+--- a/trailfix/core/online_refit.py
++++ b/trailfix/core/online_refit.py
+@@ -28,7 +28,9 @@ class RefitOnlineConfig(OnlineConfig):
+     init_window_s: float = 4.0
+     min_refit_dt_s: float = 0.4
+     max_seed_fixes: int = 4
+-    max_refit_speed_mps: float = 60.0
++    # Validated across all 24 prepared LTC short/long/cross-season runs (0 regressions;
++    # fixes suburb_summer_11s 60.58 m/s startup rejection while staying below 95 m/s joint gate).
++    max_refit_speed_mps: float = 70.0
+     max_refit_dv_mps: float = 30.0
+     init_speed_corroborate_recovery: bool = True
+ 
+diff --git a/tests/test_stage13_minimal_upgrade.py b/tests/test_stage13_minimal_upgrade.py
+index e9e4e9b..111bba5 100644
+--- a/tests/test_stage13_minimal_upgrade.py
++++ b/tests/test_stage13_minimal_upgrade.py
+@@ -323,6 +323,26 @@ class TestStage13MinimalUpgrade(unittest.TestCase):
+         self.assertEqual(loc.stats.info_updates, 1)
+         self.assertLess(abs(float(loc.state.p[0]) - 2.0), 1.0)
+ 
++    def test_refit_default_speed_ceiling_accepts_borderline_cruise(self):
++        from trailfix.core.online_refit import RefitOnlineConfig, VelocityRefitOnlineLocalizer
++        cfg = RefitOnlineConfig(use_info_matrix=True)
++        self.assertEqual(cfg.max_refit_speed_mps, 70.0)
++        imu = _make_static_imu(t_end=3.0)
++        noise = np.eye(15) * 1e-4
++        loc = VelocityRefitOnlineLocalizer(cfg)
++        info = np.eye(6) * 0.2
++        q = {"inliers": 22, "hull_fraction": 0.17, "median_px": 2.67, "acceptance_mode": "strict"}
++        loc.initialize(Fix(0.0, np.array([0.0, 0.0, 400.0]), np.eye(3)))
++        loc.step_fast(1, 1_000_000, 1.0, imu, noise)
++        # Borderline 60.58 m/s startup displacement (as on suburb_summer_11s frame 215750).
++        ok, _, _ = loc.apply_delayed_fix(
++            Fix(1.0, np.array([60.58, 0.0, 400.0]), np.eye(3)),
++            imu, noise, current_t=1.0, pose_quality=q, info_body=info,
++        )
++        self.assertTrue(ok)
++        self.assertEqual(loc.stats.gate_rejected_speed, 0)
++        self.assertEqual(loc.refit_count, 1)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()

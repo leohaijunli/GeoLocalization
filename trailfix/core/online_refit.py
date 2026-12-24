@@ -28,8 +28,11 @@ class RefitOnlineConfig(OnlineConfig):
     init_window_s: float = 4.0
     min_refit_dt_s: float = 0.4
     max_seed_fixes: int = 4
-    max_refit_speed_mps: float = 60.0
+    # Validated across all 24 prepared LTC short/long/cross-season runs (0 regressions;
+    # fixes suburb_summer_11s 60.58 m/s startup rejection while staying below 95 m/s joint gate).
+    max_refit_speed_mps: float = 70.0
     max_refit_dv_mps: float = 30.0
+    init_speed_corroborate_recovery: bool = True
 
 
 class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
@@ -39,6 +42,7 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
         super().__init__(cfg)
         self.cfg: RefitOnlineConfig = cfg
         self._seed_fixes: list[tuple[Fix, np.ndarray | None, np.ndarray | None]] = []
+        self._pending_seed: tuple[Fix, np.ndarray | None, np.ndarray | None] | None = None
         self.velocity_refit_method: str | None = None
         self.refit_count: int = 0
         self.refit_rejected_count: int = 0
@@ -47,6 +51,7 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
     def initialize(self, fix: Fix, init_velocity: np.ndarray | None = None) -> None:
         super().initialize(fix, init_velocity)
         self._seed_fixes = [(Fix(float(fix.t), fix.p.copy(), fix.r.copy()), None, None)]
+        self._pending_seed = None
         self.velocity_refit_method = None
         self.refit_count = 0
         self.refit_rejected_count = 0
@@ -91,7 +96,14 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
         speed_xy = float(np.linalg.norm(v0[:2]))
         if speed_xy > self.cfg.max_refit_speed_mps:
             self.refit_rejected_count += 1
-            self._seed_fixes.pop()
+            popped = self._seed_fixes.pop()
+            if (
+                self.cfg.init_speed_corroborate_recovery
+                and self.refit_count == 0
+                and len(self._seed_fixes) == 1
+                and self._pending_seed is None
+            ):
+                self._pending_seed = popped
             self._last_refit_gate = "speed"
             return False, None, float("inf"), 0.0, None
         if self.refit_count > 0 and self.state is not None:
@@ -137,6 +149,59 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
             rebuilt.predict(imu, target_t, noise)
         return True, rebuilt, float(last_nis), float(last_weight), method
 
+    def _try_pending_seed_recovery(
+        self,
+        fix: Fix,
+        imu: IMU,
+        noise: np.ndarray,
+        target_t: float,
+        *,
+        r_pose: np.ndarray | None = None,
+        info_body: np.ndarray | None = None,
+    ) -> tuple[bool, RobustFilter | None, float, float, str | None, tuple[Fix, np.ndarray | None, np.ndarray | None] | None]:
+        """Recover startup when fix #0 was poisoned/drifted and #1+#2 agree."""
+        if (
+            not self.cfg.init_speed_corroborate_recovery
+            or self.refit_count > 0
+            or self._pending_seed is None
+        ):
+            return False, None, float("inf"), 0.0, None, None
+        p_fix, p_r, p_i = self._pending_seed
+        ft = float(fix.t)
+        if ft <= p_fix.t or (ft - p_fix.t) > self.cfg.init_window_s or (ft - p_fix.t) < self.cfg.min_refit_dt_s:
+            return False, None, float("inf"), 0.0, None, None
+        cur_entry = (
+            Fix(ft, fix.p.copy(), fix.r.copy()),
+            None if r_pose is None else np.asarray(r_pose, dtype=float).copy(),
+            None if info_body is None else np.asarray(info_body, dtype=float).copy(),
+        )
+        try:
+            v0, method = initial_velocity([p_fix, cur_entry[0]], imu)
+        except (ValueError, np.linalg.LinAlgError):
+            return False, None, float("inf"), 0.0, None, None
+        if not np.isfinite(v0).all() or float(np.linalg.norm(v0[:2])) > self.cfg.max_refit_speed_mps:
+            return False, None, float("inf"), 0.0, None, None
+
+        rebuilt = RobustFilter(p_fix, v0)
+        if ft > rebuilt.t:
+            rebuilt.predict(imu, ft, noise)
+        pre_fuse_v_var = np.diag(rebuilt.cov)[3:6].copy()
+        if cur_entry[2] is not None:
+            ok, last_nis, last_weight, _ = rebuilt.correct_information(cur_entry[0], cur_entry[2])
+        else:
+            ok, last_nis, last_weight = rebuilt.robust_correct(
+                cur_entry[0], BASE_R_POSE if cur_entry[1] is None else cur_entry[1]
+            )
+        if not ok or not math.isfinite(last_nis):
+            return False, None, float("inf"), 0.0, None, None
+        for k in range(3):
+            deficit = float(pre_fuse_v_var[k] - rebuilt.cov[3 + k, 3 + k])
+            if deficit > 0.0:
+                rebuilt.cov[3 + k, 3 + k] += deficit
+        if target_t > rebuilt.t:
+            rebuilt.predict(imu, target_t, noise)
+        return True, rebuilt, float(last_nis), float(last_weight), f"{method}_corroborated", cur_entry
+
     def apply_delayed_fix(
         self,
         fix: Fix,
@@ -177,6 +242,7 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
             pre_items = list(self.buffer._items)
             pre_stats_acc = self.stats.delayed_fixes_accepted
             pre_stats_rej = self.stats.delayed_fixes_rejected
+            pre_stats_info = self.stats.info_updates
             pre_lag = self.stats.max_fix_lag_s
             pre_hb_rad = self.heading_bias.bias_rad
             pre_hb_cnt = self.heading_bias.updates
@@ -186,9 +252,32 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
                 fix, imu, noise, target_t, r_pose=r_pose, info_body=info_body
             )
             if not ok_refit and self._last_refit_gate == "speed":
+                rec_ok, rec_state, rec_nis, rec_w, rec_method, cur_entry = self._try_pending_seed_recovery(
+                    fix, imu, noise, target_t, r_pose=r_pose, info_body=info_body
+                )
+                if rec_ok and rec_state is not None and cur_entry is not None:
+                    pending = self._pending_seed
+                    self._pending_seed = None
+                    self._seed_fixes = [pending, cur_entry]
+                    self.state = rec_state
+                    self.buffer._items = pre_items
+                    self.buffer.record(self.state)
+                    self.stats.delayed_fixes_accepted = pre_stats_acc + 1
+                    self.stats.delayed_fixes_rejected = pre_stats_rej
+                    self.stats.info_updates = pre_stats_info + (1 if info_body is not None else 0)
+                    self.stats.max_fix_lag_s = max(pre_lag, max(0.0, target_t - float(fix.t)))
+                    self.heading_bias.bias_rad = pre_hb_rad
+                    self.heading_bias.updates = pre_hb_cnt
+                    self.velocity_refit_method = rec_method
+                    self.refit_count += 1
+                    self._remember_accepted_fix(fix)
+                    return True, rec_nis, rec_w
                 # A refit candidate was explicitly gated out as a gross speed outlier:
                 # do not let the fallback normal update fuse the poisoned fix either.
                 return self._record_gate_rejection("speed", float("inf"))
+            if ok_refit and self._pending_seed is not None:
+                # Fix #0 corroborated with a later fix; discard the outlier pending seed.
+                self._pending_seed = None
             gate_ok, gate_nis, gate_reason = self._joint_fix_gate(
                 fix, imu, noise, r_pose=r_pose, info_body=info_body, strong_reacq=strong_reacq
             )
@@ -207,11 +296,14 @@ class VelocityRefitOnlineLocalizer(AsyncOnlineLocalizer):
                 self.buffer.record(self.state)
                 self.stats.delayed_fixes_accepted = pre_stats_acc + 1
                 self.stats.delayed_fixes_rejected = pre_stats_rej
+                self.stats.info_updates = pre_stats_info
                 self.stats.max_fix_lag_s = max(pre_lag, max(0.0, target_t - float(fix.t)))
                 self.heading_bias.bias_rad = pre_hb_rad
                 self.heading_bias.updates = pre_hb_cnt
                 self.velocity_refit_method = method
                 self.refit_count += 1
+                if info_body is not None:
+                    self.stats.info_updates += 1
                 self._remember_accepted_fix(fix)
                 return True, r_nis, r_weight
             # Keep normal delayed update result when refit did not improve NIS.

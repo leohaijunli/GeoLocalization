@@ -228,6 +228,7 @@ class PnpAttempt:
     centre_in: bool = False
     physical_ok: bool = False
     reason: str = "ok"
+    observability_ok: bool = False
 
 
 def _solve_pnp_attempt(source, xy, surface: Surface, camera: dict, bounds,
@@ -242,7 +243,8 @@ def _solve_pnp_attempt(source, xy, surface: Surface, camera: dict, bounds,
                        strict_partial_reference: bool = False,
                        min_pos_rank: int = 2,
                        max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M,
-                       compute_info: bool = False) -> PnpAttempt:
+                       compute_info: bool = False,
+                       dsm_sigma_m: float = 0.0) -> PnpAttempt:
     z, good = surface.heights(xy)
     image = np.ascontiguousarray(source[good], dtype=np.float64)
     n = len(image)
@@ -307,10 +309,13 @@ def _solve_pnp_attempt(source, xy, surface: Surface, camera: dict, bounds,
     if compute_info or allow_partial_geometry:
         info, sigma_px, pos_rank, sigma_range = pnp_information_matrix(
             xyz[keep], image[keep], rv, tv, k, dist,
-            max_obs_pos_sigma_m=max_obs_pos_sigma_m)
+            max_obs_pos_sigma_m=max_obs_pos_sigma_m,
+            dsm_sigma_m=dsm_sigma_m)
+    obs_ok = bool(pos_rank is not None and pos_rank >= min_pos_rank)
+    attempt.observability_ok = obs_ok
     partial_basis = strict_geometry_ok if strict_partial_reference else geometry_ok
     if not partial_basis and allow_partial_geometry:
-        if pos_rank is None or pos_rank < min_pos_rank:
+        if not obs_ok:
             attempt.reason = "unobservable"
             return attempt
     pose = Pose(p, r, count, fraction, median_px,
@@ -343,7 +348,9 @@ def solve_pose_relaxed(source, xy, surface: Surface, camera: dict, bounds,
                        min_cells: int = SOFT_MIN_GRID_CELLS,
                        max_reproject_px: float = MAX_REPROJECT_PX,
                        min_pos_rank: int = 2,
-                       max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M):
+                       max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M,
+                       enforce_geometry_gate: bool = True,
+                       dsm_sigma_m: float = 0.0):
     """Return a relaxed-gate Pose plus full PnpAttempt diagnostics.
 
     The strict ``geometry_ok`` flag is still computed with the Stage11
@@ -354,13 +361,98 @@ def solve_pose_relaxed(source, xy, surface: Surface, camera: dict, bounds,
         source, xy, surface, camera, bounds, minimum_inliers,
         min_inlier_ratio=min_inlier_ratio, max_median_px=max_median_px,
         min_hull=min_hull, min_cells=min_cells, max_reproject_px=max_reproject_px,
-        allow_partial_geometry=True, enforce_geometry_gate=True,
+        allow_partial_geometry=True, enforce_geometry_gate=enforce_geometry_gate,
         strict_partial_reference=True, min_pos_rank=min_pos_rank,
-        max_obs_pos_sigma_m=max_obs_pos_sigma_m, compute_info=True)
+        max_obs_pos_sigma_m=max_obs_pos_sigma_m, compute_info=True,
+        dsm_sigma_m=dsm_sigma_m)
     if attempt.pose is not None:
         attempt.pose.geometry_ok = bool(
             attempt.hull_fraction >= MIN_HULL_COVERAGE
             and attempt.grid_cells >= MIN_GRID_CELLS and attempt.centre_in)
+    return attempt.pose, attempt
+
+
+def merge_correspondences(
+    pairs_list: list[tuple[np.ndarray, np.ndarray]],
+    *,
+    px_bin: float = 2.0,
+    map_tol_m: float = 5.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Pool 2D-3D (query_px, world_xy) matches across overlapping tiles.
+
+    Matches landing in the same ``(query_px, world_xy)`` bin are averaged so
+    tile overlap never double-counts a single physical correspondence inside
+    RANSAC or ``pnp_information_matrix``. Distinct world hypotheses for the
+    same query pixel (e.g. repeating forest texture) remain separated by
+    ``map_tol_m`` so RANSAC resolves the conflict rather than dropping truth.
+    """
+    src_chunks: list[np.ndarray] = []
+    dst_chunks: list[np.ndarray] = []
+    for src, dst in pairs_list:
+        s = np.asarray(src, dtype=np.float64).reshape(-1, 2)
+        d = np.asarray(dst, dtype=np.float64).reshape(-1, 2)
+        if len(s) == 0 or len(s) != len(d):
+            continue
+        valid = np.isfinite(s).all(axis=1) & np.isfinite(d).all(axis=1)
+        if np.any(valid):
+            src_chunks.append(s[valid])
+            dst_chunks.append(d[valid])
+    if not src_chunks:
+        return np.empty((0, 2), dtype=np.float32), np.empty((0, 2), dtype=np.float32)
+
+    all_src = np.vstack(src_chunks)
+    all_dst = np.vstack(dst_chunks)
+    px_scale = max(float(px_bin), 1e-3)
+    map_scale = max(float(map_tol_m), 1e-3)
+    keys = np.column_stack((
+        np.rint(all_src[:, 0] / px_scale),
+        np.rint(all_src[:, 1] / px_scale),
+        np.rint(all_dst[:, 0] / map_scale),
+        np.rint(all_dst[:, 1] / map_scale),
+    )).astype(np.int64)
+    _, inv, counts = np.unique(keys, axis=0, return_inverse=True, return_counts=True)
+    m = len(counts)
+    merged_src = np.zeros((m, 2), dtype=np.float64)
+    merged_dst = np.zeros((m, 2), dtype=np.float64)
+    np.add.at(merged_src, inv, all_src)
+    np.add.at(merged_dst, inv, all_dst)
+    merged_src /= counts[:, None]
+    merged_dst /= counts[:, None]
+    return merged_src.astype(np.float32), merged_dst.astype(np.float32)
+
+
+def solve_pose_joint(
+    pairs_list: list[tuple[np.ndarray, np.ndarray]],
+    surface: Surface,
+    camera: dict,
+    bounds,
+    minimum_inliers: int = MIN_INLIERS,
+    *,
+    px_bin: float = 2.0,
+    map_tol_m: float = 5.0,
+    allow_partial_geometry: bool = True,
+    enforce_geometry_gate: bool | None = None,
+    min_pos_rank: int = 2,
+    max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M,
+    min_inlier_ratio: float = MIN_INLIER_RATIO,
+    max_median_px: float = MAX_MEDIAN_PX,
+    min_hull: float = MIN_HULL_COVERAGE,
+    min_cells: int = MIN_GRID_CELLS,
+    max_reproject_px: float = MAX_REPROJECT_PX,
+    dsm_sigma_m: float = 0.0,
+) -> tuple[Pose | None, PnpAttempt]:
+    """Merge correspondences across overlapping tiles and run one joint PnP solve."""
+    src, dst = merge_correspondences(pairs_list, px_bin=px_bin, map_tol_m=map_tol_m)
+    gate = (not allow_partial_geometry) if enforce_geometry_gate is None else bool(enforce_geometry_gate)
+    attempt = _solve_pnp_attempt(
+        src, dst, surface, camera, bounds, minimum_inliers,
+        min_inlier_ratio=min_inlier_ratio, max_median_px=max_median_px,
+        min_hull=min_hull, min_cells=min_cells, max_reproject_px=max_reproject_px,
+        allow_partial_geometry=allow_partial_geometry,
+        enforce_geometry_gate=gate,
+        min_pos_rank=min_pos_rank, max_obs_pos_sigma_m=max_obs_pos_sigma_m,
+        compute_info=True, dsm_sigma_m=dsm_sigma_m,
+    )
     return attempt.pose, attempt
 
 
@@ -480,11 +572,16 @@ def _skew(v):
 
 def pnp_information_matrix(xyz, image_xy, rv, tv, k, dist, *,
                            pixel_sigma: float | None = None,
-                           max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M):
+                           max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M,
+                           dsm_sigma_m: float = 0.0):
     """Exact 6x6 PnP Jacobian information matrix in [delta_p_cw, delta_theta_c].
 
     Uses OpenCV's analytical projection Jacobian d[u,v]/dX_c at (rvec=0, tvec=0)
     chained with dX_c/d[delta_p_cw, delta_theta_c] = [-R_cw, skew(X_c)].
+    When ``dsm_sigma_m > 0``, propagates first-order vertical DSM uncertainty
+    into per-point pixel covariance via Sherman-Morrison inversion:
+        Sigma_px_i = sigma_px^2 I_2 + dsm_sigma_m^2 j_z j_z^T,
+        j_z = J_Xc @ R_cw @ [0, 0, 1]^T.
     Marginal position rank is computed via the Schur complement so single-sided
     shoreline geometry is kept cleanly with high variance on weak axes.
     """
@@ -502,7 +599,10 @@ def pnp_information_matrix(xyz, image_xy, rv, tv, k, dist, *,
     huber_k = 2.0 * sigma_px
     weights = np.where(err <= huber_k, 1.0, huber_k / np.maximum(err, 1e-9))
 
-    inv_var = 1.0 / (sigma_px ** 2)
+    px_var = sigma_px ** 2
+    inv_var = 1.0 / px_var
+    z_var = max(float(dsm_sigma_m), 0.0) ** 2
+    rz_col = rcw[:, 2]
     info = np.zeros((6, 6), dtype=np.float64)
     j_xc = jac[:, 3:6].reshape(-1, 2, 3)
     for i in range(len(xc)):
@@ -510,7 +610,16 @@ def pnp_information_matrix(xyz, image_xy, rv, tv, k, dist, *,
         dx_dpose[:, :3] = -rcw
         dx_dpose[:, 3:] = _skew(xc[i])
         ji = j_xc[i] @ dx_dpose
-        info += (weights[i] * inv_var) * (ji.T @ ji)
+        if z_var > 0.0:
+            jz = j_xc[i] @ rz_col
+            jz_norm2 = float(jz @ jz)
+            inv_cov = inv_var * (
+                np.eye(2, dtype=np.float64)
+                - (z_var / (px_var + z_var * jz_norm2)) * np.outer(jz, jz)
+            )
+            info += weights[i] * (ji.T @ inv_cov @ ji)
+        else:
+            info += (weights[i] * inv_var) * (ji.T @ ji)
     info = 0.5 * (info + info.T)
     vals, vecs = np.linalg.eigh(info)
     vals = np.maximum(vals, 0.0)
@@ -538,7 +647,8 @@ def solve_pose_info(source, xy, surface: Surface, camera: dict, bounds,
                     max_median_px: float = MAX_MEDIAN_PX,
                     min_hull: float = MIN_HULL_COVERAGE,
                     max_reproject_px: float = MAX_REPROJECT_PX,
-                    min_cells: int = MIN_GRID_CELLS):
+                    min_cells: int = MIN_GRID_CELLS,
+                    dsm_sigma_m: float = 0.0):
     """PnP solver returning Pose with exact 6x6 Jacobian information matrix.
 
     Preserves full-geometry poses identically to solve_pose, and when
@@ -553,5 +663,5 @@ def solve_pose_info(source, xy, surface: Surface, camera: dict, bounds,
         allow_partial_geometry=allow_partial_geometry,
         enforce_geometry_gate=not allow_partial_geometry,
         min_pos_rank=min_pos_rank, max_obs_pos_sigma_m=max_obs_pos_sigma_m,
-        compute_info=True)
+        compute_info=True, dsm_sigma_m=dsm_sigma_m)
     return attempt.pose, attempt.count

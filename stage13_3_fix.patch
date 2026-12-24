@@ -1,0 +1,169 @@
+diff --git a/lab/ltc/ltc_forest_vision.py b/lab/ltc/ltc_forest_vision.py
+index baac8b9..965e440 100644
+--- a/lab/ltc/ltc_forest_vision.py
++++ b/lab/ltc/ltc_forest_vision.py
+@@ -130,6 +130,7 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers,
+                 adaptive: AdaptiveAcceptance | None = None,
+                 merge_tile_correspondences: bool = False,
+                 merge_only_on_weak: bool = True,
++                merge_skip_min_inliers: int | None = None,
+                 dsm_sigma_m: float = 0.0):
+     poses, soft_records = [], []
+     max_pairs = max_inliers = pairs_evaluated = 0
+@@ -241,8 +242,14 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers,
+                 src, dst = detector.pairs(query, refs[i])
+                 rot_pairs.append((src, dst))
+                 _record(src, dst, turns, i)
++        skip_inliers = (
++            3 * int(minimum_inliers)
++            if merge_skip_min_inliers is None
++            else int(merge_skip_min_inliers)
++        )
+         has_rot_strict = any(
+             getattr(p, "acceptance_mode", "strict") in ("", "strict")
++            and int(p.inliers) >= skip_inliers
+             for p in poses[rot_poses_before:]
+         )
+         _record_joint(rot_pairs, turns, has_rot_strict=has_rot_strict)
+@@ -415,6 +422,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
+                allow_fallback: bool = True, allow_partial_geometry: bool = False, min_pos_rank: int = 2,
+                use_pregate: bool = False, adaptive: AdaptiveAcceptance | None = None,
+                merge_tile_correspondences: bool = False, merge_only_on_weak: bool = True,
++               merge_skip_min_inliers: int | None = None,
+                dsm_sigma_m: float = 0.0,
+                fallback_detector=None, fallback_refs=None, cascade_on_low_hull: float = 0.0):
+     t0 = perf_counter()
+@@ -448,6 +456,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
+         plan_tiles, allow_partial_geometry, min_pos_rank, query_cache=query_cache, tried=tried,
+         adaptive=cfg, merge_tile_correspondences=merge_tile_correspondences,
+         merge_only_on_weak=merge_only_on_weak,
++        merge_skip_min_inliers=merge_skip_min_inliers,
+         dsm_sigma_m=dsm_sigma_m)
+     adaptive_summary = None
+     strict_count = len(poses)
+@@ -477,6 +486,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
+             None, allow_partial_geometry, min_pos_rank, query_cache=query_cache, tried=tried,
+             adaptive=cfg, merge_tile_correspondences=merge_tile_correspondences,
+             merge_only_on_weak=merge_only_on_weak,
++            merge_skip_min_inliers=merge_skip_min_inliers,
+             dsm_sigma_m=dsm_sigma_m)
+         soft_records.extend(soft2)
+         max_pairs, max_inliers = max(max_pairs, p2), max(max_inliers, i2)
+@@ -516,6 +526,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
+             query_cache={}, tried=set(), adaptive=cfg,
+             merge_tile_correspondences=merge_tile_correspondences,
+             merge_only_on_weak=merge_only_on_weak,
++            merge_skip_min_inliers=merge_skip_min_inliers,
+             dsm_sigma_m=dsm_sigma_m,
+         )
+         max_pairs = max(max_pairs, p_fb)
+@@ -595,6 +606,7 @@ def estimate(data, models, out, threads, minimum_inliers=MIN_INLIERS, *,
+              prior_trajectories=None, allow_fallback=True, allow_partial_geometry=False, min_pos_rank=2,
+              use_pregate=False, adaptive: AdaptiveAcceptance | None = None,
+              merge_tile_correspondences: bool = False, merge_only_on_weak: bool = True,
++             merge_skip_min_inliers: int | None = None,
+              dsm_sigma_m: float = 0.0,
+              cascade_se2_loftr: bool = False, cascade_on_low_hull: float = 0.0):
+     if out.exists():
+@@ -657,6 +669,7 @@ def estimate(data, models, out, threads, minimum_inliers=MIN_INLIERS, *,
+                             use_pregate=use_pregate, adaptive=cfg,
+                             merge_tile_correspondences=merge_tile_correspondences,
+                             merge_only_on_weak=merge_only_on_weak,
++                            merge_skip_min_inliers=merge_skip_min_inliers,
+                             dsm_sigma_m=dsm_sigma_m,
+                             fallback_detector=fallback_matcher, fallback_refs=fallback_refs,
+                             cascade_on_low_hull=cascade_on_low_hull)
+@@ -683,6 +696,11 @@ def estimate(data, models, out, threads, minimum_inliers=MIN_INLIERS, *,
+     if merge_tile_correspondences:
+         method["merge_tile_correspondences"] = True
+         method["merge_only_on_weak"] = bool(merge_only_on_weak)
++        method["merge_skip_min_inliers"] = (
++            3 * int(minimum_inliers)
++            if merge_skip_min_inliers is None
++            else int(merge_skip_min_inliers)
++        )
+     write_json(out, {
+         "schema": "ltc-forest-visual-v1", "campaign": case.campaign, "horizontal_crs": MAP_CRS,
+         **({} if case == ORIGINAL else {"case": case.name}),
+@@ -734,7 +752,9 @@ if __name__ == "__main__":
+     p.add_argument("--merge-tile-correspondences", action="store_true",
+                    help="Stage13: pool 2D-3D correspondences across overlapping tiles before joint PnP")
+     p.add_argument("--merge-always", action="store_true",
+-                   help="Stage13.2: run joint PnP even when a strict single-tile pose exists (Stage13.1 behavior)")
++                   help="Stage13.2: run joint PnP even when a strong strict single-tile pose exists (Stage13.1 behavior)")
++    p.add_argument("--merge-skip-min-inliers", type=int, default=None,
++                   help="Stage13.3: skip joint PnP when a strict single-tile pose has at least this many inliers (default: 3 * min-inliers)")
+     p.add_argument("--dsm-sigma-m", type=float, default=0.0,
+                    help="Stage13: propagate vertical DSM uncertainty (m) into pnp_information_matrix")
+     p.add_argument("--cascade-se2-loftr", action="store_true",
+@@ -770,6 +790,7 @@ if __name__ == "__main__":
+              use_pregate=args.pregate, adaptive=adaptive,
+              merge_tile_correspondences=args.merge_tile_correspondences,
+              merge_only_on_weak=not args.merge_always,
++             merge_skip_min_inliers=args.merge_skip_min_inliers,
+              dsm_sigma_m=args.dsm_sigma_m,
+              cascade_se2_loftr=args.cascade_se2_loftr,
+              cascade_on_low_hull=args.cascade_low_hull)
+diff --git a/tests/test_stage13_minimal_upgrade.py b/tests/test_stage13_minimal_upgrade.py
+index 8784b62..e9e4e9b 100644
+--- a/tests/test_stage13_minimal_upgrade.py
++++ b/tests/test_stage13_minimal_upgrade.py
+@@ -224,7 +224,16 @@ class TestStage13MinimalUpgrade(unittest.TestCase):
+                 return np.zeros((12, 2), dtype=float), np.zeros((12, 2), dtype=float)
+ 
+         calls = {"joint": 0}
+-        strict_pose = fv.Pose(
++        strong_pose = fv.Pose(
++            easting_northing_height=np.array([10.0, 20.0, 400.0]),
++            r_world_camera=np.eye(3),
++            inliers=35,
++            hull_fraction=0.35,
++            median_px=1.5,
++            geometry_ok=True,
++            acceptance_mode="strict",
++        )
++        weak_strict_pose = fv.Pose(
+             easting_northing_height=np.array([10.0, 20.0, 400.0]),
+             r_world_camera=np.eye(3),
+             inliers=25,
+@@ -234,14 +243,19 @@ class TestStage13MinimalUpgrade(unittest.TestCase):
+             acceptance_mode="strict",
+         )
+ 
+-        def _fake_solve(src, dst, surface, camera, bounds, min_inl):
+-            return strict_pose, 25
++        def _fake_strong(src, dst, surface, camera, bounds, min_inl):
++            return strong_pose, 35
++
++        def _fake_weak(src, dst, surface, camera, bounds, min_inl):
++            return weak_strict_pose, 25
+ 
+         def _fake_joint(*args, **kwargs):
+             calls["joint"] += 1
+             return None, types.SimpleNamespace(total=0, count=0)
+ 
+-        with patch.object(fv, "solve_pose", side_effect=_fake_solve),              patch.object(fv, "solve_pose_joint", side_effect=_fake_joint):
++        with patch.object(fv, "solve_pose", side_effect=_fake_strong), \
++             patch.object(fv, "solve_pose_joint", side_effect=_fake_joint):
++            # Default skip threshold is 3 * minimum_inliers = 30; 35 >= 30 skips joint PnP.
+             fv._run_search(
+                 np.zeros((16, 16), dtype=np.uint8), [object(), object()], _DummyDet(),
+                 object(), {}, (0, 0, 100, 100), 10, (0,), None, False, 2,
+@@ -255,6 +269,17 @@ class TestStage13MinimalUpgrade(unittest.TestCase):
+             )
+             self.assertEqual(calls["joint"], 1)
+ 
++        # Weak strict pose (25 < 3 * 10 = 30) still triggers joint PnP.
++        calls["joint"] = 0
++        with patch.object(fv, "solve_pose", side_effect=_fake_weak), \
++             patch.object(fv, "solve_pose_joint", side_effect=_fake_joint):
++            fv._run_search(
++                np.zeros((16, 16), dtype=np.uint8), [object(), object()], _DummyDet(),
++                object(), {}, (0, 0, 100, 100), 10, (0,), None, False, 2,
++                merge_tile_correspondences=True, merge_only_on_weak=True,
++            )
++            self.assertEqual(calls["joint"], 1)
++
+         def _fake_miss(src, dst, surface, camera, bounds, min_inl):
+             return None, 4
+ 

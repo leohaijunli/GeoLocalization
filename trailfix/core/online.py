@@ -19,8 +19,9 @@ from typing import Literal
 import numpy as np
 
 from .filter import (
-    BASE_R_POSE, H_POSE, REACQ_AGE_S, DelayedStateBuffer, Fix, HeadingBiasEstimator, IMU,
-    RobustFilter, exp, log_so3, observation_cov, to_guide_output,
+    ACCEPTANCE_COV_SCALES, BASE_R_POSE, H_POSE, REACQ_AGE_S, DelayedStateBuffer, Fix,
+    HeadingBiasEstimator, IMU, RobustFilter, exp, log_so3, observation_cov,
+    to_guide_output, transform_camera_info_to_body,
 )
 from .types import GuideOutput
 
@@ -69,6 +70,10 @@ class OnlineConfig:
     # calibration, while extreme multimodal frames are still rejected.
     multi_fix_scatter_scale: float = 0.0
     multi_fix_mode_inflation: float = 0.0
+    # Stage13: fuse anisotropic 6x6 PnP Fisher information matrices (Woodbury-
+    # Cholesky partial update) instead of scalar-scaled isotropic covariance.
+    # Defaults to False so frozen Stage11/12 baselines remain bit-exact.
+    use_info_matrix: bool = False
 
 
 @dataclass(frozen=True)
@@ -110,7 +115,36 @@ class OnlineStats:
     multi_fix_ambiguous: int = 0
     multi_fix_rejected: int = 0
     multi_fix_candidates_used: int = 0
+    info_updates: int = 0
     max_fix_lag_s: float = 0.0
+
+
+def body_info_from_quality(
+    quality: dict | None,
+    r_world_body: np.ndarray,
+    t_bc: np.ndarray,
+) -> np.ndarray | None:
+    """Convert camera-frame ``info_6x6`` in pose quality dict to body frame.
+
+    Applies the congruent extrinsic transform and scales relaxed-acceptance
+    modes down by ``1 / mode_scale**2`` so soft fixes stay conservative in
+    information form as well as covariance form.
+    """
+    if not isinstance(quality, dict) or quality.get("info_6x6") is None:
+        return None
+    try:
+        info_cam = np.asarray(quality["info_6x6"], dtype=float)
+    except (TypeError, ValueError):
+        return None
+    if info_cam.shape != (6, 6) or not np.isfinite(info_cam).all():
+        return None
+    acceptance = str(quality.get("acceptance_mode") or "strict")
+    mode_scale = ACCEPTANCE_COV_SCALES.get(acceptance, ACCEPTANCE_COV_SCALES["strict"])
+    info_body = transform_camera_info_to_body(info_cam, r_world_body, t_bc)
+    if mode_scale > 0.0 and mode_scale != 1.0:
+        info_body = info_body / (mode_scale ** 2)
+    info_body = 0.5 * (info_body + info_body.T)
+    return info_body if np.isfinite(info_body).all() else None
 
 
 def horizontal_sigma_m(state: RobustFilter | None) -> float:
@@ -397,6 +431,8 @@ class AsyncOnlineLocalizer:
                         self.heading_bias.observe(pred_r_at_fix, fix.r)
                     self._remember_accepted_fix(fix)
                     self.stats.delayed_fixes_accepted += 1
+                    if info_body is not None:
+                        self.stats.info_updates += 1
                     return True, nis, weight
 
         cands = [(ts, s) for ts, s in self.buffer._items if ts <= float(fix.t)]
@@ -420,6 +456,8 @@ class AsyncOnlineLocalizer:
         self.buffer.record(self.state)
         self._remember_accepted_fix(fix)
         self.stats.delayed_fixes_accepted += 1
+        if info_body is not None:
+            self.stats.info_updates += 1
         return True, nis, weight
 
     def apply_multi_fix(
@@ -432,6 +470,7 @@ class AsyncOnlineLocalizer:
         current_t: float | None = None,
         strong_reacq: bool = False,
         single_candidate: bool = True,
+        info_bodies: list[np.ndarray | None] | None = None,
     ) -> tuple[bool, float, float]:
         """Fuse several visual-fix hypotheses from one frame by moment matching.
 
@@ -490,9 +529,14 @@ class AsyncOnlineLocalizer:
         if len(qualities) < len(fixes):
             qualities = list(qualities) + [None] * (len(fixes) - len(qualities))
 
+        if info_bodies is None:
+            info_bodies = [None] * len(fixes)
+        elif len(info_bodies) < len(fixes):
+            info_bodies = list(info_bodies) + [None] * (len(fixes) - len(info_bodies))
+
         t_ref = float(fixes[0].t)
-        candidates: list[tuple[Fix, np.ndarray, float]] = []
-        for fix, quality in zip(fixes, qualities):
+        candidates: list[tuple[Fix, np.ndarray, float, np.ndarray | None]] = []
+        for fix, quality, info_b in zip(fixes, qualities, info_bodies):
             if abs(float(fix.t) - t_ref) > 1e-3:
                 raise ValueError("multi-candidate fixes must share one timestamp")
             p = np.asarray(fix.p, dtype=float).reshape(3)
@@ -505,20 +549,28 @@ class AsyncOnlineLocalizer:
                 continue
             if not np.isfinite(r_pose).all():
                 continue
+            valid_info = None
+            if self.cfg.use_info_matrix and info_b is not None:
+                arr = np.asarray(info_b, dtype=float)
+                if arr.shape == (6, 6) and np.isfinite(arr).all():
+                    valid_info = 0.5 * (arr + arr.T)
             pos_var = float(np.trace(r_pose[:3, :3]) / 3.0)
             if not np.isfinite(pos_var) or pos_var <= 0.0:
                 continue
             weight = 1.0 / max(pos_var, float(self.cfg.multi_fix_min_position_weight))
-            candidates.append((Fix(float(fix.t), p, r), r_pose, weight))
+            candidates.append((Fix(float(fix.t), p, r), r_pose, weight, valid_info))
 
         if not candidates:
             self.stats.multi_fix_rejected += 1
             return False, float("inf"), 0.0
 
         if self.state is None:
-            fix0, _, _ = candidates[0]
+            # Stage13 fix: initialize with the highest-weight candidate rather
+            # than arbitrary input list order.
+            best0 = max(candidates, key=lambda item: item[2])
             return self.apply_delayed_fix(
-                fix0, imu, noise, current_t=current_t, strong_reacq=strong_reacq,
+                best0[0], imu, noise, current_t=current_t, r_pose=best0[1],
+                info_body=best0[3], strong_reacq=strong_reacq,
                 single_candidate=single_candidate,
             )
 
@@ -537,16 +589,17 @@ class AsyncOnlineLocalizer:
             best = max(candidates, key=lambda item: item[2])
             return self.apply_delayed_fix(
                 best[0], imu, noise, current_t=current_t, r_pose=best[1],
-                strong_reacq=True, single_candidate=single_candidate,
+                info_body=best[3], strong_reacq=True,
+                single_candidate=single_candidate,
             )
 
-        kept: list[tuple[Fix, np.ndarray, float]] = []
-        for fix, r_pose, weight in candidates:
+        kept: list[tuple[Fix, np.ndarray, float, np.ndarray | None]] = []
+        for fix, r_pose, weight, info_b in candidates:
             gate_ok, gate_nis, _gate_reason = self._joint_fix_gate(
-                fix, imu, noise, r_pose=r_pose, info_body=None, strong_reacq=False
+                fix, imu, noise, r_pose=r_pose, info_body=info_b, strong_reacq=False
             )
             if gate_ok:
-                kept.append((fix, r_pose, weight))
+                kept.append((fix, r_pose, weight, info_b))
         if not kept:
             self.stats.delayed_fixes_rejected += 1
             self.stats.fixes_gate_rejected += 1
@@ -562,7 +615,7 @@ class AsyncOnlineLocalizer:
         # only; height differences carry no mode-separation information here.
         cluster_radius = float(self.cfg.multi_fix_cluster_m)
         clusters: list[list[int]] = []
-        for i, (fix, _r, _w) in enumerate(kept):
+        for i, (fix, _r, _w, _info) in enumerate(kept):
             for members in clusters:
                 seed = kept[members[0]][0].p
                 if math.hypot(float(fix.p[0]) - float(seed[0]),
@@ -677,10 +730,22 @@ class AsyncOnlineLocalizer:
         if ambiguous:
             self.stats.multi_fix_ambiguous += 1
 
+        # Weighted average (not sum) of dominant-mode body information matrices
+        # avoids double-counting correlated overlapping-tile matches.
+        info_mix = None
+        if self.cfg.use_info_matrix and all(item[3] is not None for item in fused):
+            info_mix = np.sum(
+                weights[:, None, None] * np.array([item[3] for item in fused], dtype=float),
+                axis=0,
+            )
+            info_mix = 0.5 * (info_mix + info_mix.T)
+            if not np.isfinite(info_mix).all():
+                info_mix = None
+
         mix_fix = Fix(t_ref, p_bar, r_bar)
         ok, nis, weight = self.apply_delayed_fix(
             mix_fix, imu, noise, current_t=current_t, r_pose=r_mix,
-            strong_reacq=False, single_candidate=single_candidate,
+            info_body=info_mix, strong_reacq=False, single_candidate=single_candidate,
         )
         if not ok:
             self.stats.multi_fix_rejected += 1

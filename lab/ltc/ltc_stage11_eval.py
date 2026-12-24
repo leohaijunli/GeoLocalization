@@ -29,6 +29,8 @@ import numpy as np
 from trailfix.core.dsm_vo import DsmVoBridge
 from trailfix.core.filter import REACQ_AGE_S, REACQ_MIN_HULL, REACQ_MIN_INLIERS
 from trailfix.core.map_store import MapStore
+from trailfix.core.multi_hypothesis import MultiHypothesisESKF
+from trailfix.core.online import body_info_from_quality
 from trailfix.core.online_refit import RefitOnlineConfig, VelocityRefitOnlineLocalizer
 from trailfix.core.scene_gate import low_texture_fraction
 
@@ -130,7 +132,15 @@ def _select_visual_branch(data: Path, assets: Path, spec: EvalCase) -> tuple[Pat
     return base, "default", water_med
 
 
-def run_case(spec: EvalCase, cache: Path, assets: Path, ins_dir: Path) -> dict:
+def run_case(
+    spec: EvalCase,
+    cache: Path,
+    assets: Path,
+    ins_dir: Path,
+    *,
+    use_info_matrix: bool = False,
+    use_multi_hypothesis: bool = False,
+) -> dict:
     data = cache / spec.data_subdir
     case = CASES[spec.case]
     vis_path, branch, water_med = _select_visual_branch(data, assets, spec)
@@ -150,7 +160,8 @@ def run_case(spec: EvalCase, cache: Path, assets: Path, ins_dir: Path) -> dict:
     )
     surface = store.load_surface()
     dsm_vo = DsmVoBridge(surface, camera["K"], camera["dist"])
-    loc = VelocityRefitOnlineLocalizer(RefitOnlineConfig())
+    loc = VelocityRefitOnlineLocalizer(RefitOnlineConfig(use_info_matrix=use_info_matrix))
+    mh = MultiHypothesisESKF() if use_multi_hypothesis else None
 
     t0 = rows[0]["timestamp_us"]
     positions: list[list[float] | None] = []
@@ -191,11 +202,15 @@ def run_case(spec: EvalCase, cache: Path, assets: Path, ins_dir: Path) -> dict:
                 fix, _ = fixes[0]
                 tic = time.perf_counter()
                 loc.initialize(fix)
+                if mh is not None:
+                    mh.seed_from_state(loc.state)
                 init_ms.append((time.perf_counter() - tic) * 1000.0)
                 pos = (loc.state.p[:2] + origin[:2]).tolist()
             elif multi_fixes:
                 tic = time.perf_counter()
                 loc.initialize(multi_fixes[0])
+                if mh is not None:
+                    mh.seed_from_state(loc.state)
                 init_ms.append((time.perf_counter() - tic) * 1000.0)
                 pos = (loc.state.p[:2] + origin[:2]).tolist()
         else:
@@ -210,6 +225,12 @@ def run_case(spec: EvalCase, cache: Path, assets: Path, ins_dir: Path) -> dict:
                 vo_vel=est.velocity_world if use_vo else None,
                 vo_cov=est.cov_vel if use_vo else None,
             )
+            if mh is not None and mh.is_multimodal:
+                mh.predict_all(
+                    imu, t, noise,
+                    vo_vel=est.velocity_world if use_vo else None,
+                    vo_cov=est.cov_vel if use_vo else None,
+                )
             step_ms.append((time.perf_counter() - tic) * 1000.0)
             if has_visual:
                 ref_pose = pose if pose is not None else (multi_qualities[0] if multi_qualities else {})
@@ -223,18 +244,56 @@ def run_case(spec: EvalCase, cache: Path, assets: Path, ins_dir: Path) -> dict:
                 )
                 tic = time.perf_counter()
                 if multi_fixes:
-                    loc.apply_multi_fix(
-                        multi_fixes, multi_qualities, imu, noise, current_t=t,
-                        strong_reacq=strong, single_candidate=True,
+                    info_bodies = [
+                        body_info_from_quality(q, f.r, t_bc) if use_info_matrix else None
+                        for f, q in zip(multi_fixes, multi_qualities)
+                    ]
+                    # Stage13.1 fix: only delegate to MultiHypothesisESKF when the
+                    # filter has already exited the velocity-refit init window AND
+                    # either already holds live branches or sees >=2 separated modes.
+                    # Unimodal/init frames stay on loc.apply_multi_fix so velocity refit,
+                    # joint fix gating, and heading-bias updates are never bypassed.
+                    can_branch = (
+                        mh is not None
+                        and not strong
+                        and loc.refit_count >= 2
+                        and (mh.is_multimodal or mh.count_modes(multi_fixes, multi_qualities) >= 2)
                     )
+                    if can_branch:
+                        if not mh.is_multimodal:
+                            mh.seed_from_state(loc.state)
+                        mh.observe_candidates(
+                            multi_fixes, multi_qualities, info_bodies=info_bodies
+                        )
+                        if mh.active_state is not None:
+                            loc.state = mh.active_state.clone()
+                            loc.buffer.record(loc.state)
+                    else:
+                        loc.apply_multi_fix(
+                            multi_fixes, multi_qualities, imu, noise, current_t=t,
+                            strong_reacq=strong, single_candidate=True,
+                            info_bodies=info_bodies,
+                        )
+                        if mh is not None and loc.state is not None:
+                            mh.seed_from_state(loc.state)
                 else:
                     fix, pose_dict = fixes[0]
-                    loc.apply_delayed_fix(
-                        fix, imu, noise, current_t=t, pose_quality=pose_dict,
-                        strong_reacq=strong, single_candidate=True,
-                    )
+                    info_b = body_info_from_quality(pose_dict, fix.r, t_bc) if use_info_matrix else None
+                    if mh is not None and mh.is_multimodal and not strong:
+                        mh.observe_candidates([fix], [pose_dict], info_bodies=[info_b])
+                        if mh.active_state is not None:
+                            loc.state = mh.active_state.clone()
+                            loc.buffer.record(loc.state)
+                    else:
+                        loc.apply_delayed_fix(
+                            fix, imu, noise, current_t=t, pose_quality=pose_dict,
+                            info_body=info_b, strong_reacq=strong, single_candidate=True,
+                        )
+                        if mh is not None and loc.state is not None:
+                            mh.seed_from_state(loc.state)
                 fix_ms.append((time.perf_counter() - tic) * 1000.0)
-            pos = (loc.state.p[:2] + origin[:2]).tolist()
+            active_state = mh.active_state if (mh is not None and mh.is_multimodal) else loc.state
+            pos = (active_state.p[:2] + origin[:2]).tolist()
         positions.append(pos)
 
         prev_gray = gray
@@ -290,6 +349,14 @@ def run_case(spec: EvalCase, cache: Path, assets: Path, ins_dir: Path) -> dict:
             "skipped_low_texture": dsm_vo.skipped_low_texture,
         },
         "stats": dict(loc.stats.__dict__),
+        "stage13": {
+            "use_info_matrix": use_info_matrix,
+            "use_multi_hypothesis": use_multi_hypothesis,
+            "info_updates": loc.stats.info_updates + (0 if mh is None else mh.stats.info_updates),
+            "info_updates_eskf": loc.stats.info_updates,
+            "info_updates_mh": 0 if mh is None else mh.stats.info_updates,
+            "multi_hypothesis": None if mh is None else dict(mh.stats.__dict__),
+        },
         "refit_count": loc.refit_count,
         "refit_rejected_count": loc.refit_rejected_count,
         "errors_m": [None if e is None else round(e, 2) for e in errors],
@@ -304,13 +371,21 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True, help="Output directory for JSON results")
     parser.add_argument("--case", action="append", choices=[c.name for c in CASES_STAGE11],
                         help="Run only selected case(s); default: all six")
+    parser.add_argument("--use-info-matrix", action="store_true",
+                        help="Stage13: fuse anisotropic 6x6 PnP Fisher information matrices")
+    parser.add_argument("--use-multi-hypothesis", action="store_true",
+                        help="Stage13: enable conditional 2-4 mode cross-frame ESKF disambiguation")
     args = parser.parse_args()
 
     selected = [c for c in CASES_STAGE11 if not args.case or c.name in args.case]
     args.out.mkdir(parents=True, exist_ok=True)
     summary = {}
     for spec in selected:
-        result = run_case(spec, args.cache, args.assets, args.ins or args.assets)
+        result = run_case(
+            spec, args.cache, args.assets, args.ins or args.assets,
+            use_info_matrix=args.use_info_matrix,
+            use_multi_hypothesis=args.use_multi_hypothesis,
+        )
         write_json(args.out / f"{spec.name}.json", result)
         summary[spec.name] = result
         m = result["metrics"]
