@@ -111,8 +111,10 @@ running LightGlue on all 100 (4 rotations x 25 tiles) or 112 (4 x 28) pairs,
    (~1.9 s for the shortlist);
 4. ranks pairs by (homography inliers, mutual NN) and evaluates only the top
    8 with LightGlue + PnP; chosen tiles of a rotation still go through the
-   regular joint-PnP merge. If the shortlist yields no pose at all, the
-   remaining pairs are searched normally so recall is preserved.
+   regular joint-PnP merge. If the shortlist yields neither a pose nor any soft
+   near-miss record, the remaining pairs are searched normally.  Note: this
+   fallback does not trigger when the shortlist produces only soft records
+   that are later rejected (see the two status regressions below).
 
 Descriptor prefilter validation on the no-prior global frames (top-8 LightGlue
 +PnP ~6 s vs 86-96 s for the full 4 x 25/28 search):
@@ -125,18 +127,45 @@ Descriptor prefilter validation on the no-prior global frames (top-8 LightGlue
 | `water_long_31s` 75100 | 54 inl | 41 inl strict, 0.0 m | 2.0 s |
 | `forest_long_31s` 109500 | ambiguous | 32/30 inl strict candidates | 1.9 s |
 
-End-to-end results with `--fast-search --prune-global-pairs` (CPU 4 threads):
+End-to-end results with `--fast-search --prune-global-pairs` (CPU 4 threads,
+Stage13 `info+MH` fusion; the 6 Stage13 cases plus two derived 12-frame
+cross-season clips):
 
-| Case | Frozen latency | Pruned latency | Speedup | Same status | Max pose diff | Fusion RMSE frozen -> pruned | Fusion max frozen -> pruned |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `suburb_winter_11s` | 126.12 s | 32.42 s | 3.89x | 12/12 | 7.89 m | 3.63 -> 3.33 m | 7.11 -> 5.79 m |
-| `suburb_summer_11s` | 472.12 s | 136.50 s | 3.46x | 12/12 | 13.05 m | 10.68 -> 6.55 m | 17.99 -> 10.36 m |
+| Case | Frozen latency | Pruned latency | Speedup | Same status | Max pose diff | Fusion RMSE frozen -> pruned | Fusion max frozen -> pruned | Outputs frozen -> pruned |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `suburb_winter_11s` | 126.12 s | 32.42 s | 3.89x | 12/12 | 7.89 m | 3.63 -> 3.33 m | 7.11 -> 5.79 m | 12 -> 12 |
+| `suburb_summer_11s` | 472.12 s | 136.50 s | 3.46x | 12/12 | 13.05 m | 10.68 -> 6.55 m | 17.99 -> 10.36 m | 12 -> 12 |
+| `forest_winter_11s`* | — | — | — | — | — | 9.31 -> 4.07 m | 18.53 -> 6.83 m | 12 -> 11 |
+| `water_long_31s` | 1392.67 s | 362.28 s | 3.84x | 31/32 | 0.00 m | 5.46 -> 5.91 m | 14.77 -> 14.77 m | 32 -> 32 |
+| `suburb_long_31s` | 539.83 s | 343.58 s | 1.57x | 32/32 | 14.41 m | 3.67 -> 4.23 m | 7.40 -> 13.96 m | 32 -> 32 |
+| `suburb_autumn_11s`* | — | — | — | — | — | 4.20 -> 5.43 m | 7.40 -> 13.96 m | 12 -> 12 |
+| `forest_long_31s` | 800.67 s | 593.73 s | 1.35x | 31/32 | 16.88 m | 6.18 -> 3.75 m | 18.53 -> 9.01 m | 32 -> 31 |
+| `forest_summer_11s` | 1239.68 s | 1186.61 s | 1.05x | 12/12 | — | 0 outputs | — | 0 -> 0 |
+
+\* derived: first 12 frames of `forest_long_31s` / `suburb_long_31s`.
 
 Mechanics: `suburb_winter_11s` first frame `163900` drops from 100 pairs / 82 s
 to 1 pair / 7.8 s (the top-ranked pair is a confident 75-inlier strict pose, so
 early exit fires); `suburb_summer_11s` first frame `215700` drops from 100
 pairs / 84.6 s to 8 pairs / 14.0 s; its 4 `fallback_global` frames stay at
 1 rotation x 25 tiles (22-28 s, or early exit at 12 tiles for 216150/216200).
+`water_long_31s` improves from 1392.7 s to 362.3 s (3.84x), `forest_long_31s`
+from 800.7 s to 593.7 s (1.35x), `suburb_long_31s` from 539.8 s to 343.6 s
+(1.57x).  `forest_summer_11s` has no reliable matches (0/12) in both versions,
+so the shortlist always falls back to the remaining pairs (1.05x only).
+
+Pruning is **not zero-regression yet**:
+- `forest_long_31s`, `suburb_winter_11s`, `suburb_summer_11s` improve in RMSE.
+- `water_long_31s` regresses by +0.45 m RMSE, `suburb_long_31s` by +0.56 m
+  (max 7.40 -> 13.96 m), and the derived `suburb_autumn_11s` clip by +1.23 m.
+- Two visual status regressions: `water_long_31s` 75750 (`visual_fix`, 97
+  inliers -> `no_match`; the fallback single-rotation search over 28 tiles was
+  pruned to top 8 and the correct tile was not in the top 8) and
+  `forest_long_31s` 109500 (`ambiguous`, 48 inliers -> `no_match`; top-8 only
+  yielded three rejected soft near-misses of 46/32/30 inliers).  Losing 109500
+  also drops one output in the derived `forest_winter_11s` clip (12 -> 11).
+- In both cases the shortlist had soft records, so the remaining-pairs fallback
+  did not trigger.
 
 ## Recall note for prior-heading-only fallback
 
