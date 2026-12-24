@@ -143,7 +143,9 @@ Consistent with the repository's `parse_reference` + `body_fix` convention, we r
 
 Note that **1 Hz denotes the trajectory query sampling rate** (every 50th camera frame), *not* real-time 1 Hz CPU execution. Visual matching is evaluated offline and fed into the ESKF via `DelayedStateBuffer` (`max_horizon_s = 40 s`); we therefore characterize the protocol as **1 Hz trajectory-rate, asynchronous delayed-fusion evaluation**. Water evaluations explicitly set `landmark_visual = None` so auto-routing never masks the tested visual pipeline.
 
-> **[Figure 2 Placeholder — `fig2_real_scenes.{png,pdf}`]** *Real-world LTC scene montage comparing query images projected north-up using RTK-INS attitude (top) and archival 2023 orthophoto patches covering the identical ground footprint and scale (bottom), with RANSAC-filtered RaCo-ALIKED+LightGlue correspondence lines and red `+` marking the RTK-INS ground-truth crop center: (a) winter forest `forest_long_31s` (`frame 110300`, $273\times154\text{ m}$), (b) shoreline water `water_long_31s` (`frame 75900`, $358\times201\text{ m}$, showing asymmetric shoreline-only matches), (c) summer suburb `suburb_summer_11s` (`frame 216000`, $354\times199\text{ m}$), (d) winter suburb `suburb_winter_11s` (`frame 164200`, $278\times157\text{ m}$), and (e) dense summer forest `forest_summer_11s` (`frame 167700`, $289\times163\text{ m}$, no reliable feature matches). Residual panel shifts reflect projection/georeferencing error.*
+![Figure 2. Real-world LTC scene montage](fig2_real_scenes.png)
+
+**Figure 2.** *Real-world LTC scene montage comparing query images projected north-up using RTK-INS attitude (top) and archival 2023 orthophoto patches covering the identical ground footprint and scale (bottom), with RANSAC-filtered RaCo-ALIKED+LightGlue correspondence lines and red `+` marking the RTK-INS ground-truth crop center: (a) winter forest `forest_long_31s` (`frame 110300`, $273\times154\text{ m}$), (b) shoreline water `water_long_31s` (`frame 75900`, $358\times201\text{ m}$, showing asymmetric shoreline-only matches), (c) summer suburb `suburb_summer_11s` (`frame 216000`, $354\times199\text{ m}$), (d) winter suburb `suburb_winter_11s` (`frame 164200`, $278\times157\text{ m}$), and (e) dense summer forest `forest_summer_11s` (`frame 167700`, $289\times163\text{ m}$, no reliable feature matches). Residual panel shifts reflect projection/georeferencing error.*
 
 ---
 
@@ -172,7 +174,9 @@ Table 2 compares the Stage 11 baseline (`strict-only`, scalar covariance ESKF) a
 
 Across all three long sequences, visual recovery plus anisotropic $6\times6$ information fusion yields substantial, consistent gains: **−71.4% RMSE** on `forest_long_31s`, **−82.9% RMSE** on `water_long_31s`, and **−51.8% RMSE** on `suburb_long_31s`, with **32/32 (100%)** frames localized within 25 m and maximum errors reduced from 22.88–80.90 m to **7.40–18.53 m**. Notice that switching from scalar covariance (`base`) to the $6\times6$ Fisher information matrix (`+info`) contributes an additional **−18.7% to −33.4%** RMSE reduction on identical visual JSONs (forest: 7.60 $\to$ 6.18 m; water: 7.87 $\to$ 5.46 m; suburb: 5.51 $\to$ 3.67 m). On these three long clips, Stage 13 visual outputs triggered zero MH splits (`splits = 0`, `max_active = 1`), making `+info+MH` identical to `+info`.
 
-> **[Figure 3 Placeholder — `fig3_long_trajectories_errors.{png,pdf}`]** *Horizontal trajectory overlays (left) and per-frame error curves (right) for `forest_long_31s`, `water_long_31s`, and `suburb_long_31s` comparing RTK-INS ground truth, baseline ESKF, Stage 13.3 `base`, and Stage 13.3 `+info`, with 5/10/25 m reference thresholds highlighting visual outage intervals and newly recovered shoreline fixes.*
+![Figure 3. Long-sequence trajectories and horizontal error curves](fig3_long_trajectories_errors.png)
+
+**Figure 3.** *Horizontal trajectory overlays (left) and per-frame error curves (right) for `forest_long_31s`, `water_long_31s`, and `suburb_long_31s` comparing RTK-INS ground truth, baseline ESKF, Stage 13.3 `base`, and Stage 13.3 `+info`, with 5/10/25 m reference thresholds highlighting visual outage intervals and newly recovered shoreline fixes.*
 
 ### 5.2. Intermediate Results: Raw Visual Pose Audit (Before ESKF Smoothing)
 
@@ -234,7 +238,9 @@ Four causal findings emerge directly from Table 4:
 | 60 m/s (no rec. / corr.) | +info | 19.68 | 10.97 | 35.58 | 56.66 | 1 / 6 / 11 | 1 | 1 | 12.63 / 56.66 / 9.12 / 1.33 |
 | **70 m/s** | +info | **10.26** | 9.82 | **15.03** | **16.14** | **3 / 7 / 12** | **0** | 2 | 12.63 / **3.37** / **4.58** / 1.73 |
 
-> **[Figure 5 Placeholder]** *Three-panel quantitative audit and ablation (`fig5_ablation_and_audit`): (a) raw pre-ESKF horizontal error of the 17 newly recovered `water_long_31s` shoreline frames colored by `acceptance_mode` (0 false accepts $>25\text{ m}$), (b) isolated `water_long_31s` ablation plotting ESKF `+info` RMSE against wall-clock matching runtime, and (c) first 6 frames of `suburb_summer_11s` contrasting the 60 vs. 70 m/s startup velocity-refit gate on frame `215750` (56.66 $\to$ 3.37 m).*
+![Figure 4. Water audit, isolated ablation, and summer-suburb startup gate](fig5_ablation_and_audit.png)
+
+**Figure 4.** *Three-panel quantitative audit and ablation (`fig5_ablation_and_audit.{png,pdf}`): (a) raw pre-ESKF horizontal error of the 17 newly recovered `water_long_31s` shoreline frames colored by `acceptance_mode` (0 false accepts $>25\text{ m}$), (b) isolated `water_long_31s` ablation plotting ESKF `+info` RMSE against wall-clock matching runtime, and (c) first 6 frames of `suburb_summer_11s` contrasting the 60 vs. 70 m/s startup velocity-refit gate on frame `215750` (56.66 $\to$ 3.37 m).*
 
 ### 5.4. Cross-Season and Cross-Terrain Evaluation (11 s / 12 Frames)
 
@@ -259,7 +265,9 @@ Table 6 summarizes all five cross-season 12-frame slices across identical cached
 
 *(Note: Fill exact autumn/winter P95/max and `≤5/≤10/≤25` counts for Stage 13.3 from `stage13_3_verify_summary.json` prior to submission. Note that `suburb_winter_11s` baseline `+info+MH` printed 2.46 m in the earlier cross-season runner and 2.47 m in Stage 13.3 verification due to floating-point rounding.)*
 
-> **[Figure 4 Placeholder — `fig4_cross_season_cdf.{png,pdf}`]** *(a) Cross-season 11 s horizontal RMSE comparing `Baseline base (60 m/s)` against `Stage 13.3 +info (70 m/s)` across `forest_winter_11s`, `suburb_autumn_11s`, `suburb_summer_11s`, and `suburb_winter_11s` (with the winter-suburb global-vs-`prior_local` MH trade-off annotated as `2.46 vs. 3.29 m`, and `forest_summer_11s` noted as `0/12`), and (b) empirical horizontal error CDFs (0–75 m, showing full convergence to 1.00) across long clips and `suburb_summer_11s` at 60 vs. 70 m/s.*
+![Figure 5. Cross-season RMSE and empirical horizontal error CDF](fig4_cross_season_cdf.png)
+
+**Figure 5.** *(a) Cross-season 11 s horizontal RMSE comparing `Baseline base (60 m/s)` against `Stage 13.3 +info (70 m/s)` across `forest_winter_11s`, `suburb_autumn_11s`, `suburb_summer_11s`, and `suburb_winter_11s` (with the winter-suburb global-vs-`prior_local` MH trade-off annotated as `2.46 vs. 3.29 m`, and `forest_summer_11s` noted as `0/12`), and (b) empirical horizontal error CDFs (0–75 m, showing full convergence to 1.00) across long clips and `suburb_summer_11s` at 60 vs. 70 m/s.*
 
 ### 5.5. Directional Comparison Against LTC Benchmarks and Summer-Forest Boundary
 
@@ -267,7 +275,9 @@ Because the original LTC paper [3] evaluates single-frame $R_{5/5}$ (3D translat
 
 Crucially, **`forest_summer_11s` defines an honest sparse-feature boundary:** all 12 query frames remain `no_match` (`max_pnp_inliers = [10, 9, 10, 12, 0, 5, 5, 5, 6, 6, 6, 6]`, all $< 20$), so relaxed acceptance receives zero soft candidates (`0 soft / 0 accepted`), the ESKF never initializes, and total matching time increases slightly from 1140.7 s to 1239.7 s (+8.7%). Note that this failure is driven by *query-to-map cross-season phenology mismatch* rather than the "summer forest" label alone: summer `forest02` (2022-06-14) is also labeled 100% forest yet achieves 4.59 m RMSE (`+info+MH`), because it lies in a separate region (~45–112 km away) with different imaging conditions and NRW orthophoto dates. To verify whether dense matching overcomes the `forest_summer_11s` canopy shift, an oracle feasibility diagnostic using Kornia `LoFTR` (ground-truth 550 m tile selection, four $90^\circ$ rotations, `conf >= 0.2`, ~52 s/frame CPU) on the first 4 frames raised candidate matches to 141–210, yet achieved an inlier ratio of only **0.13–0.16** (below both strict `0.30` and relaxed `0.20`). Relaxing the PnP ratio gate to `0.10` yielded only 2 accurate poses (5.48 m, 10.54 m), 1 insufficient-inlier frame (19 inliers), and **1 gross false lock (45.06 m)**. Thus, geometry- and fusion-level improvements recover marginal correspondences (water, winter forest, summer suburb) but cannot replace cross-season dense/foundation-model matchers—and even dense matchers require recalibrated acceptance gates and temporal disambiguation.
 
-> **[Figure 6 Placeholder]** *Summer-forest cross-season failure diagnostic (`fig6_summer_forest_diag`): (a–b) north-up INS-aligned `forest_summer_11s` frame `167700` (dense leaf-on canopy) vs. archival 2023 winter/early-spring orthophoto patch at RTK-INS ground truth, (c) per-frame sparse `max_pnp_inliers` across all 12 frames against the `MIN_INLIERS = 20` gate, and (d) first 4 frames comparing sparse RaCo-ALIKED+LG against the Kornia LoFTR oracle upper bound (annotated with pose errors and 0.13–0.16 inlier ratio).*
+![Figure 6. Summer-forest cross-season failure diagnostic](fig6_summer_forest_diag.png)
+
+**Figure 6.** *Summer-forest cross-season failure diagnostic (`fig6_summer_forest_diag.{png,pdf}`): (a–b) north-up INS-aligned `forest_summer_11s` frame `167700` (dense leaf-on canopy) vs. archival 2023 winter/early-spring orthophoto patch at RTK-INS ground truth, (c) per-frame sparse `max_pnp_inliers` across all 12 frames against the `MIN_INLIERS = 20` gate, and (d) first 4 frames comparing sparse RaCo-ALIKED+LG against the Kornia LoFTR oracle upper bound (annotated with pose errors and 0.13–0.16 inlier ratio).*
 
 ### 5.6. Opt-In Search Acceleration: Fast-Search and Global-Pair Pruning (Stage 13.4)
 
