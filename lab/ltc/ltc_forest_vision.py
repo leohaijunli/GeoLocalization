@@ -125,19 +125,98 @@ def _strict_attempt(attempt, allow_partial_geometry: bool, min_pos_rank: int) ->
     return False
 
 
+def _strict_pose_since(poses, start=0, min_inliers: int = 0) -> bool:
+    """Whether a strict pose with at least ``min_inliers`` was appended at/after ``start``."""
+    return any(
+        getattr(p, "acceptance_mode", "strict") in ("", "strict")
+        and int(p.inliers) >= min_inliers
+        for p in poses[start:]
+    )
+
+
+# Algorithmic global-pair pruning (opt-in).  A full-tile global search evaluates
+# every (rotation, tile) pair with LightGlue (e.g. 4 x 25 = 100 pairs, ~87 s on
+# CPU).  Before paying for that, rank the pairs with a cheap descriptor
+# mutual-NN test and a RANSAC homography consistency check, then run LightGlue
+# only on the top-ranked pairs.  If they yield no pose at all, the remaining
+# pairs are searched normally.
+PRUNE_TOP_K = 8
+PRUNE_NN_CANDIDATES = 40
+PRUNE_RANSAC_ITERS = 400
+PRUNE_RANSAC_PX = 5.0
+
+
+def _rank_global_pairs(queries, refs, rotations, indices, tried):
+    """Cheaply rank (rotation, tile) pairs for a full-tile global search.
+
+    Uses RaCo-ALIKED descriptors of the already-extracted query features and the
+    cached reference tiles: mutual nearest-neighbour matches, followed by a
+    RANSAC homography (query pixels -> map metres) on the best NN candidates.
+    No ONNX inference or PnP is run here.
+    """
+    entries = []
+    for turns in rotations:
+        q = queries[turns]
+        qd = np.asarray(q.desc).reshape(-1, q.desc.shape[-1]).astype(np.float32)
+        qd /= np.maximum(np.linalg.norm(qd, axis=1, keepdims=True), 1e-9)
+        qxy = np.asarray(q.xy, dtype=np.float32).reshape(-1, 2)
+        for i in indices:
+            if (turns, i) in tried:
+                continue
+            r = refs[i]
+            rd = np.asarray(r.desc).reshape(-1, r.desc.shape[-1]).astype(np.float32)
+            rd /= np.maximum(np.linalg.norm(rd, axis=1, keepdims=True), 1e-9)
+            sim = qd @ rd.T
+            best = sim.argmax(1)
+            rev = sim.argmax(0)
+            mutual = rev[best] == np.arange(len(best))
+            idx = np.flatnonzero(mutual)
+            entries.append({
+                "turns": turns, "tile": i, "nn": int(idx.size),
+                "src": qxy[idx],
+                "dst": np.asarray(r.xy, dtype=np.float32)[best[idx]],
+                "geom": 0,
+            })
+    if not entries:
+        return []
+    entries.sort(key=lambda e: -e["nn"])
+    shortlisted = entries[:PRUNE_NN_CANDIDATES]
+    for e in shortlisted:
+        if len(e["src"]) >= 8:
+            _, mask = cv2.findHomography(
+                e["src"], e["dst"], cv2.RANSAC, PRUNE_RANSAC_PX,
+                maxIters=PRUNE_RANSAC_ITERS, confidence=0.99)
+            if mask is not None:
+                e["geom"] = int(mask.sum())
+    shortlisted.sort(key=lambda e: (-e["geom"], -e["nn"]))
+    return [(e["turns"], e["tile"]) for e in shortlisted]
+
+
 def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, rotations,
                 tile_indices, allow_partial_geometry, min_pos_rank, *, query_cache=None, tried=None,
                 adaptive: AdaptiveAcceptance | None = None,
                 merge_tile_correspondences: bool = False,
                 merge_only_on_weak: bool = True,
                 merge_skip_min_inliers: int | None = None,
-                dsm_sigma_m: float = 0.0):
+                dsm_sigma_m: float = 0.0,
+                early_exit_on_strict: bool = False,
+                early_exit_min_inliers: int | None = None,
+                prune_global_pairs: bool = False,
+                prune_top_k: int | None = None):
     poses, soft_records = [], []
     max_pairs = max_inliers = pairs_evaluated = 0
     indices = range(len(refs)) if tile_indices is None else tile_indices
     query_cache = {} if query_cache is None else query_cache
     tried = set() if tried is None else tried
     adaptive_on = adaptive is not None and adaptive.enabled
+    # Only stop on a confident strict pose; a weak strict solution (e.g. a
+    # 28-inlier false lock on a no-prior global frame) must not short-circuit
+    # the rest of the search.
+    early_exit_inliers = (
+        3 * int(minimum_inliers)
+        if early_exit_min_inliers is None
+        else int(early_exit_min_inliers)
+    )
 
     def _solve(src, dst):
         if allow_partial_geometry:
@@ -220,39 +299,79 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
             if pose is not None:
                 poses.append(pose)
 
-    for turns in rotations:
-        pending = [i for i in indices if (turns, i) not in tried]
-        if not pending:
-            continue
-        rot_pairs = []
-        rot_poses_before = len(poses)
-        if isinstance(detector, Se2LoFtrMatcher):
-            for i in pending:
-                tried.add((turns, i))
-                crop, crop_affine = refs[i]
-                src, dst = detector.pairs_dense(gray, crop, crop_affine, QUERY_MODEL_PX, TILE_MODEL_PX, turns)
-                rot_pairs.append((src, dst))
-                _record(src, dst, turns, i)
-        else:
+    def _run_plan(plan):
+        """Run one (rotation, pending tiles) plan; True means early exit fired."""
+        for turns, pending in plan:
+            if not pending:
+                continue
+            rot_pairs = []
+            rot_poses_before = len(poses)
+            if isinstance(detector, Se2LoFtrMatcher):
+                for i in pending:
+                    tried.add((turns, i))
+                    crop, crop_affine = refs[i]
+                    src, dst = detector.pairs_dense(gray, crop, crop_affine, QUERY_MODEL_PX, TILE_MODEL_PX, turns)
+                    rot_pairs.append((src, dst))
+                    _record(src, dst, turns, i)
+                    if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers):
+                        break
+            else:
+                if turns not in query_cache:
+                    query_cache[turns] = detector.features(gray, QUERY_MODEL_PX, turns)
+                query = query_cache[turns]
+                for i in pending:
+                    tried.add((turns, i))
+                    src, dst = detector.pairs(query, refs[i])
+                    rot_pairs.append((src, dst))
+                    _record(src, dst, turns, i)
+                    if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers):
+                        break
+            skip_inliers = (
+                3 * int(minimum_inliers)
+                if merge_skip_min_inliers is None
+                else int(merge_skip_min_inliers)
+            )
+            has_rot_strict = any(
+                getattr(p, "acceptance_mode", "strict") in ("", "strict")
+                and int(p.inliers) >= skip_inliers
+                for p in poses[rot_poses_before:]
+            )
+            _record_joint(rot_pairs, turns, has_rot_strict=has_rot_strict)
+            if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers):
+                return True
+        return False
+
+    prune = (
+        prune_global_pairs
+        and tile_indices is None
+        and not isinstance(detector, Se2LoFtrMatcher)
+    )
+    if prune:
+        for turns in rotations:
             if turns not in query_cache:
                 query_cache[turns] = detector.features(gray, QUERY_MODEL_PX, turns)
-            query = query_cache[turns]
-            for i in pending:
-                tried.add((turns, i))
-                src, dst = detector.pairs(query, refs[i])
-                rot_pairs.append((src, dst))
-                _record(src, dst, turns, i)
-        skip_inliers = (
-            3 * int(minimum_inliers)
-            if merge_skip_min_inliers is None
-            else int(merge_skip_min_inliers)
-        )
-        has_rot_strict = any(
-            getattr(p, "acceptance_mode", "strict") in ("", "strict")
-            and int(p.inliers) >= skip_inliers
-            for p in poses[rot_poses_before:]
-        )
-        _record_joint(rot_pairs, turns, has_rot_strict=has_rot_strict)
+        ranked = _rank_global_pairs(query_cache, refs, rotations, indices, tried)
+        top_k = PRUNE_TOP_K if prune_top_k is None else int(prune_top_k)
+        chosen = ranked[:top_k]
+        # Keep the per-rotation joint-merge contract: all chosen tiles of one
+        # rotation are evaluated together, rotations ordered by best rank.
+        plan, by_turns = [], {}
+        for turns, i in chosen:
+            if turns not in by_turns:
+                by_turns[turns] = []
+                plan.append((turns, by_turns[turns]))
+            by_turns[turns].append(i)
+        stopped = _run_plan(plan)
+        if not stopped and not poses and not soft_records:
+            # The pruned shortlist found nothing; search the remaining pairs so
+            # recall is preserved on hard frames.
+            remaining = [(turns, [i for i in indices if (turns, i) not in tried])
+                         for turns in rotations]
+            _run_plan(remaining)
+    else:
+        plan = [(turns, [i for i in indices if (turns, i) not in tried])
+                for turns in rotations]
+        _run_plan(plan)
     return poses, max_pairs, max_inliers, pairs_evaluated, soft_records
 
 
@@ -424,7 +543,11 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
                merge_tile_correspondences: bool = False, merge_only_on_weak: bool = True,
                merge_skip_min_inliers: int | None = None,
                dsm_sigma_m: float = 0.0,
-               fallback_detector=None, fallback_refs=None, cascade_on_low_hull: float = 0.0):
+               fallback_detector=None, fallback_refs=None, cascade_on_low_hull: float = 0.0,
+               early_exit_on_strict: bool = False,
+               prior_heading_fallback_only: bool = False,
+               prune_global_pairs: bool = False,
+               prune_top_k: int | None = None):
     t0 = perf_counter()
     cfg = adaptive if adaptive is not None else AdaptiveAcceptance()
     adaptive_on = bool(cfg.enabled)
@@ -457,7 +580,10 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
         adaptive=cfg, merge_tile_correspondences=merge_tile_correspondences,
         merge_only_on_weak=merge_only_on_weak,
         merge_skip_min_inliers=merge_skip_min_inliers,
-        dsm_sigma_m=dsm_sigma_m)
+        dsm_sigma_m=dsm_sigma_m,
+        early_exit_on_strict=early_exit_on_strict,
+        prune_global_pairs=prune_global_pairs,
+        prune_top_k=prune_top_k)
     adaptive_summary = None
     strict_count = len(poses)
     if adaptive_on:
@@ -480,18 +606,48 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
     if not poses and search_mode == "prior_local" and allow_fallback:
         search_mode = "fallback_global"
         # Reuse cached query features and skip every (rotation, tile) already tested.
-        rem_rots = tuple(plan_rots) + tuple(r for r in rotations if r not in plan_rots)
+        other_rots = ()
+        if prior_heading_fallback_only and prior is not None:
+            # The prior heading is well constrained (1-4 deg in the frozen
+            # trajectories), so retry the same single heading over all tiles
+            # instead of paying for the three other quarter-turns.
+            rem_rots = tuple(plan_rots)
+            other_rots = tuple(r for r in rotations if r not in plan_rots)
+        else:
+            rem_rots = tuple(plan_rots) + tuple(r for r in rotations if r not in plan_rots)
         poses, p2, i2, eval2, soft2 = _run_search(
             gray, refs, detector, surface, camera, bounds, minimum_inliers, rem_rots,
             None, allow_partial_geometry, min_pos_rank, query_cache=query_cache, tried=tried,
             adaptive=cfg, merge_tile_correspondences=merge_tile_correspondences,
             merge_only_on_weak=merge_only_on_weak,
             merge_skip_min_inliers=merge_skip_min_inliers,
-            dsm_sigma_m=dsm_sigma_m)
+            dsm_sigma_m=dsm_sigma_m,
+            early_exit_on_strict=early_exit_on_strict,
+            prune_global_pairs=prune_global_pairs,
+            prune_top_k=prune_top_k)
         soft_records.extend(soft2)
         max_pairs, max_inliers = max(max_pairs, p2), max(max_inliers, i2)
         pairs_eval += eval2
         plan_rots = rem_rots
+        if not poses and not soft_records and other_rots:
+            # Prior-heading-only fallback found no candidate at all; escalate
+            # to the remaining quarter-turns so recall matches a full fallback.
+            # Frames that do produce soft near-misses keep the cheap single-turn
+            # search (the water no_match frames are all of that kind).
+            poses, p3, i3, eval3, soft3 = _run_search(
+                gray, refs, detector, surface, camera, bounds, minimum_inliers, other_rots,
+                None, allow_partial_geometry, min_pos_rank, query_cache=query_cache, tried=tried,
+                adaptive=cfg, merge_tile_correspondences=merge_tile_correspondences,
+                merge_only_on_weak=merge_only_on_weak,
+                merge_skip_min_inliers=merge_skip_min_inliers,
+                dsm_sigma_m=dsm_sigma_m,
+                early_exit_on_strict=early_exit_on_strict,
+                prune_global_pairs=prune_global_pairs,
+                prune_top_k=prune_top_k)
+            soft_records.extend(soft3)
+            max_pairs, max_inliers = max(max_pairs, p3), max(max_inliers, i3)
+            pairs_eval += eval3
+            plan_rots = tuple(plan_rots) + tuple(other_rots)
         if adaptive_on and adaptive_summary is not None:
             adaptive_summary["soft_records_raw"] = len(soft_records)
             strict_count = len(poses)
@@ -528,6 +684,9 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
             merge_only_on_weak=merge_only_on_weak,
             merge_skip_min_inliers=merge_skip_min_inliers,
             dsm_sigma_m=dsm_sigma_m,
+            early_exit_on_strict=early_exit_on_strict,
+            prune_global_pairs=prune_global_pairs,
+            prune_top_k=prune_top_k,
         )
         max_pairs = max(max_pairs, p_fb)
         max_inliers = max(max_inliers, i_fb)
@@ -608,7 +767,11 @@ def estimate(data, models, out, threads, minimum_inliers=MIN_INLIERS, *,
              merge_tile_correspondences: bool = False, merge_only_on_weak: bool = True,
              merge_skip_min_inliers: int | None = None,
              dsm_sigma_m: float = 0.0,
-             cascade_se2_loftr: bool = False, cascade_on_low_hull: float = 0.0):
+             cascade_se2_loftr: bool = False, cascade_on_low_hull: float = 0.0,
+             early_exit_on_strict: bool = False,
+             prior_heading_fallback_only: bool = False,
+             prune_global_pairs: bool = False,
+             prune_top_k: int | None = None):
     if out.exists():
         raise FileExistsError(out)
     cfg = adaptive if adaptive is not None else AdaptiveAcceptance()
@@ -672,7 +835,11 @@ def estimate(data, models, out, threads, minimum_inliers=MIN_INLIERS, *,
                             merge_skip_min_inliers=merge_skip_min_inliers,
                             dsm_sigma_m=dsm_sigma_m,
                             fallback_detector=fallback_matcher, fallback_refs=fallback_refs,
-                            cascade_on_low_hull=cascade_on_low_hull)
+                            cascade_on_low_hull=cascade_on_low_hull,
+                            early_exit_on_strict=early_exit_on_strict,
+                            prior_heading_fallback_only=prior_heading_fallback_only,
+                            prune_global_pairs=prune_global_pairs,
+                            prune_top_k=prune_top_k)
         rows.append(result)
         extra = ""
         if cfg.enabled:
@@ -701,6 +868,19 @@ def estimate(data, models, out, threads, minimum_inliers=MIN_INLIERS, *,
             if merge_skip_min_inliers is None
             else int(merge_skip_min_inliers)
         )
+    if early_exit_on_strict or prior_heading_fallback_only:
+        method["fast_search"] = {
+            "early_exit_on_strict": bool(early_exit_on_strict),
+            "prior_heading_fallback_only": bool(prior_heading_fallback_only),
+        }
+    if prune_global_pairs:
+        method["prune_global_pairs"] = {
+            "enabled": True,
+            "top_k": PRUNE_TOP_K if prune_top_k is None else int(prune_top_k),
+            "nn_candidates": PRUNE_NN_CANDIDATES,
+            "ransac_iters": PRUNE_RANSAC_ITERS,
+            "ransac_px": PRUNE_RANSAC_PX,
+        }
     write_json(out, {
         "schema": "ltc-forest-visual-v1", "campaign": case.campaign, "horizontal_crs": MAP_CRS,
         **({} if case == ORIGINAL else {"case": case.name}),
@@ -761,6 +941,18 @@ if __name__ == "__main__":
                    help="Stage13: conditionally fall back to SE2-LoFTR on no_match or low-hull frames")
     p.add_argument("--cascade-low-hull", type=float, default=0.0,
                    help="Trigger SE2-LoFTR cascade when primary hull fraction falls below this value")
+    p.add_argument("--early-exit-on-strict", action="store_true",
+                   help="Fast search: stop evaluating remaining tiles/rotations once a strict pose is found")
+    p.add_argument("--prior-heading-fallback-only", action="store_true",
+                   help="Fast search: during global fallback retry only the prior heading rotation")
+    p.add_argument("--fast-search", action="store_true",
+                   help="Enable both --early-exit-on-strict and --prior-heading-fallback-only")
+    p.add_argument("--prune-global-pairs", action="store_true",
+                   help="Algorithmic pruning: for full-tile global search rank (rotation, tile) pairs "
+                        "with a cheap descriptor-NN + RANSAC homography prefilter and run LightGlue "
+                        "only on the top --prune-top-k pairs (fallback to the rest if nothing found)")
+    p.add_argument("--prune-top-k", type=int, default=None,
+                   help=f"Number of top-ranked global pairs to evaluate (default {PRUNE_TOP_K})")
     args = p.parse_args()
     adaptive = AdaptiveAcceptance(
         enabled=args.adaptive_acceptance,
@@ -793,4 +985,8 @@ if __name__ == "__main__":
              merge_skip_min_inliers=args.merge_skip_min_inliers,
              dsm_sigma_m=args.dsm_sigma_m,
              cascade_se2_loftr=args.cascade_se2_loftr,
-             cascade_on_low_hull=args.cascade_low_hull)
+             cascade_on_low_hull=args.cascade_low_hull,
+             early_exit_on_strict=(args.early_exit_on_strict or args.fast_search),
+             prior_heading_fallback_only=(args.prior_heading_fallback_only or args.fast_search),
+             prune_global_pairs=args.prune_global_pairs,
+             prune_top_k=args.prune_top_k)

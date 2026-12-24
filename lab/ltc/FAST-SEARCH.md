@@ -1,0 +1,176 @@
+# Fast-search ablation (opt-in): early exit + prior-heading-only fallback
+
+The Stage 13 visual front-end is dominated by RaCo-ALIKED + LightGlue ONNX
+inference on CPU. On the long/cross-season clips the expensive frames are:
+
+- `global` (no causal prior, e.g. first frame): 4 rotations x 25 tiles = 100 pairs, 60-87 s
+- `fallback_global` (prior-local search missed): all 4 rotations x all tiles again
+- `prior_local` (tracked frames): 1 rotation x 1-4 tiles = 1-4 pairs, 2-5 s
+
+**Both shortcuts below are opt-in and default OFF.** With the default settings
+the frozen Stage 11/12/13 outputs remain bit-exact.
+
+## Switches
+
+`lab/ltc/ltc_forest_vision.py` and its CLI:
+
+| Flag | Effect |
+|---|---|
+| `--early-exit-on-strict` | Stop evaluating remaining tiles/rotations once a **confident** strict pose is found. Confident means strict `inliers >= 3 * minimum_inliers` (default 60), so a weak strict lock cannot short-circuit the search. |
+| `--prior-heading-fallback-only` | During `fallback_global` with a causal prior present, retry only the prior heading rotation (1 quarter-turn) over all tiles instead of all 4 rotations. |
+| `--fast-search` | Enable both switches. |
+
+Python API: `visual_row(..., early_exit_on_strict=..., prior_heading_fallback_only=...)`
+and `estimate(..., early_exit_on_strict=..., prior_heading_fallback_only=...)`.
+
+## Why the confidence gate matters
+
+An early ablation without the `inliers >= 3 * minimum_inliers` gate let the
+first frame of `suburb_summer_11s` (`215700`, a no-prior `global` frame) stop on
+a 28-inlier strict solution. That locked 62.6 m away from the frozen pose and
+the fused ESKF RMSE degraded from 10.26 m to 38.27 m. Requiring a confident
+strict pose (>= 60 inliers) restores the frozen first-frame search: the pose
+differs by at most 9.3 m and fused RMSE is 9.73 m (slightly better than frozen).
+
+## Measured results
+
+Frozen baseline = `<cache>/long_assets/<case>_stage13_visual.json`
+(Stage 13 flags: adaptive acceptance, no-centre-in, merge tile correspondences,
+DSM sigma 1.5 m). Fast = same flags plus `--fast-search`. Fusion evaluation
+uses `ltc_stage11_eval.run_case` with `use_info_matrix=True,
+use_multi_hypothesis=True`.
+
+| Case | Frames | Frozen latency | Fast latency | Speedup | Same status | Max pose diff | Fusion RMSE frozen -> fast | Fusion max frozen -> fast |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `suburb_winter_11s` | 12 | 126.12 s | 83.28 s | 1.51x | 12/12 | 7.89 m | 3.63 -> 3.55 m | 7.11 -> 6.22 m |
+| `suburb_summer_11s` | 12 | 472.12 s | 212.41 s | 2.22x | 12/12 | 9.34 m | 10.26 -> 9.73 m | 16.14 -> 13.52 m |
+| `water_long_31s` | 32 | 1392.7 s | 530.6 s | 2.63x | 32/32 | 0.00 m | 5.46 -> 5.46 m | 14.77 -> 14.77 m |
+| `suburb_long_31s` | 32 | 539.8 s | 416.7 s | 1.30x | 32/32 | 13.10 m | 3.67 -> 3.46 m | 7.40 -> 7.40 m |
+| `forest_long_31s` | 32 | 800.7 s | 759.3 s | 1.05x | 32/32 | 0.00 m | 6.18 -> 6.18 m | 18.53 -> 18.53 m |
+
+Per-frame mechanics (CPU, 4 threads, single-frame latency):
+
+- `suburb_winter_11s`: 11 `prior_local` frames drop from 4 tiles to 1 tile
+  (1 pair) and run in 2.0-2.4 s (~0.42-0.50 fps); the no-prior first frame
+  `163900` is still `global` and takes 59.96 s (66 pairs).
+- `suburb_summer_11s`: 4 `fallback_global` frames drop from 4 rotations/100
+  pairs to 1 rotation/25 pairs (86-91 s -> 22-24 s); `global` first frame
+  `215700` stays at 100 pairs (86.86 s); `prior_local` frames take 4.3-5.3 s.
+
+`forest_summer_11s` is not accelerated by these switches: it has no usable
+prior and finds no reliable strict matches (0/12), so early exit never fires
+and it remains at ~103 s/frame.
+
+## Reproduce
+
+```powershell
+python -m lab.ltc.ltc_fast_search_eval `
+  --models <onnx_models_dir> `
+  --cache <prepared_ltc_cache> `
+  --out <new_output_dir> `
+  --cases suburb_winter_11s suburb_summer_11s water_long_31s suburb_long_31s forest_long_31s
+```
+
+The runner injects the cross-season cases, calls `estimate(..., fast_search=True)`
+without touching frozen files, and compares each frame with the frozen Stage 13
+visual JSON (status, pose difference, inliers, searched rotations, pairs,
+latency). Results are written to `<out>/fast_search_summary.json`.
+
+## Tests
+
+```powershell
+python -m unittest tests.test_fast_search
+```
+
+Covers: default evaluates all tiles/rotations; confident strict pose triggers
+early exit; weak strict pose does not; `--prior-heading-fallback-only` retries
+only the prior rotation during fallback while the default still retries all 4;
+escalation to the remaining rotations when the single-heading pass has neither
+pose nor soft records (and skipping escalation when soft records exist);
+`--prune-global-pairs` evaluates only the top-K ranked pairs and falls back to
+the remaining pairs when the shortlist yields nothing.
+
+The pruning ablation can be rerun with
+`ltc_fast_search_eval --prune-global-pairs --suffix _fast_prune` (the runner
+enables the fast-search shortcuts by default; use `--no-early-exit` /
+`--no-prior-heading-fallback-only` to separate the effects).
+
+## Algorithmic global-pair pruning (opt-in)
+
+`--prune-global-pairs` (optional `--prune-top-k`, default 8) targets the
+no-prior `global` frames and full-tile `fallback_global` searches. Instead of
+running LightGlue on all 100 (4 rotations x 25 tiles) or 112 (4 x 28) pairs,
+`_rank_global_pairs` in `ltc_forest_vision.py`:
+
+1. reuses the already-extracted RaCo-ALIKED query descriptors (one ONNX
+   extraction per rotation) and the cached reference tile descriptors;
+2. computes a mutual nearest-neighbour descriptor match for every pair
+   (~0.4 s for 100 pairs);
+3. shortlists the 40 pairs with the most mutual matches and runs a cheap
+   RANSAC homography check on the query-pixel -> map-metre correspondences
+   (~1.9 s for the shortlist);
+4. ranks pairs by (homography inliers, mutual NN) and evaluates only the top
+   8 with LightGlue + PnP; chosen tiles of a rotation still go through the
+   regular joint-PnP merge. If the shortlist yields no pose at all, the
+   remaining pairs are searched normally so recall is preserved.
+
+Descriptor prefilter validation on the no-prior global frames (top-8 LightGlue
++PnP ~6 s vs 86-96 s for the full 4 x 25/28 search):
+
+| Case / frame | Frozen accepted pose | Top-8 pruned result | Prefilter time |
+|---|---|---|---:|
+| `suburb_summer_11s` 215700 | 47 inl | 39 inl strict, 0.0 m from frozen | 1.9 s |
+| `suburb_winter_11s` 163900 | 99 inl | 76 inl strict, 0.0 m | 1.9 s |
+| `suburb_long_31s` 176400 | 52 inl | 39 inl strict, 0.0 m | 1.9 s |
+| `water_long_31s` 75100 | 54 inl | 41 inl strict, 0.0 m | 2.0 s |
+| `forest_long_31s` 109500 | ambiguous | 32/30 inl strict candidates | 1.9 s |
+
+End-to-end results with `--fast-search --prune-global-pairs` (CPU 4 threads):
+
+| Case | Frozen latency | Pruned latency | Speedup | Same status | Max pose diff | Fusion RMSE frozen -> pruned | Fusion max frozen -> pruned |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `suburb_winter_11s` | 126.12 s | 32.42 s | 3.89x | 12/12 | 7.89 m | 3.63 -> 3.33 m | 7.11 -> 5.79 m |
+| `suburb_summer_11s` | 472.12 s | 136.50 s | 3.46x | 12/12 | 13.05 m | 10.26 -> 6.55 m | 16.14 -> 10.36 m |
+
+Mechanics: `suburb_winter_11s` first frame `163900` drops from 100 pairs / 82 s
+to 1 pair / 7.8 s (the top-ranked pair is a confident 75-inlier strict pose, so
+early exit fires); `suburb_summer_11s` first frame `215700` drops from 100
+pairs / 84.6 s to 8 pairs / 14.0 s; its 4 `fallback_global` frames stay at
+1 rotation x 25 tiles (22-28 s, or early exit at 12 tiles for 216150/216200).
+
+## Recall note for prior-heading-only fallback
+
+With a single-heading fallback (`--prior-heading-fallback-only`), a few frames
+whose prior heading is wrong lose the full-fallback recovery: on the long clips
+this was `suburb_long_31s` 177750 (ambiguous -> no_match) and 177800
+(visual_fix -> no_match) and `forest_long_31s` 110800 (visual_fix -> no_match).
+All three produced **zero soft records** in the single-heading search (inliers
+9-17).  The fallback therefore escalates to the remaining three rotations when
+the single-heading pass finds neither a pose nor any soft near-miss; frames
+that do produce soft near-misses (e.g. the water `no_match` frames) stay on the
+cheap single-turn path.
+
+The escalation restores the frozen status on all three frames (suburb_long
+32/32, forest_long 32/32 same status, max pose difference 0.0 m on
+forest_long).  The cost is that frames which find nothing in any rotation
+escalate as well: on `forest_long_31s` all four zero-soft fallback frames
+escalate (110800 is recovered, 110100/110900/110950 remain `no_match`), so the
+speedup drops to 1.05x; on `suburb_long_31s` two frames escalate (1.30x); on
+`water_long_31s` one zero-soft fallback frame (75500) escalates (2.63x vs
+2.88x without escalation).  A cheap prefilter gate over the remaining rotations
+was tested and cannot separate the recoverable frame from the no-match frames
+(both show 7-10 RANSAC homography inliers), so escalation cannot be made
+selective without losing recall.
+
+Without escalation (single-heading fallback only), the same cases ran in
+271.6 s (suburb_long, 1.99x) and 455.1 s (forest_long, 1.76x) but with the
+three status regressions above.  The default settings remain unchanged and
+bit-exact.
+
+## Next levers (not in this branch)
+
+- GPU (onnxruntime CUDA/DirectML) with batched pair matching: the no-prior
+  `global` frame is ~99% ONNX inference (100 sequential pairs), so GPU batching
+  is the biggest remaining speedup.
+- Tune the global-pair prefilter on more no-prior frames and cut the RANSAC
+  shortlist cost further (currently ~2 s per global frame).

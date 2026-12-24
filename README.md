@@ -62,6 +62,20 @@ python -m lab.ltc.ltc_stage11_eval `
 6. **Water fallback routing**: low-texture fraction ≥ 0.35 routes to the `water_landmark` visual branch.
 7. **No GTSAM dependency** in the retained algorithm path.
 
+## Fast-search ablation (opt-in)
+
+The visual front-end CLI (`lab/ltc/ltc_forest_vision.py`) exposes opt-in
+switches that speed up the expensive no-prior/fallback searches while keeping
+the default path bit-exact: `--early-exit-on-strict` (stop once a confident
+strict pose with `>= 3 * minimum_inliers` inliers is found),
+`--prior-heading-fallback-only` (retry only the prior heading rotation during
+global fallback, escalating to the remaining rotations if the single-heading
+pass finds neither a pose nor any soft near-miss), and `--prune-global-pairs`
+(rank full-tile global candidates with a cheap descriptor-NN + RANSAC
+homography prefilter and run LightGlue only on the top `--prune-top-k` pairs).
+The first two can be enabled together with `--fast-search`. See
+`lab/ltc/FAST-SEARCH.md` for the ablation protocol and measured results.
+
 ## Tests
 
 ```powershell
