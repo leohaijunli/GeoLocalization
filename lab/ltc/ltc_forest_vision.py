@@ -38,6 +38,23 @@ SEED = 43
 # while keeping genuinely distinct modes.
 MULTI_CANDIDATE_MAX = 4
 MULTI_CANDIDATE_DEDUP_M = 5.
+# Derived, behavior-preserving acceptance scales. Expressing these as multiples
+# of base geometry/inlier units keeps the defaults unchanged (20 m, 60 inliers
+# at MIN_INLIERS=20) while documenting how to rescale for other maps/matchers.
+CONSENSUS_RADIUS_M = 4.0 * MULTI_CANDIDATE_DEDUP_M
+CONFIDENT_STRICT_INLIER_FACTOR = 3
+
+
+def resolve_inlier_threshold(minimum_inliers: int, override: int | None) -> int:
+    """Resolve a strict-inlier count gate against the configured minimum.
+
+    ``None`` uses the confident-strict rule ``factor * minimum_inliers``
+    (default 3 x 20 = 60); an explicit override is respected verbatim. Used
+    for both conditional-merge skipping and fast-search early exit.
+    """
+    if override is None:
+        return int(CONFIDENT_STRICT_INLIER_FACTOR * int(minimum_inliers))
+    return int(override)
 
 
 @dataclass(frozen=True)
@@ -47,7 +64,7 @@ class AdaptiveAcceptance:
     enabled: bool = False
     use_consensus: bool = True
     use_prior: bool = True
-    consensus_radius_m: float = 20.0
+    consensus_radius_m: float = CONSENSUS_RADIUS_M
     min_consensus_tiles: int = 2
     require_strict_geometry: bool = True
     prior_k_sigma: float = 3.0
@@ -213,11 +230,7 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
     # Only stop on a confident strict pose; a weak strict solution (e.g. a
     # 28-inlier false lock on a no-prior global frame) must not short-circuit
     # the rest of the search.
-    early_exit_inliers = (
-        3 * int(minimum_inliers)
-        if early_exit_min_inliers is None
-        else int(early_exit_min_inliers)
-    )
+    early_exit_inliers = resolve_inlier_threshold(minimum_inliers, early_exit_min_inliers)
 
     def _solve(src, dst):
         if allow_partial_geometry:
@@ -332,11 +345,7 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
                     _record(src, dst, turns, i)
                     if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers):
                         break
-            skip_inliers = (
-                3 * int(minimum_inliers)
-                if merge_skip_min_inliers is None
-                else int(merge_skip_min_inliers)
-            )
+            skip_inliers = resolve_inlier_threshold(minimum_inliers, merge_skip_min_inliers)
             has_rot_strict = any(
                 getattr(p, "acceptance_mode", "strict") in ("", "strict")
                 and int(p.inliers) >= skip_inliers

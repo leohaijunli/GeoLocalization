@@ -18,8 +18,15 @@ import math
 import numpy as np
 
 from .filter import BASE_R_POSE, Fix, IMU, RobustFilter, initial_velocity, observation_cov
-from .online import AsyncOnlineLocalizer, OnlineConfig
+from .online import AsyncOnlineLocalizer, DEFAULT_FIX_GATE_MAX_SPEED_MPS, OnlineConfig
 from .types import GuideOutput
+
+# Startup refit ceiling as a fraction of the main joint fix speed gate. The
+# value 70/95 (~0.737) leaves a 25 m/s margin to the main gate and evaluates
+# to exactly 70.0 m/s, keeping frozen outputs bit-identical while making the
+# platform-speed dependence explicit.
+REFIT_SPEED_GATE_RATIO = 70.0 / 95.0
+DEFAULT_MAX_REFIT_SPEED_MPS = DEFAULT_FIX_GATE_MAX_SPEED_MPS * REFIT_SPEED_GATE_RATIO
 
 
 @dataclass(frozen=True)
@@ -30,7 +37,7 @@ class RefitOnlineConfig(OnlineConfig):
     max_seed_fixes: int = 4
     # Validated across all 24 prepared LTC short/long/cross-season runs (0 regressions;
     # fixes suburb_summer_11s 60.58 m/s startup rejection while staying below 95 m/s joint gate).
-    max_refit_speed_mps: float = 70.0
+    max_refit_speed_mps: float = DEFAULT_MAX_REFIT_SPEED_MPS
     max_refit_dv_mps: float = 30.0
     init_speed_corroborate_recovery: bool = True
 

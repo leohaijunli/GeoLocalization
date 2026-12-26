@@ -19,10 +19,14 @@ MIN_GRID_CELLS = 4
 MAX_OBS_POS_SIGMA_M = 50.
 # Stage12 Phase 4 relaxed-acceptance floors. Only used by the explicit
 # adaptive/soft acceptance path; the strict solve_pose path is unchanged.
-SOFT_MIN_INLIER_RATIO = .20
-SOFT_MAX_MEDIAN_PX = 7.
-SOFT_MIN_HULL = .06
-SOFT_MIN_GRID_CELLS = 3
+# Expressed relative to the strict gates so the relaxation margins remain
+# interpretable if the strict gates are retuned for another map/platform.
+# Numeric values are bit-identical to the previous constants (0.20, 7.0,
+# 0.06, 3) so frozen outputs are unchanged.
+SOFT_MIN_INLIER_RATIO = round(MIN_INLIER_RATIO * 2.0 / 3.0, 2)
+SOFT_MAX_MEDIAN_PX = 1.75 * MAX_MEDIAN_PX
+SOFT_MIN_HULL = 0.6 * MIN_HULL_COVERAGE
+SOFT_MIN_GRID_CELLS = max(1, MIN_GRID_CELLS - 1)
 TILE_MODEL_PX = 640
 QUERY_MODEL_PX = 448
 RACO_ALIKED_MODELS = {

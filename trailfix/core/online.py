@@ -26,6 +26,9 @@ from .filter import (
 from .types import GuideOutput
 
 SearchMode = Literal["local_prior", "global_full"]
+# Main joint visual-fix speed gate; derived gates express themselves relative
+# to this scale (e.g. RefitOnlineConfig.max_refit_speed_mps).
+DEFAULT_FIX_GATE_MAX_SPEED_MPS = 95.0
 
 
 @dataclass(frozen=True)
@@ -40,7 +43,7 @@ class OnlineConfig:
     min_keyframe_interval_s: float = 1.0
     reacq_age_s: float = REACQ_AGE_S
     # Joint visual-fix gate (applied before ESKF/refit fusion).
-    fix_gate_max_speed_mps: float = 95.0
+    fix_gate_max_speed_mps: float = DEFAULT_FIX_GATE_MAX_SPEED_MPS
     fix_gate_max_heading_deg: float = 25.0
     fix_gate_reacq_max_heading_deg: float = 60.0
     fix_gate_hard_nis: float = 100.0
