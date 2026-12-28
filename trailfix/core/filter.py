@@ -391,6 +391,22 @@ class DelayedStateBuffer:
             keep = np.linspace(0, len(self._items) - 1, self.max_snapshots).round().astype(int)
             self._items = [self._items[i] for i in sorted(set(keep.tolist()))]
 
+    def apply_delayed_velocity(self, t, velocity, covariance, imu, noise, current_t):
+        """Apply a serial worker's velocity at acquisition, then replay IMU."""
+        if current_t < t or current_t-t > self.max_horizon_s:
+            return None
+        snap = next((s for ts,s in reversed(self._items) if ts <= t),None)
+        if snap is None:
+            return None
+        state = snap.clone()
+        if t > state.t:
+            state.predict(imu,t,noise)
+        if not state.correct_velocity(velocity,covariance,t)[0]:
+            return None
+        if current_t > t:
+            state.predict(imu,current_t,noise)
+        return state
+
     def apply_delayed_fix(self, fix: Fix, imu: IMU, noise: np.ndarray, *,
                           r_pose=None, info_body=None, current_t: float | None = None):
         """Insert a historical map fix at fix.t and re-propagate to current_t.

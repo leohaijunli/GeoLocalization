@@ -1,0 +1,240 @@
+diff --git a/lab/ltc/FAST-SEARCH.md b/lab/ltc/FAST-SEARCH.md
+index 53d7aa3..5f8960c 100644
+--- a/lab/ltc/FAST-SEARCH.md
++++ b/lab/ltc/FAST-SEARCH.md
+@@ -196,6 +196,48 @@ Without escalation (single-heading fallback only), the same cases ran in
+ three status regressions above.  The default settings remain unchanged and
+ bit-exact.
+ 
++## Final fix2 (`_fast_prune_fix2`): usable-soft fallback + pooled joint-PnP
++
++Two targeted fixes resolve the two issues observed in the initial pruning ablation:
++
++1. **Usable-soft fallback check (`fast_search_prune_fallback_fix.patch`)**: in
++   `_run_search`, the pruned shortlist now falls back to the remaining pairs
++   whenever no strict pose is found and `_accept_soft_records(...)` accepts
++   **zero** soft candidates (instead of skipping fallback on rejected soft
++   near-misses).
++2. **Per-rotation pooled joint-PnP (`fast_search_joint_merge_fix.patch`)**:
++   `rot_pairs_by_turn` accumulates `(src, dst)` correspondences across the
++   pruned shortlist and fallback passes for each rotation so `_record_joint`
++   always pools the full tile set (e.g., all 28 shoreline tiles) rather than
++   splitting into isolated `top-8` and `remaining-20` chunks.
++
++All 14 unit tests in `tests.test_fast_search` pass.
++
++### Final `_fast_prune_fix2` results (CPU 4 threads, Stage 13 `info+MH`, full)
++
++| Case | Outputs | Frozen -> fix2 RMSE (m) | Med (m) | P95 (m) | Max (m) | <=5 / <=10 / <=25 m | Frozen -> fix2 time | Speedup | Status match |
++|---|---:|---:|---:|---:|---:|---|---:|---:|---:|
++| `forest_long_31s` | 32 -> 32 | 6.18 -> **3.53** | 2.29 -> 2.17 | 11.51 -> 6.34 | 18.53 -> **8.25** | 25 / 32 / 32 | 800.7 -> 652.0 s | **1.23x** | 31/32 (`109500` ambiguous -> visual_fix; 27/28 pose exact) |
++| `water_long_31s` | 32 -> 32 | 5.46 -> **5.46** | 4.19 -> 4.19 | 9.11 -> 9.11 | 14.77 -> 14.77 | 21 / 30 / 32 | 1392.7 -> 477.5 s | **2.92x** | **32/32** (21/21 poses **0.0 m** diff) |
++| `forest_winter_11s`* | 12 -> 12 | 9.31 -> **4.07** | — | — | 18.53 -> **6.76** | 8 / 12 / 12 | — | — | recovered 12/12 |
++
++Unchanged scenes from the fallback-fix full sweep (not impacted by joint-merge on 75750/109500):
++
++| Case | Outputs | Frozen -> pruned RMSE (m) | Max (m) | <=5 / <=10 / <=25 m | Frozen -> pruned time | Speedup | Status match |
++|---|---:|---:|---:|---|---:|---:|---:|
++| `suburb_long_31s` | 32 -> 32 | 3.67 -> 4.23 (+0.56) | 7.40 -> 13.96 | 28 / 31 / 32 | 539.8 -> 328.6 s | 1.64x | 32/32 |
++| `suburb_summer_11s` | 12 -> 12 | 10.68 -> **6.55** | 17.99 -> **10.36** | 3 / 11 / 12 | 472.1 -> 135.6 s | **3.48x** | 12/12 |
++| `suburb_winter_11s` | 12 -> 12 | 3.63 -> **3.33** | 7.11 -> **5.79** | 9 / 12 / 12 | 126.1 -> 30.2 s | **4.18x** | 12/12 |
++| `suburb_autumn_11s`* | 12 -> 12 | 4.20 -> 5.43 (+1.23) | 7.40 -> 13.96 | 8 / 11 / 12 | — | — | — |
++| `forest_summer_11s` | 0 -> 0 | — | — | — | 1239.7 -> 1205.4 s | 1.03x | 12/12 |
++
++\* derived: first 12 frames of `forest_long_31s` / `suburb_long_31s`.
++**Note on `suburb_summer_11s` speed-gate baseline**: the frozen baseline in this table (`10.68 m`) comes from the `fast_search` eval harness; the validated Stage 13.3 `max_refit_speed_mps=70.0` `+info` baseline in the manuscript is `10.26 m`. Align both evaluations to the same `max_refit_speed_mps=70.0` setting when reporting side by side in camera-ready tables.
++
++### Recommended configuration summary
++- **Zero-regression exact mode (`--fast-search`)**: 100% status match on all 5 primary clips, **1.05x–2.63x** speedup.
++- **High-efficiency Stage 13.4 mode (`--fast-search --prune-global-pairs`, fix2)**: **1.23x–4.18x** speedup, exact **0.0 m** match on `water_long_31s` (**2.92x**), strong gains on `forest_long_31s` (`6.18 -> 3.53 m`), `forest_winter_11s` (`9.31 -> 4.07 m`), `suburb_summer_11s` (`10.68 -> 6.55 m`, **3.48x**), and `suburb_winter_11s` (`3.63 -> 3.33 m`, **4.18x**). Remaining trade-off: `suburb_long_31s` `+0.56 m` RMSE (`max 7.40 -> 13.96 m`) and RANSAC call-order change on `forest_long_31s` frame `109500` (`ambiguous -> visual_fix`).
++
+ ## Next levers (not in this branch)
+ 
+ - GPU (onnxruntime CUDA/DirectML) with batched pair matching: the no-prior
+diff --git a/lab/ltc/ltc_forest_vision.py b/lab/ltc/ltc_forest_vision.py
+index f41040c..7b1018d 100644
+--- a/lab/ltc/ltc_forest_vision.py
++++ b/lab/ltc/ltc_forest_vision.py
+@@ -202,7 +202,8 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers,
+                 early_exit_on_strict: bool = False,
+                 early_exit_min_inliers: int | None = None,
+                 prune_global_pairs: bool = False,
+-                prune_top_k: int | None = None):
++                prune_top_k: int | None = None,
++                prior: PriorHint | None = None):
+     poses, soft_records = [], []
+     max_pairs = max_inliers = pairs_evaluated = 0
+     indices = range(len(refs)) if tile_indices is None else tile_indices
+@@ -299,6 +300,11 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers,
+             if pose is not None:
+                 poses.append(pose)
+ 
++    # Accumulate per-rotation correspondences across pruned shortlist + fallback
++    # passes so joint-PnP always pools the full tile set instead of splitting a
++    # rotation into two isolated chunks (e.g. top-8 vs remaining-20).
++    rot_pairs_by_turn: dict[int, list] = {}
++
+     def _run_plan(plan):
+         """Run one (rotation, pending tiles) plan; True means early exit fired."""
+         for turns, pending in plan:
+@@ -336,7 +342,9 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers,
+                 and int(p.inliers) >= skip_inliers
+                 for p in poses[rot_poses_before:]
+             )
+-            _record_joint(rot_pairs, turns, has_rot_strict=has_rot_strict)
++            pooled_pairs = rot_pairs_by_turn.setdefault(turns, [])
++            pooled_pairs.extend(rot_pairs)
++            _record_joint(pooled_pairs, turns, has_rot_strict=has_rot_strict)
+             if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers):
+                 return True
+         return False
+@@ -362,12 +370,21 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers,
+                 plan.append((turns, by_turns[turns]))
+             by_turns[turns].append(i)
+         stopped = _run_plan(plan)
+-        if not stopped and not poses and not soft_records:
+-            # The pruned shortlist found nothing; search the remaining pairs so
+-            # recall is preserved on hard frames.
+-            remaining = [(turns, [i for i in indices if (turns, i) not in tried])
+-                         for turns in rotations]
+-            _run_plan(remaining)
++        if not stopped and not poses:
++            has_usable_soft = False
++            if adaptive_on and soft_records:
++                # Only skip the remaining pairs when the shortlist produced at
++                # least one *accepted* soft candidate. Rejected near-misses
++                # (e.g. water_long_31s 75750, forest_long_31s 109500) must not
++                # block fallback to the full search.
++                accepted_soft, _ = _accept_soft_records(
++                    soft_records, prior, adaptive, min_pos_rank=min_pos_rank
++                )
++                has_usable_soft = bool(accepted_soft)
++            if not has_usable_soft:
++                remaining = [(turns, [i for i in indices if (turns, i) not in tried])
++                             for turns in rotations]
++                _run_plan(remaining)
+     else:
+         plan = [(turns, [i for i in indices if (turns, i) not in tried])
+                 for turns in rotations]
+@@ -583,7 +600,8 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
+         dsm_sigma_m=dsm_sigma_m,
+         early_exit_on_strict=early_exit_on_strict,
+         prune_global_pairs=prune_global_pairs,
+-        prune_top_k=prune_top_k)
++        prune_top_k=prune_top_k,
++        prior=prior)
+     adaptive_summary = None
+     strict_count = len(poses)
+     if adaptive_on:
+@@ -624,7 +642,8 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
+             dsm_sigma_m=dsm_sigma_m,
+             early_exit_on_strict=early_exit_on_strict,
+             prune_global_pairs=prune_global_pairs,
+-            prune_top_k=prune_top_k)
++            prune_top_k=prune_top_k,
++            prior=prior)
+         soft_records.extend(soft2)
+         max_pairs, max_inliers = max(max_pairs, p2), max(max_inliers, i2)
+         pairs_eval += eval2
+@@ -643,7 +662,8 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
+                 dsm_sigma_m=dsm_sigma_m,
+                 early_exit_on_strict=early_exit_on_strict,
+                 prune_global_pairs=prune_global_pairs,
+-                prune_top_k=prune_top_k)
++                prune_top_k=prune_top_k,
++                prior=prior)
+             soft_records.extend(soft3)
+             max_pairs, max_inliers = max(max_pairs, p3), max(max_inliers, i3)
+             pairs_eval += eval3
+@@ -687,6 +707,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
+             early_exit_on_strict=early_exit_on_strict,
+             prune_global_pairs=prune_global_pairs,
+             prune_top_k=prune_top_k,
++            prior=prior,
+         )
+         max_pairs = max(max_pairs, p_fb)
+         max_inliers = max(max_inliers, i_fb)
+diff --git a/tests/test_fast_search.py b/tests/test_fast_search.py
+index cbaed1e..7d5893a 100644
+--- a/tests/test_fast_search.py
++++ b/tests/test_fast_search.py
+@@ -140,6 +140,79 @@ class TestGlobalPairPruning(unittest.TestCase):
+         # 2 pruned pairs + 6 remaining pairs = all 8 pairs searched.
+         self.assertEqual(det.pair_calls, 8)
+ 
++    def test_pruned_search_falls_back_when_soft_records_are_rejected(self):
++        det = _CountingDetector()
++        soft_pose = _strict_pose(15)
++        attempt = type("_A", (), {
++            "pose": soft_pose, "count": 15, "raw_inliers": 15, "total": 60,
++            "physical_ok": True, "centre_in": False, "median_px": 2.0,
++            "hull_fraction": 0.25, "grid_cells": 2,
++        })()
++        with patch.object(fv, "_rank_global_pairs", return_value=[(2, 1), (0, 3)]), \
++             patch.object(fv, "solve_pose_relaxed", return_value=(soft_pose, attempt)), \
++             patch.object(fv, "_accept_soft_records", return_value=([], {})) as acc:
++            poses, *_ = fv._run_search(
++                np.zeros((16, 16), dtype=np.uint8), [object()] * 4, det,
++                object(), _camera(), (0, 0, 100, 100), 20, (0, 2), None, False, 2,
++                adaptive=fv.AdaptiveAcceptance(enabled=True, require_centre_in=False),
++                prune_global_pairs=True, prune_top_k=2,
++            )
++        self.assertFalse(poses)
++        self.assertEqual(acc.call_count, 1)
++        # Rejected soft records must NOT suppress fallback: all 8 pairs searched.
++        self.assertEqual(det.pair_calls, 8)
++
++    def test_pruned_search_skips_fallback_when_soft_record_accepted(self):
++        det = _CountingDetector()
++        soft_pose = _strict_pose(15)
++        attempt = type("_A", (), {
++            "pose": soft_pose, "count": 15, "raw_inliers": 15, "total": 60,
++            "physical_ok": True, "centre_in": False, "median_px": 2.0,
++            "hull_fraction": 0.25, "grid_cells": 2,
++        })()
++        with patch.object(fv, "_rank_global_pairs", return_value=[(2, 1), (0, 3)]), \
++             patch.object(fv, "solve_pose_relaxed", return_value=(soft_pose, attempt)), \
++             patch.object(fv, "_accept_soft_records", return_value=([soft_pose], {})) as acc:
++            poses, *_, soft_out = fv._run_search(
++                np.zeros((16, 16), dtype=np.uint8), [object()] * 4, det,
++                object(), _camera(), (0, 0, 100, 100), 20, (0, 2), None, False, 2,
++                adaptive=fv.AdaptiveAcceptance(enabled=True, require_centre_in=False),
++                prune_global_pairs=True, prune_top_k=2,
++            )
++        self.assertFalse(poses)
++        self.assertTrue(soft_out)
++        self.assertEqual(acc.call_count, 1)
++        # Accepted soft candidate skips remaining pairs (only 2 pruned pairs evaluated).
++        self.assertEqual(det.pair_calls, 2)
++
++    def test_pruned_fallback_pools_all_rotation_pairs_for_joint_pnp(self):
++        det = _CountingDetector()
++        joint_sizes = []
++
++        def _fake_joint(rot_pairs, *a, **kw):
++            joint_sizes.append(len(rot_pairs))
++            attempt = type("_A", (), {
++                "pose": None, "count": 0, "raw_inliers": 0, "total": 0,
++                "physical_ok": False, "centre_in": False, "median_px": 99.0,
++                "hull_fraction": 0.0, "grid_cells": 0,
++            })()
++            return None, attempt
++
++        with patch.object(fv, "_rank_global_pairs", return_value=[(0, 0), (0, 1)]), \
++             patch.object(fv, "solve_pose", return_value=(None, 4)), \
++             patch.object(fv, "solve_pose_joint", side_effect=_fake_joint):
++            poses, *_ = fv._run_search(
++                np.zeros((16, 16), dtype=np.uint8), [object()] * 5, det,
++                object(), _camera(), (0, 0, 100, 100), 20, (0,), None, False, 2,
++                merge_tile_correspondences=True,
++                prune_global_pairs=True, prune_top_k=2,
++            )
++        self.assertFalse(poses)
++        self.assertEqual(det.pair_calls, 5)
++        # First pass pools top-2 tiles; fallback pass pools ALL 5 tiles (2 + 3),
++        # never an isolated 3-tile chunk.
++        self.assertEqual(joint_sizes, [2, 5])
++
+     def test_rank_global_pairs_prefers_descriptor_matching_pair(self):
+         rng = np.random.default_rng(0)
+ 

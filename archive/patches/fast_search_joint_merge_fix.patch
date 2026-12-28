@@ -1,0 +1,64 @@
+diff --git a/lab/ltc/ltc_forest_vision.py b/lab/ltc/ltc_forest_vision.py
+--- a/lab/ltc/ltc_forest_vision.py
++++ b/lab/ltc/ltc_forest_vision.py
+@@ -300,6 +300,11 @@
+             if pose is not None:
+                 poses.append(pose)
+ 
++    # Accumulate per-rotation correspondences across pruned shortlist + fallback
++    # passes so joint-PnP always pools the full tile set instead of splitting a
++    # rotation into two isolated chunks (e.g. top-8 vs remaining-20).
++    rot_pairs_by_turn: dict[int, list] = {}
++
+     def _run_plan(plan):
+         """Run one (rotation, pending tiles) plan; True means early exit fired."""
+         for turns, pending in plan:
+@@ -337,7 +342,9 @@
+                 and int(p.inliers) >= skip_inliers
+                 for p in poses[rot_poses_before:]
+             )
+-            _record_joint(rot_pairs, turns, has_rot_strict=has_rot_strict)
++            pooled_pairs = rot_pairs_by_turn.setdefault(turns, [])
++            pooled_pairs.extend(rot_pairs)
++            _record_joint(pooled_pairs, turns, has_rot_strict=has_rot_strict)
+             if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers):
+                 return True
+         return False
+diff --git a/tests/test_fast_search.py b/tests/test_fast_search.py
+--- a/tests/test_fast_search.py
++++ b/tests/test_fast_search.py
+@@ -185,6 +185,34 @@
+         # Accepted soft candidate skips remaining pairs (only 2 pruned pairs evaluated).
+         self.assertEqual(det.pair_calls, 2)
+ 
++    def test_pruned_fallback_pools_all_rotation_pairs_for_joint_pnp(self):
++        det = _CountingDetector()
++        joint_sizes = []
++
++        def _fake_joint(rot_pairs, *a, **kw):
++            joint_sizes.append(len(rot_pairs))
++            attempt = type("_A", (), {
++                "pose": None, "count": 0, "raw_inliers": 0, "total": 0,
++                "physical_ok": False, "centre_in": False, "median_px": 99.0,
++                "hull_fraction": 0.0, "grid_cells": 0,
++            })()
++            return None, attempt
++
++        with patch.object(fv, "_rank_global_pairs", return_value=[(0, 0), (0, 1)]), \
++             patch.object(fv, "solve_pose", return_value=(None, 4)), \
++             patch.object(fv, "solve_pose_joint", side_effect=_fake_joint):
++            poses, *_ = fv._run_search(
++                np.zeros((16, 16), dtype=np.uint8), [object()] * 5, det,
++                object(), _camera(), (0, 0, 100, 100), 20, (0,), None, False, 2,
++                merge_tile_correspondences=True,
++                prune_global_pairs=True, prune_top_k=2,
++            )
++        self.assertFalse(poses)
++        self.assertEqual(det.pair_calls, 5)
++        # First pass pools top-2 tiles; fallback pass pools ALL 5 tiles (2 + 3),
++        # never an isolated 3-tile chunk.
++        self.assertEqual(joint_sizes, [2, 5])
++
+     def test_rank_global_pairs_prefers_descriptor_matching_pair(self):
+         rng = np.random.default_rng(0)
+ 

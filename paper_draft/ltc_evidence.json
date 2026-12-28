@@ -1,0 +1,460 @@
+{
+  "iou": {
+    "forest_long_31s / forest_summer_11s": 0.7904318724904064,
+    "suburb_winter_11s / suburb_long_31s": 0.8368347353637057,
+    "suburb_winter_11s / suburb_summer_11s": 0.577339793404595,
+    "suburb_long_31s / suburb_summer_11s": 0.5787375854635862
+  },
+  "matchers": [
+    {
+      "scene": "water_long_31s",
+      "matcher": "sift",
+      "queries": 32,
+      "fixes": 0,
+      "raw_rmse_m": null,
+      "above_25m": 0,
+      "visual_wall_s": 722.812235499965
+    },
+    {
+      "scene": "suburb_winter_11s",
+      "matcher": "sift",
+      "queries": 12,
+      "fixes": 0,
+      "raw_rmse_m": null,
+      "above_25m": 0,
+      "visual_wall_s": 718.5335075000185
+    },
+    {
+      "scene": "suburb_summer_11s",
+      "matcher": "sift",
+      "queries": 12,
+      "fixes": 0,
+      "raw_rmse_m": null,
+      "above_25m": 0,
+      "visual_wall_s": 694.3300857000286
+    },
+    {
+      "scene": "water_long_31s",
+      "matcher": "raco-aliked-mnn",
+      "queries": 32,
+      "fixes": 0,
+      "raw_rmse_m": null,
+      "above_25m": 0,
+      "visual_wall_s": 183.38628259999678
+    },
+    {
+      "scene": "suburb_winter_11s",
+      "matcher": "raco-aliked-mnn",
+      "queries": 12,
+      "fixes": 0,
+      "raw_rmse_m": null,
+      "above_25m": 0,
+      "visual_wall_s": 71.69502369995462
+    },
+    {
+      "scene": "suburb_summer_11s",
+      "matcher": "raco-aliked-mnn",
+      "queries": 12,
+      "fixes": 0,
+      "raw_rmse_m": null,
+      "above_25m": 0,
+      "visual_wall_s": 68.87300250004046
+    },
+    {
+      "scene": "water_long_31s",
+      "matcher": "raco-aliked-lg",
+      "queries": 32,
+      "fixes": 4,
+      "raw_rmse_m": 5.323078070455655,
+      "above_25m": 0,
+      "visual_wall_s": 3622.1010919000255
+    },
+    {
+      "scene": "suburb_winter_11s",
+      "matcher": "raco-aliked-lg",
+      "queries": 12,
+      "fixes": 12,
+      "raw_rmse_m": 4.914248283124126,
+      "above_25m": 0,
+      "visual_wall_s": 1182.47570000001
+    },
+    {
+      "scene": "suburb_summer_11s",
+      "matcher": "raco-aliked-lg",
+      "queries": 12,
+      "fixes": 9,
+      "raw_rmse_m": 19.290025620699275,
+      "above_25m": 2,
+      "visual_wall_s": 1114.089709999971
+    },
+    {
+      "scene": "water_long_31s",
+      "matcher": "xfeat-torch",
+      "queries": 32,
+      "fixes": 0,
+      "raw_rmse_m": null,
+      "above_25m": 0,
+      "visual_wall_s": 1886.760286600038
+    },
+    {
+      "scene": "suburb_winter_11s",
+      "matcher": "xfeat-torch",
+      "queries": 12,
+      "fixes": 6,
+      "raw_rmse_m": 10.698384823108327,
+      "above_25m": 0,
+      "visual_wall_s": 821.500116500014
+    },
+    {
+      "scene": "suburb_summer_11s",
+      "matcher": "xfeat-torch",
+      "queries": 12,
+      "fixes": 0,
+      "raw_rmse_m": null,
+      "above_25m": 0,
+      "visual_wall_s": 826.971059500007
+    },
+    {
+      "scene": "water_long_31s",
+      "matcher": "disk-lg",
+      "queries": 32,
+      "fixes": 2,
+      "raw_rmse_m": 4.90072149797446,
+      "above_25m": 0,
+      "visual_wall_s": 5434.231672099966
+    },
+    {
+      "scene": "suburb_winter_11s",
+      "matcher": "disk-lg",
+      "queries": 12,
+      "fixes": 9,
+      "raw_rmse_m": 4.886231452017845,
+      "above_25m": 0,
+      "visual_wall_s": 1761.6712485000025
+    },
+    {
+      "scene": "suburb_summer_11s",
+      "matcher": "disk-lg",
+      "queries": 12,
+      "fixes": 2,
+      "raw_rmse_m": 31.805251508374063,
+      "above_25m": 1,
+      "visual_wall_s": 1806.409202800016
+    }
+  ],
+  "regions": {
+    "water_long_31s": {
+      "n": 32,
+      "outputs": 32,
+      "within_10": 32,
+      "pairs": 992,
+      "crops": 32,
+      "accepted": 24,
+      "fallback": 15,
+      "rmse": 3.096162594727063,
+      "peak": 7.487410152646909,
+      "p95": 5.069265948415326
+    },
+    "forest_long_31s": {
+      "n": 32,
+      "outputs": 32,
+      "within_10": 29,
+      "pairs": 1210,
+      "crops": 26,
+      "accepted": 24,
+      "fallback": 8,
+      "rmse": 5.357408264676853,
+      "peak": 13.826899957908534,
+      "p95": 11.010330199074707
+    },
+    "suburb_long_31s": {
+      "n": 32,
+      "outputs": 32,
+      "within_10": 32,
+      "pairs": 743,
+      "crops": 7,
+      "accepted": 29,
+      "fallback": 4,
+      "rmse": 2.9479108346196266,
+      "peak": 6.137494444535184,
+      "p95": 4.357921252266391
+    }
+  },
+  "seasons": {
+    "forest_long_31s": {
+      "n": 12,
+      "outputs": 12,
+      "within_10": 9,
+      "pairs": 427,
+      "crops": 11,
+      "accepted": 11,
+      "fallback": 1,
+      "rmse": 7.4567591735353504,
+      "peak": 13.826899957908534,
+      "p95": 12.300638670296543
+    },
+    "forest_summer_11s": {
+      "n": 12,
+      "outputs": 9,
+      "within_10": 0,
+      "pairs": 1356,
+      "crops": 12,
+      "accepted": 1,
+      "fallback": 8,
+      "rmse": 30.2507673432397,
+      "peak": 40.079400961526375,
+      "p95": 38.60280028992673
+    },
+    "suburb_winter_11s": {
+      "n": 12,
+      "outputs": 12,
+      "within_10": 12,
+      "pairs": 242,
+      "crops": 2,
+      "accepted": 12,
+      "fallback": 0,
+      "rmse": 2.8606746668381184,
+      "peak": 6.199032640748748,
+      "p95": 5.79224111696989
+    },
+    "suburb_long_31s": {
+      "n": 12,
+      "outputs": 12,
+      "within_10": 12,
+      "pairs": 301,
+      "crops": 2,
+      "accepted": 12,
+      "fallback": 0,
+      "rmse": 3.1248670316752927,
+      "peak": 6.137494444535184,
+      "p95": 5.3175515161203615
+    },
+    "suburb_summer_11s": {
+      "n": 12,
+      "outputs": 12,
+      "within_10": 5,
+      "pairs": 353,
+      "crops": 12,
+      "accepted": 12,
+      "fallback": 3,
+      "rmse": 14.67395947869695,
+      "peak": 27.65871099539511,
+      "p95": 26.187433285716647
+    }
+  },
+  "ablation": {
+    "proposed": {
+      "water_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 32,
+        "pairs": 992,
+        "crops": 32,
+        "accepted": 24,
+        "fallback": 15,
+        "rmse": 3.096162594727063,
+        "peak": 7.487410152646909,
+        "p95": 5.069265948415326
+      },
+      "forest_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 29,
+        "pairs": 1210,
+        "crops": 26,
+        "accepted": 24,
+        "fallback": 8,
+        "rmse": 5.357408264676853,
+        "peak": 13.826899957908534,
+        "p95": 11.010330199074707
+      },
+      "suburb_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 32,
+        "pairs": 743,
+        "crops": 7,
+        "accepted": 29,
+        "fallback": 4,
+        "rmse": 2.9479108346196266,
+        "peak": 6.137494444535184,
+        "p95": 4.357921252266391
+      }
+    },
+    "no_shift": {
+      "water_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 31,
+        "pairs": 888,
+        "crops": 0,
+        "accepted": 24,
+        "fallback": 16,
+        "rmse": 4.5678207696256115,
+        "peak": 10.050354774888278,
+        "p95": 8.487378451265736
+      },
+      "forest_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 28,
+        "pairs": 1208,
+        "crops": 0,
+        "accepted": 24,
+        "fallback": 9,
+        "rmse": 5.549607434631842,
+        "peak": 13.826899957908534,
+        "p95": 10.812998270767094
+      },
+      "suburb_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 32,
+        "pairs": 736,
+        "crops": 0,
+        "accepted": 30,
+        "fallback": 4,
+        "rmse": 2.923847905335484,
+        "peak": 6.137494444535184,
+        "p95": 4.357921252266391
+      }
+    },
+    "no_joint": {
+      "water_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 32,
+        "pairs": 1008,
+        "crops": 32,
+        "accepted": 24,
+        "fallback": 18,
+        "rmse": 4.848396838639832,
+        "peak": 7.742631062831924,
+        "p95": 7.125890660170736
+      },
+      "forest_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 30,
+        "pairs": 1242,
+        "crops": 26,
+        "accepted": 24,
+        "fallback": 9,
+        "rmse": 5.236155955792406,
+        "peak": 13.826899957908534,
+        "p95": 10.160252014394546
+      },
+      "suburb_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 32,
+        "pairs": 679,
+        "crops": 7,
+        "accepted": 29,
+        "fallback": 4,
+        "rmse": 2.873947949663166,
+        "peak": 6.137494444535184,
+        "p95": 4.357921252266391
+      }
+    },
+    "no_information": {
+      "water_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 18,
+        "pairs": 1004,
+        "crops": 32,
+        "accepted": 27,
+        "fallback": 16,
+        "rmse": 18.19993514967229,
+        "peak": 49.592841118660736,
+        "p95": 41.19913173989439
+      },
+      "forest_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 22,
+        "pairs": 1210,
+        "crops": 26,
+        "accepted": 26,
+        "fallback": 8,
+        "rmse": 10.01975541664042,
+        "peak": 24.527100136033305,
+        "p95": 18.926228963940424
+      },
+      "suburb_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 30,
+        "pairs": 702,
+        "crops": 7,
+        "accepted": 32,
+        "fallback": 3,
+        "rmse": 6.242724097843558,
+        "peak": 16.178211616795743,
+        "p95": 11.291697901374052
+      }
+    },
+    "no_heading_priority": {
+      "water_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 32,
+        "pairs": 1976,
+        "crops": 32,
+        "accepted": 25,
+        "fallback": 14,
+        "rmse": 3.0988919320163912,
+        "peak": 7.487410152646909,
+        "p95": 5.069265948415326
+      },
+      "forest_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 29,
+        "pairs": 1357,
+        "crops": 25,
+        "accepted": 25,
+        "fallback": 8,
+        "rmse": 5.31897999935047,
+        "peak": 13.826899957908534,
+        "p95": 11.010330199074707
+      },
+      "suburb_long_31s": {
+        "n": 32,
+        "outputs": 32,
+        "within_10": 32,
+        "pairs": 882,
+        "crops": 7,
+        "accepted": 30,
+        "fallback": 4,
+        "rmse": 2.89804983446712,
+        "peak": 6.137494444535184,
+        "p95": 4.357921252266391
+      }
+    }
+  },
+  "visual_calibration": {
+    "water_long_31s": {
+      "visual_poses": 26,
+      "inside95": 23,
+      "coverage95": 0.8846153846153846,
+      "mean_d2": 2.467491392208228,
+      "scale": 1.0
+    },
+    "forest_long_31s": {
+      "visual_poses": 25,
+      "inside95": 19,
+      "coverage95": 0.76,
+      "mean_d2": 5.293356489352765,
+      "scale": 1.0
+    },
+    "suburb_long_31s": {
+      "visual_poses": 31,
+      "inside95": 28,
+      "coverage95": 0.9032258064516129,
+      "mean_d2": 2.633120844039307,
+      "scale": 1.0
+    }
+  }
+}

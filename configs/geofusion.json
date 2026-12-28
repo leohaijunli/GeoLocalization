@@ -1,0 +1,183 @@
+{
+  "version": "GeoFusion v1.0",
+  "threads": 4,
+  "vision": {
+    "minimum_inliers": 20,
+    "min_pos_rank": 2,
+    "merge_tile_correspondences": true,
+    "merge_only_on_weak": true,
+    "merge_skip_min_inliers": 60,
+    "dsm_sigma_m": 1.5
+  },
+  "acceptance": {
+    "enabled": true,
+    "require_centre_in": false,
+    "require_strict_geometry": false,
+    "horizontal_limit_m": 50.0,
+    "merge_limit_m": 10.0,
+    "prior_chi2": 9.21034
+  },
+  "fusion": {
+    "use_info_matrix": true,
+    "max_refit_speed_mps": 70.0,
+    "max_horizon_s": 40.0
+  },
+  "variants": {
+    "full": {},
+    "baseline": {
+      "acceptance": {
+        "enabled": false
+      },
+      "vision": {
+        "merge_tile_correspondences": false
+      },
+      "fusion": {
+        "use_info_matrix": false
+      }
+    },
+    "no_merge": {
+      "vision": {
+        "merge_tile_correspondences": false
+      }
+    },
+    "always_merge": {
+      "vision": {
+        "merge_only_on_weak": false
+      }
+    },
+    "inlier_only": {
+      "acceptance": {
+        "merge_limit_m": null
+      }
+    },
+    "no_horizontal": {
+      "acceptance": {
+        "horizontal_limit_m": null
+      }
+    },
+    "no_chi2": {
+      "acceptance": {
+        "prior_chi2": null
+      }
+    },
+    "scalar": {
+      "fusion": {
+        "use_info_matrix": false
+      }
+    },
+    "fast": {
+      "vision": {
+        "early_exit_on_strict": true,
+        "prune_global_pairs": true
+      }
+    },
+    "no_horizontal_no_chi2": {
+      "acceptance": {
+        "horizontal_limit_m": null,
+        "prior_chi2": null
+      }
+    },
+    "gain_predict": {
+      "acceptance": {
+        "min_merge_gain": 0.1
+      }
+    },
+    "gain_verify": {
+      "acceptance": {
+        "min_realized_gain": 0.05
+      }
+    },
+    "gain": {
+      "acceptance": {
+        "min_merge_gain": 0.1,
+        "min_realized_gain": 0.05
+      }
+    },
+    "gain_all": {
+      "acceptance": {
+        "min_merge_gain": 0.1,
+        "min_realized_gain": 0.05
+      },
+      "vision": {
+        "merge_only_on_weak": false
+      }
+    },
+    "auto": {
+      "acceptance": {
+        "auto_geometry": true,
+        "merge_limit_m": null
+      },
+      "feedback": {
+        "enabled": true
+      }
+    },
+    "auto_global": {
+      "acceptance": {
+        "auto_geometry": true,
+        "merge_limit_m": null
+      },
+      "feedback": {
+        "enabled": false
+      }
+    },
+    "subspace": {
+      "acceptance": {"auto_geometry": true, "merge_limit_m": null, "anchor_policy": "residual"},
+      "feedback": {"enabled": true},
+      "structure": {"shoreline": true, "route": true, "temporal": true, "attention": "ambiguous", "flow": true, "window": true, "subspace": true, "revision": "1.1-rc5"}
+    },
+    "window": {
+      "acceptance": {"auto_geometry": true, "merge_limit_m": null, "anchor_policy": "residual"},
+      "feedback": {"enabled": true},
+      "structure": {"shoreline": true, "route": true, "temporal": true, "attention": "ambiguous", "flow": true, "window": true, "revision": "1.1-rc5"}
+    },
+    "memory": {
+      "acceptance": {"auto_geometry": true, "merge_limit_m": null, "anchor_policy": "residual"},
+      "feedback": {"enabled": true},
+      "structure": {"shoreline": true, "route": true, "temporal": true, "attention": "ambiguous", "flow": true, "revision": "1.1-rc4"}
+    },
+    "recovery": {
+      "acceptance": {"auto_geometry": true, "merge_limit_m": null, "anchor_policy": "residual"},
+      "feedback": {"enabled": true},
+      "structure": {"shoreline": true, "route": true, "temporal": true, "attention": "ambiguous", "revision": "1.1-rc4"}
+    },
+    "attention": {
+      "acceptance": {"auto_geometry": true, "merge_limit_m": null, "anchor_policy": "residual"},
+      "feedback": {"enabled": true},
+      "structure": {"shoreline": true, "route": true, "temporal": true, "attention": true, "revision": "1.1-rc4"}
+    },
+    "temporal": {
+      "acceptance": {"auto_geometry": true, "merge_limit_m": null, "anchor_policy": "residual"},
+      "feedback": {"enabled": true},
+      "structure": {"shoreline": true, "route": true, "temporal": true, "revision": "1.1-rc4"}
+    },
+    "anchor": {
+      "acceptance": {"auto_geometry": true, "merge_limit_m": null, "anchor_policy": "residual"},
+      "feedback": {"enabled": true},
+      "structure": {"shoreline": true, "route": true, "revision": "1.1-rc3"}
+    },
+    "shore_route": {
+      "acceptance": {"auto_geometry": true, "merge_limit_m": null},
+      "feedback": {"enabled": true},
+      "structure": {"shoreline": true, "route": true, "revision": "1.1-rc2"}
+    },
+    "shore": {
+      "acceptance": {
+        "auto_geometry": true,
+        "merge_limit_m": null
+      },
+      "feedback": {
+        "enabled": true
+      },
+      "structure": {
+        "shoreline": true,
+        "revision": "1.1-rc1"
+      }
+    }
+  },
+  "feedback": {
+    "enabled": true
+  },
+  "structure": {
+    "shoreline": false
+  }
+}

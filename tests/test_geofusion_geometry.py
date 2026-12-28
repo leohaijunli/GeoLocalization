@@ -1,4 +1,4 @@
-"""Unit tests for the Stage13 minimal upgrade combination.
+"""Unit tests for the GeoFusion geometry and fusion.
 
 Covers:
 1. Cross-tile 2D-3D correspondence merging (overlap deduplication + conflict preservation)
@@ -52,7 +52,7 @@ def _make_pose(x: float, y: float, z: float = 400.0, *, inliers: int = 28,
     )
 
 
-class TestStage13MinimalUpgrade(unittest.TestCase):
+class TestGeoFusionGeometry(unittest.TestCase):
     def test_merge_correspondences_dedup_and_conflict(self):
         # Overlapping tile duplicate within (2px, 5m) merges into one averaged match.
         tile_a = (
@@ -106,10 +106,44 @@ class TestStage13MinimalUpgrade(unittest.TestCase):
         acc_strict, _ = fv._accept_soft_records([rec], prior, cfg_strict)
         self.assertEqual(len(acc_strict), 0)
 
-        cfg_obs = fv.AdaptiveAcceptance(enabled=True, require_strict_geometry=False, require_centre_in=False)
+        cfg_obs = fv.AdaptiveAcceptance(enabled=True, require_centre_in=False)
         acc_obs, _ = fv._accept_soft_records([rec], prior, cfg_obs, min_pos_rank=2)
         self.assertEqual(len(acc_obs), 1)
         self.assertEqual(acc_obs[0].acceptance_mode, "relaxed_prior")
+
+    def test_horizontal_and_merge(self):
+        from trailfix.core.matcher import horizontal_covariance
+        pose = _make_pose(0, 0, inliers=80)
+        pose.acceptance_mode = "strict"
+        pose.info_6x6 = np.diag([1., 0., 1., 1., 1., 1.])
+        self.assertIsNone(horizontal_covariance(pose.info_6x6))
+        self.assertFalse(fv._strict_pose_since([pose], 0, 60, 10))
+        pose.info_6x6 = np.diag([1., 1., 0., 1., 1., 1.])
+        self.assertTrue(fv._strict_pose_since([pose], 0, 60, 10))
+        a = np.arange(36).reshape(6, 6) / 30
+        f = a.T @ a + np.eye(6)
+        np.testing.assert_allclose(horizontal_covariance(f), np.linalg.inv(f)[:2, :2])
+
+    def test_prior_direction(self):
+        prior = PriorHint(np.zeros(3), np.eye(3), cov_3x3=np.diag([100.,1.,1.]))
+        cfg = fv.AdaptiveAcceptance(prior_chi2=9.21)
+        pose = _make_pose(10, 0)
+        pose.info_6x6 = np.eye(6)
+        self.assertTrue(fv._prior_consistent(pose, prior, cfg))
+        pose.easting_northing_height[:2] = [0., 10.]
+        self.assertFalse(fv._prior_consistent(pose, prior, cfg))
+
+    def test_joint_cannot_vote_as_independent_tile(self):
+        def candidate(tile):
+            pose = _make_pose(10, 20)
+            a = PnpAttempt(pose=pose, count=28, total=60, raw_inliers=28,
+                           median_px=3, hull_fraction=.18, grid_cells=3,
+                           centre_in=False, physical_ok=True, reason="ok")
+            return dict(pose=pose, tile=tile, attempt=a, turns=0, joint=tile == -1)
+        cfg = fv.AdaptiveAcceptance(enabled=True, require_centre_in=False)
+        for tiles, count in [([3, -1], 0), ([3, 3], 0), ([3, 4, -1], 1)]:
+            accepted, _ = fv._accept_soft_records([candidate(t) for t in tiles], None, cfg)
+            self.assertEqual(len(accepted), count)
 
     def test_body_info_scales_relaxed_mode_and_multi_fix_init_picks_best(self):
         q_strict = {

@@ -1,0 +1,752 @@
+[
+  {
+    "name": "forest_winter_60s",
+    "campaign": "2022-02-23-11-45-35",
+    "first": 109500,
+    "last": 112500,
+    "chunk_hint": 6,
+    "seconds": 60,
+    "raw_frames": 3001,
+    "query_frames": 61,
+    "span_us": 60000112,
+    "start_scene": "forest",
+    "scene_fraction": 0.31123,
+    "mean_coverage": {
+      "forest": 0.56974,
+      "suburb": 0.0,
+      "urban": 0.0,
+      "water": 0.0
+    },
+    "bounds": [
+      358000,
+      5612900,
+      358900,
+      5615700
+    ],
+    "metadata": {
+      "camera.csv": "70b750eafd793f11f71261d15c60a8ad16958a4ba21c38d2cec4412bf64d2191",
+      "semantic_coverage.csv": "50ba6508701e5d08d6629385b1210f64a486577d2e3cd73d0cdb092dc9fd7d42",
+      "image_bounding_boxes.csv": "9878b06aaace0ed9ed123f56f12b84b47241c0537f48446998361db9d155ffbd"
+    }
+  },
+  {
+    "name": "forest_winter_90s",
+    "campaign": "2022-02-23-11-45-35",
+    "first": 109500,
+    "last": 114000,
+    "chunk_hint": 6,
+    "seconds": 90,
+    "raw_frames": 4501,
+    "query_frames": 91,
+    "span_us": 89999923,
+    "start_scene": "forest",
+    "scene_fraction": 0.20751,
+    "mean_coverage": {
+      "forest": 0.43194,
+      "suburb": 0.04547,
+      "urban": 0.0,
+      "water": 0.0
+    },
+    "bounds": [
+      357900,
+      5611800,
+      358900,
+      5615700
+    ],
+    "metadata": {
+      "camera.csv": "70b750eafd793f11f71261d15c60a8ad16958a4ba21c38d2cec4412bf64d2191",
+      "semantic_coverage.csv": "50ba6508701e5d08d6629385b1210f64a486577d2e3cd73d0cdb092dc9fd7d42",
+      "image_bounding_boxes.csv": "9878b06aaace0ed9ed123f56f12b84b47241c0537f48446998361db9d155ffbd"
+    }
+  },
+  {
+    "name": "forest_winter_120s",
+    "campaign": "2022-02-23-11-45-35",
+    "first": 109500,
+    "last": 115500,
+    "chunk_hint": 6,
+    "seconds": 120,
+    "raw_frames": 6001,
+    "query_frames": 121,
+    "span_us": 119999901,
+    "start_scene": "forest",
+    "scene_fraction": 0.15564,
+    "mean_coverage": {
+      "forest": 0.32397,
+      "suburb": 0.04025,
+      "urban": 0.0,
+      "water": 0.0
+    },
+    "bounds": [
+      357800,
+      5610700,
+      358900,
+      5615700
+    ],
+    "metadata": {
+      "camera.csv": "70b750eafd793f11f71261d15c60a8ad16958a4ba21c38d2cec4412bf64d2191",
+      "semantic_coverage.csv": "50ba6508701e5d08d6629385b1210f64a486577d2e3cd73d0cdb092dc9fd7d42",
+      "image_bounding_boxes.csv": "9878b06aaace0ed9ed123f56f12b84b47241c0537f48446998361db9d155ffbd"
+    }
+  },
+  {
+    "name": "water_winter_60s",
+    "campaign": "2022-02-23-11-45-35",
+    "first": 75100,
+    "last": 78100,
+    "chunk_hint": 3,
+    "seconds": 60,
+    "raw_frames": 3001,
+    "query_frames": 61,
+    "span_us": 60000054,
+    "start_scene": "water",
+    "scene_fraction": 0.62113,
+    "mean_coverage": {
+      "forest": 0.018,
+      "suburb": 0.22163,
+      "urban": 0.0,
+      "water": 0.63271
+    },
+    "bounds": [
+      372800,
+      5609200,
+      374000,
+      5612600
+    ],
+    "metadata": {
+      "camera.csv": "70b750eafd793f11f71261d15c60a8ad16958a4ba21c38d2cec4412bf64d2191",
+      "semantic_coverage.csv": "50ba6508701e5d08d6629385b1210f64a486577d2e3cd73d0cdb092dc9fd7d42",
+      "image_bounding_boxes.csv": "9878b06aaace0ed9ed123f56f12b84b47241c0537f48446998361db9d155ffbd"
+    }
+  },
+  {
+    "name": "water_winter_90s",
+    "campaign": "2022-02-23-11-45-35",
+    "first": 75100,
+    "last": 79600,
+    "chunk_hint": 3,
+    "seconds": 90,
+    "raw_frames": 4501,
+    "query_frames": 91,
+    "span_us": 89999894,
+    "start_scene": "water",
+    "scene_fraction": 0.43524,
+    "mean_coverage": {
+      "forest": 0.012,
+      "suburb": 0.19001,
+      "urban": 0.0,
+      "water": 0.52245
+    },
+    "bounds": [
+      372100,
+      5609200,
+      374000,
+      5613700
+    ],
+    "metadata": {
+      "camera.csv": "70b750eafd793f11f71261d15c60a8ad16958a4ba21c38d2cec4412bf64d2191",
+      "semantic_coverage.csv": "50ba6508701e5d08d6629385b1210f64a486577d2e3cd73d0cdb092dc9fd7d42",
+      "image_bounding_boxes.csv": "9878b06aaace0ed9ed123f56f12b84b47241c0537f48446998361db9d155ffbd"
+    }
+  },
+  {
+    "name": "water_winter_120s",
+    "campaign": "2022-02-23-11-45-35",
+    "first": 75100,
+    "last": 81100,
+    "chunk_hint": 3,
+    "seconds": 120,
+    "raw_frames": 6001,
+    "query_frames": 121,
+    "span_us": 119999898,
+    "start_scene": "water",
+    "scene_fraction": 0.32645,
+    "mean_coverage": {
+      "forest": 0.009,
+      "suburb": 0.3498,
+      "urban": 0.01576,
+      "water": 0.40321
+    },
+    "bounds": [
+      371300,
+      5609200,
+      374000,
+      5614600
+    ],
+    "metadata": {
+      "camera.csv": "70b750eafd793f11f71261d15c60a8ad16958a4ba21c38d2cec4412bf64d2191",
+      "semantic_coverage.csv": "50ba6508701e5d08d6629385b1210f64a486577d2e3cd73d0cdb092dc9fd7d42",
+      "image_bounding_boxes.csv": "9878b06aaace0ed9ed123f56f12b84b47241c0537f48446998361db9d155ffbd"
+    }
+  },
+  {
+    "name": "forest_summer_60s",
+    "campaign": "2022-06-10-10-42-22",
+    "first": 167600,
+    "last": 170600,
+    "chunk_hint": 5,
+    "seconds": 60,
+    "raw_frames": 3001,
+    "query_frames": 61,
+    "span_us": 59999954,
+    "start_scene": "forest",
+    "scene_fraction": 0.24758,
+    "mean_coverage": {
+      "forest": 0.53208,
+      "suburb": 0.00098,
+      "urban": 0.0,
+      "water": 0.0
+    },
+    "bounds": [
+      358000,
+      5612600,
+      358900,
+      5615700
+    ],
+    "metadata": {
+      "camera.csv": "07f072e2e9036a158941f699870c4df74a09e4f84bb9d060e4ef379651e9cfc1",
+      "semantic_coverage.csv": "8df1820cc7b69d2dcb671c17ad55fbef008a847eb78dd87586e8ddd4b87b5410",
+      "image_bounding_boxes.csv": "7a76c64477e79477430c0d86c2d3cf7e22162a8e4a0d395ce687d3d93f13c2ca"
+    }
+  },
+  {
+    "name": "forest_summer_90s",
+    "campaign": "2022-06-10-10-42-22",
+    "first": 167600,
+    "last": 172100,
+    "chunk_hint": 5,
+    "seconds": 90,
+    "raw_frames": 4501,
+    "query_frames": 91,
+    "span_us": 89999960,
+    "start_scene": "forest",
+    "scene_fraction": 0.16507,
+    "mean_coverage": {
+      "forest": 0.35901,
+      "suburb": 0.05859,
+      "urban": 0.0,
+      "water": 0.0
+    },
+    "bounds": [
+      357900,
+      5611400,
+      358900,
+      5615700
+    ],
+    "metadata": {
+      "camera.csv": "07f072e2e9036a158941f699870c4df74a09e4f84bb9d060e4ef379651e9cfc1",
+      "semantic_coverage.csv": "8df1820cc7b69d2dcb671c17ad55fbef008a847eb78dd87586e8ddd4b87b5410",
+      "image_bounding_boxes.csv": "7a76c64477e79477430c0d86c2d3cf7e22162a8e4a0d395ce687d3d93f13c2ca"
+    }
+  },
+  {
+    "name": "forest_summer_120s",
+    "campaign": "2022-06-10-10-42-22",
+    "first": 167600,
+    "last": 173600,
+    "chunk_hint": 5,
+    "seconds": 120,
+    "raw_frames": 6001,
+    "query_frames": 121,
+    "span_us": 119999952,
+    "start_scene": "forest",
+    "scene_fraction": 0.12381,
+    "mean_coverage": {
+      "forest": 0.26927,
+      "suburb": 0.04394,
+      "urban": 0.0,
+      "water": 0.0
+    },
+    "bounds": [
+      357700,
+      5610100,
+      358900,
+      5615700
+    ],
+    "metadata": {
+      "camera.csv": "07f072e2e9036a158941f699870c4df74a09e4f84bb9d060e4ef379651e9cfc1",
+      "semantic_coverage.csv": "8df1820cc7b69d2dcb671c17ad55fbef008a847eb78dd87586e8ddd4b87b5410",
+      "image_bounding_boxes.csv": "7a76c64477e79477430c0d86c2d3cf7e22162a8e4a0d395ce687d3d93f13c2ca"
+    }
+  },
+  {
+    "name": "suburb_autumn_60s",
+    "campaign": "2022-10-19-14-14-59",
+    "first": 176400,
+    "last": 179400,
+    "chunk_hint": 13,
+    "seconds": 60,
+    "raw_frames": 3001,
+    "query_frames": 61,
+    "span_us": 59999953,
+    "start_scene": "suburb",
+    "scene_fraction": 0.82506,
+    "mean_coverage": {
+      "forest": 0.06645,
+      "suburb": 0.671,
+      "urban": 0.09278,
+      "water": 0.0
+    },
+    "bounds": [
+      363400,
+      5669700,
+      366200,
+      5670900
+    ],
+    "metadata": {
+      "camera.csv": "d7ac7542024771eb8f5812cf0239c321537c0e605647582df0012a08d59c8b70",
+      "semantic_coverage.csv": "e78efda494b881d717e35416dba6d6d88403d8539fca8486c1f15343df9b4ad8",
+      "image_bounding_boxes.csv": "2dcf39eadcf7df616731450bfc9226a90b0622b639cef234a63683916b8fa9ff"
+    }
+  },
+  {
+    "name": "suburb_autumn_90s",
+    "campaign": "2022-10-19-14-14-59",
+    "first": 176400,
+    "last": 180900,
+    "chunk_hint": 13,
+    "seconds": 90,
+    "raw_frames": 4501,
+    "query_frames": 91,
+    "span_us": 89999872,
+    "start_scene": "suburb",
+    "scene_fraction": 0.64119,
+    "mean_coverage": {
+      "forest": 0.04431,
+      "suburb": 0.6023,
+      "urban": 0.20213,
+      "water": 0.0
+    },
+    "bounds": [
+      363400,
+      5669700,
+      367300,
+      5671100
+    ],
+    "metadata": {
+      "camera.csv": "d7ac7542024771eb8f5812cf0239c321537c0e605647582df0012a08d59c8b70",
+      "semantic_coverage.csv": "e78efda494b881d717e35416dba6d6d88403d8539fca8486c1f15343df9b4ad8",
+      "image_bounding_boxes.csv": "2dcf39eadcf7df616731450bfc9226a90b0622b639cef234a63683916b8fa9ff"
+    }
+  },
+  {
+    "name": "suburb_autumn_120s",
+    "campaign": "2022-10-19-14-14-59",
+    "first": 176400,
+    "last": 182400,
+    "chunk_hint": 13,
+    "seconds": 120,
+    "raw_frames": 6001,
+    "query_frames": 121,
+    "span_us": 119999879,
+    "start_scene": "suburb",
+    "scene_fraction": 0.6194,
+    "mean_coverage": {
+      "forest": 0.04907,
+      "suburb": 0.57972,
+      "urban": 0.15161,
+      "water": 0.0
+    },
+    "bounds": [
+      363400,
+      5669700,
+      368500,
+      5671200
+    ],
+    "metadata": {
+      "camera.csv": "d7ac7542024771eb8f5812cf0239c321537c0e605647582df0012a08d59c8b70",
+      "semantic_coverage.csv": "e78efda494b881d717e35416dba6d6d88403d8539fca8486c1f15343df9b4ad8",
+      "image_bounding_boxes.csv": "2dcf39eadcf7df616731450bfc9226a90b0622b639cef234a63683916b8fa9ff"
+    }
+  },
+  {
+    "name": "suburb_winter_60s",
+    "campaign": "2024-01-29-12-31-01",
+    "first": 163900,
+    "last": 166900,
+    "chunk_hint": 13,
+    "seconds": 60,
+    "raw_frames": 3001,
+    "query_frames": 61,
+    "span_us": 60000011,
+    "start_scene": "suburb",
+    "scene_fraction": 0.72842,
+    "mean_coverage": {
+      "forest": 0.0507,
+      "suburb": 0.60934,
+      "urban": 0.19102,
+      "water": 0.0
+    },
+    "bounds": [
+      363300,
+      5669800,
+      366500,
+      5670900
+    ],
+    "metadata": {
+      "camera.csv": "165a18849586280a9e72450792cdd7d138a8a5ad655a72566a9de32aecc5a5f3",
+      "semantic_coverage.csv": "f9534c55319f0dbb8e27f8746a7366ed8dfc376f4193e4e2983da36af25f0133",
+      "image_bounding_boxes.csv": "3cf1561a61ec9db282818044286cd6be308ab74f8d62843fd3ff5d5763526dc7"
+    }
+  },
+  {
+    "name": "suburb_to_urban_63s",
+    "campaign": "2024-01-29-12-31-01",
+    "first": 163900,
+    "last": 167050,
+    "chunk_hint": 13,
+    "seconds": 63,
+    "raw_frames": 3151,
+    "query_frames": 64,
+    "span_us": 63000006,
+    "start_scene": "suburb",
+    "scene_fraction": 0.69375,
+    "mean_coverage": {
+      "forest": 0.04829,
+      "suburb": 0.59373,
+      "urban": 0.21602,
+      "water": 0.0
+    },
+    "bounds": [
+      363300,
+      5669800,
+      366600,
+      5670900
+    ],
+    "metadata": {
+      "camera.csv": "165a18849586280a9e72450792cdd7d138a8a5ad655a72566a9de32aecc5a5f3",
+      "semantic_coverage.csv": "f9534c55319f0dbb8e27f8746a7366ed8dfc376f4193e4e2983da36af25f0133",
+      "image_bounding_boxes.csv": "3cf1561a61ec9db282818044286cd6be308ab74f8d62843fd3ff5d5763526dc7"
+    }
+  },
+  {
+    "name": "suburb_winter_90s",
+    "campaign": "2024-01-29-12-31-01",
+    "first": 163900,
+    "last": 168400,
+    "chunk_hint": 13,
+    "seconds": 90,
+    "raw_frames": 4501,
+    "query_frames": 91,
+    "span_us": 89999999,
+    "start_scene": "suburb",
+    "scene_fraction": 0.69074,
+    "mean_coverage": {
+      "forest": 0.03523,
+      "suburb": 0.62309,
+      "urban": 0.18967,
+      "water": 0.0
+    },
+    "bounds": [
+      363300,
+      5669800,
+      367700,
+      5671100
+    ],
+    "metadata": {
+      "camera.csv": "165a18849586280a9e72450792cdd7d138a8a5ad655a72566a9de32aecc5a5f3",
+      "semantic_coverage.csv": "f9534c55319f0dbb8e27f8746a7366ed8dfc376f4193e4e2983da36af25f0133",
+      "image_bounding_boxes.csv": "3cf1561a61ec9db282818044286cd6be308ab74f8d62843fd3ff5d5763526dc7"
+    }
+  },
+  {
+    "name": "suburb_winter_120s",
+    "campaign": "2024-01-29-12-31-01",
+    "first": 163900,
+    "last": 169900,
+    "chunk_hint": 13,
+    "seconds": 120,
+    "raw_frames": 6001,
+    "query_frames": 121,
+    "span_us": 120000010,
+    "start_scene": "suburb",
+    "scene_fraction": 0.58207,
+    "mean_coverage": {
+      "forest": 0.07154,
+      "suburb": 0.52547,
+      "urban": 0.14226,
+      "water": 0.0
+    },
+    "bounds": [
+      363300,
+      5669800,
+      368900,
+      5671300
+    ],
+    "metadata": {
+      "camera.csv": "165a18849586280a9e72450792cdd7d138a8a5ad655a72566a9de32aecc5a5f3",
+      "semantic_coverage.csv": "f9534c55319f0dbb8e27f8746a7366ed8dfc376f4193e4e2983da36af25f0133",
+      "image_bounding_boxes.csv": "3cf1561a61ec9db282818044286cd6be308ab74f8d62843fd3ff5d5763526dc7"
+    }
+  },
+  {
+    "name": "urban_winter_60s",
+    "campaign": "2024-01-29-12-31-01",
+    "first": 166400,
+    "last": 169400,
+    "chunk_hint": 13,
+    "seconds": 60,
+    "raw_frames": 3001,
+    "query_frames": 61,
+    "span_us": 60000004,
+    "start_scene": "urban",
+    "scene_fraction": 0.23592,
+    "mean_coverage": {
+      "forest": 0.03096,
+      "suburb": 0.46431,
+      "urban": 0.23347,
+      "water": 0.0
+    },
+    "bounds": [
+      365400,
+      5670000,
+      368500,
+      5671200
+    ],
+    "metadata": {
+      "camera.csv": "165a18849586280a9e72450792cdd7d138a8a5ad655a72566a9de32aecc5a5f3",
+      "semantic_coverage.csv": "f9534c55319f0dbb8e27f8746a7366ed8dfc376f4193e4e2983da36af25f0133",
+      "image_bounding_boxes.csv": "3cf1561a61ec9db282818044286cd6be308ab74f8d62843fd3ff5d5763526dc7"
+    }
+  },
+  {
+    "name": "urban_winter_90s",
+    "campaign": "2024-01-29-12-31-01",
+    "first": 166400,
+    "last": 170900,
+    "chunk_hint": 13,
+    "seconds": 90,
+    "raw_frames": 4501,
+    "query_frames": 91,
+    "span_us": 90000008,
+    "start_scene": "urban",
+    "scene_fraction": 0.1573,
+    "mean_coverage": {
+      "forest": 0.25613,
+      "suburb": 0.30963,
+      "urban": 0.15566,
+      "water": 0.0
+    },
+    "bounds": [
+      365400,
+      5670000,
+      369700,
+      5671300
+    ],
+    "metadata": {
+      "camera.csv": "165a18849586280a9e72450792cdd7d138a8a5ad655a72566a9de32aecc5a5f3",
+      "semantic_coverage.csv": "f9534c55319f0dbb8e27f8746a7366ed8dfc376f4193e4e2983da36af25f0133",
+      "image_bounding_boxes.csv": "3cf1561a61ec9db282818044286cd6be308ab74f8d62843fd3ff5d5763526dc7"
+    }
+  },
+  {
+    "name": "urban_winter_120s",
+    "campaign": "2024-01-29-12-31-01",
+    "first": 166400,
+    "last": 172400,
+    "chunk_hint": 13,
+    "seconds": 120,
+    "raw_frames": 6001,
+    "query_frames": 121,
+    "span_us": 120000006,
+    "start_scene": "urban",
+    "scene_fraction": 0.11798,
+    "mean_coverage": {
+      "forest": 0.30405,
+      "suburb": 0.27034,
+      "urban": 0.11675,
+      "water": 0.0
+    },
+    "bounds": [
+      365400,
+      5670000,
+      371000,
+      5671600
+    ],
+    "metadata": {
+      "camera.csv": "165a18849586280a9e72450792cdd7d138a8a5ad655a72566a9de32aecc5a5f3",
+      "semantic_coverage.csv": "f9534c55319f0dbb8e27f8746a7366ed8dfc376f4193e4e2983da36af25f0133",
+      "image_bounding_boxes.csv": "3cf1561a61ec9db282818044286cd6be308ab74f8d62843fd3ff5d5763526dc7"
+    }
+  },
+  {
+    "name": "suburb_summer_60s",
+    "campaign": "2022-06-14-10-16-48",
+    "first": 215700,
+    "last": 218700,
+    "chunk_hint": 12,
+    "seconds": 60,
+    "raw_frames": 3001,
+    "query_frames": 61,
+    "span_us": 59999985,
+    "start_scene": "suburb",
+    "scene_fraction": 0.6148,
+    "mean_coverage": {
+      "forest": 0.06523,
+      "suburb": 0.56038,
+      "urban": 0.23485,
+      "water": 0.0
+    },
+    "bounds": [
+      363300,
+      5669700,
+      366800,
+      5671100
+    ],
+    "metadata": {
+      "camera.csv": "8c1a9a4c82df505090a2e33dc01e076539fc85d6192fe2f27f350b76832c44bf",
+      "semantic_coverage.csv": "0941a20ebd00f4bab5df190e55d002d6bf0cffe6336e3ad9f5836db8473672ca",
+      "image_bounding_boxes.csv": "96e0e8c10554bc9f6af07313134e5bbed5cfbccc1591aed9e96da3c8b94f33dd"
+    }
+  },
+  {
+    "name": "suburb_summer_90s",
+    "campaign": "2022-06-14-10-16-48",
+    "first": 215700,
+    "last": 220200,
+    "chunk_hint": 12,
+    "seconds": 90,
+    "raw_frames": 4501,
+    "query_frames": 91,
+    "span_us": 89999993,
+    "start_scene": "suburb",
+    "scene_fraction": 0.63697,
+    "mean_coverage": {
+      "forest": 0.05315,
+      "suburb": 0.59692,
+      "urban": 0.17525,
+      "water": 0.0
+    },
+    "bounds": [
+      363300,
+      5669700,
+      368200,
+      5671200
+    ],
+    "metadata": {
+      "camera.csv": "8c1a9a4c82df505090a2e33dc01e076539fc85d6192fe2f27f350b76832c44bf",
+      "semantic_coverage.csv": "0941a20ebd00f4bab5df190e55d002d6bf0cffe6336e3ad9f5836db8473672ca",
+      "image_bounding_boxes.csv": "96e0e8c10554bc9f6af07313134e5bbed5cfbccc1591aed9e96da3c8b94f33dd"
+    }
+  },
+  {
+    "name": "suburb_summer_120s",
+    "campaign": "2022-06-14-10-16-48",
+    "first": 215700,
+    "last": 221700,
+    "chunk_hint": 12,
+    "seconds": 120,
+    "raw_frames": 6001,
+    "query_frames": 121,
+    "span_us": 119999977,
+    "start_scene": "suburb",
+    "scene_fraction": 0.47775,
+    "mean_coverage": {
+      "forest": 0.17304,
+      "suburb": 0.45372,
+      "urban": 0.13144,
+      "water": 0.0
+    },
+    "bounds": [
+      363300,
+      5669700,
+      369600,
+      5671500
+    ],
+    "metadata": {
+      "camera.csv": "8c1a9a4c82df505090a2e33dc01e076539fc85d6192fe2f27f350b76832c44bf",
+      "semantic_coverage.csv": "0941a20ebd00f4bab5df190e55d002d6bf0cffe6336e3ad9f5836db8473672ca",
+      "image_bounding_boxes.csv": "96e0e8c10554bc9f6af07313134e5bbed5cfbccc1591aed9e96da3c8b94f33dd"
+    }
+  },
+  {
+    "name": "forest_june14_60s",
+    "campaign": "2022-06-14-10-16-48",
+    "first": 341800,
+    "last": 344800,
+    "chunk_hint": 24,
+    "seconds": 60,
+    "raw_frames": 3001,
+    "query_frames": 61,
+    "span_us": 59999995,
+    "start_scene": "forest",
+    "scene_fraction": 0.64645,
+    "mean_coverage": {
+      "forest": 0.90616,
+      "suburb": 0.0,
+      "urban": 0.0,
+      "water": 0.0
+    },
+    "bounds": [
+      456500,
+      5662200,
+      459600,
+      5665000
+    ],
+    "metadata": {
+      "camera.csv": "8c1a9a4c82df505090a2e33dc01e076539fc85d6192fe2f27f350b76832c44bf",
+      "semantic_coverage.csv": "0941a20ebd00f4bab5df190e55d002d6bf0cffe6336e3ad9f5836db8473672ca",
+      "image_bounding_boxes.csv": "96e0e8c10554bc9f6af07313134e5bbed5cfbccc1591aed9e96da3c8b94f33dd"
+    }
+  },
+  {
+    "name": "forest_june14_90s",
+    "campaign": "2022-06-14-10-16-48",
+    "first": 341800,
+    "last": 346300,
+    "chunk_hint": 24,
+    "seconds": 90,
+    "raw_frames": 4501,
+    "query_frames": 91,
+    "span_us": 89999982,
+    "start_scene": "forest",
+    "scene_fraction": 0.66696,
+    "mean_coverage": {
+      "forest": 0.90222,
+      "suburb": 0.0,
+      "urban": 0.0,
+      "water": 0.0
+    },
+    "bounds": [
+      455500,
+      5661500,
+      459600,
+      5665000
+    ],
+    "metadata": {
+      "camera.csv": "8c1a9a4c82df505090a2e33dc01e076539fc85d6192fe2f27f350b76832c44bf",
+      "semantic_coverage.csv": "0941a20ebd00f4bab5df190e55d002d6bf0cffe6336e3ad9f5836db8473672ca",
+      "image_bounding_boxes.csv": "96e0e8c10554bc9f6af07313134e5bbed5cfbccc1591aed9e96da3c8b94f33dd"
+    }
+  },
+  {
+    "name": "forest_june14_120s",
+    "campaign": "2022-06-14-10-16-48",
+    "first": 341800,
+    "last": 347800,
+    "chunk_hint": 24,
+    "seconds": 120,
+    "raw_frames": 6001,
+    "query_frames": 121,
+    "span_us": 119999994,
+    "start_scene": "forest",
+    "scene_fraction": 0.75021,
+    "mean_coverage": {
+      "forest": 0.92666,
+      "suburb": 0.0,
+      "urban": 0.0,
+      "water": 0.0
+    },
+    "bounds": [
+      454500,
+      5660500,
+      459600,
+      5665000
+    ],
+    "metadata": {
+      "camera.csv": "8c1a9a4c82df505090a2e33dc01e076539fc85d6192fe2f27f350b76832c44bf",
+      "semantic_coverage.csv": "0941a20ebd00f4bab5df190e55d002d6bf0cffe6336e3ad9f5836db8473672ca",
+      "image_bounding_boxes.csv": "96e0e8c10554bc9f6af07313134e5bbed5cfbccc1591aed9e96da3c8b94f33dd"
+    }
+  }
+]

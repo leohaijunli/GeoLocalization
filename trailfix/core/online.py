@@ -73,7 +73,7 @@ class OnlineConfig:
     # calibration, while extreme multimodal frames are still rejected.
     multi_fix_scatter_scale: float = 0.0
     multi_fix_mode_inflation: float = 0.0
-    # Stage13: fuse anisotropic 6x6 PnP Fisher information matrices (Woodbury-
+    # fuse anisotropic 6x6 PnP Fisher information matrices (Woodbury-
     # Cholesky partial update) instead of scalar-scaled isotropic covariance.
     # Defaults to False so frozen Stage11/12 baselines remain bit-exact.
     use_info_matrix: bool = False
@@ -568,7 +568,7 @@ class AsyncOnlineLocalizer:
             return False, float("inf"), 0.0
 
         if self.state is None:
-            # Stage13 fix: initialize with the highest-weight candidate rather
+            # initialize with the highest-weight candidate rather
             # than arbitrary input list order.
             best0 = max(candidates, key=lambda item: item[2])
             return self.apply_delayed_fix(

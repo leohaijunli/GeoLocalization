@@ -38,6 +38,7 @@ class Pose:
     observability_rank: int | None = None
     pos_sigma_range_m: tuple[float, float] | None = None
     acceptance_mode: str = "strict"
+    joint: bool = False
 
     def key(self):
         return bool(self.geometry_ok), self.inliers, self.hull_fraction, -self.median_px

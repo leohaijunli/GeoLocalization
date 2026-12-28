@@ -1,0 +1,40 @@
+{
+  "version": "RC9-E1",
+  "engine": "bjohnsonfl/Madgwick_Filter",
+  "beta": 0.005,
+  "imu_hz": 200,
+  "image_hz": 50,
+  "tracking_hz": 30,
+  "map_hz": 1,
+  "preflight_s": 120,
+  "initialization": "first INS quaternion only",
+  "sigma_deg": [
+    0.1,
+    0.1,
+    1.0
+  ],
+  "models": {
+    "raco_aliked_extractor_k512.onnx": "83209276023a54ff4e820cb69900aed4ecc3cc39b072411ff20fe0062e4c2026",
+    "lightglue_matcher_k512.onnx": "4e5348ecffd09e428ae3368a44e5b6c8800a45ae2d2b3a72691a6504dc2138fe"
+  },
+  "sha256": {
+    "configs/rc8_navigation.json": "9caa5017a861b87cfbdc0ffa960263d161e619bb7627ece542b65b7d273b520a",
+    "experiments/rc9_madgwick_bridge.c": "933710c30f69ff9ab72e9196b98d28a7a2587a0328e5f2c3e5561e61d5019807",
+    "third_party/Madgwick_Filter/madgwickFilter.c": "12faa0d3a6bd051873f8f5bc2ef841cd7dc366aeafa6d9a7263607a502322d02",
+    "third_party/Madgwick_Filter/madgwickFilter.h": "b9c072a665cf2acb05aea6ae24a66f9708bab0bfdc9842736280e4507244cda7",
+    "runs/rc9d3/native/madgwick_ltc.dll": "7f39645a28051635b283c3f43df8b817562d0a1bcb4afdf99ebc0e97cfe62852",
+    "trailfix/core/filter.py": "d8f9ba49fee79627c08834dcc665143a6a2b7c4563015ced1b418c1f5629b269",
+    "trailfix/core/matcher.py": "159708421117102db879e8b5cefdcdee8df8e8d1001265ff3b67e0bac37ceb54",
+    "experiments/rc9a3.py": "9c8f91cbc88fa674125f8e8b3e47a0cba687f096d0c4cfef4c32e054d57c8fef",
+    "experiments/rc9a2.py": "0a6b0b8b1cd7b5893766260661db96ad138cb35d6ed10390ea9025b0922e471a",
+    "experiments/rc9d4a.py": "eaf9fcc4a807af7bb458d518170aa93b1590e80806a266199d6eed03545a891e",
+    "experiments/rc9d5c.py": "18c32d6e5e75b1899b6b02180af0eb72961ec8a9b67e5f6ac129e28f32f620bc",
+    "experiments/rc9d5d.py": "98e184fc9fbd039d0b56019b36302fe93cc3b232bb2c89c48cbbf3e96c81c605",
+    "experiments/rc9_tracking.py": "d31f7f3c8a6e1101f899525b82e5b19b6750ca6a6304a46dc95af33dda7dbfe1",
+    "experiments/rc9_readonly.py": "74900677162da18ad29253300ec14c33a9114df241a75b1f237fda9f34867800",
+    "experiments/rc73.py": "dabf8ebeb55cba59e9750b093aab73a7a6006f880454ede5a05aa269dfaa9533",
+    "experiments/rc9_long.py": "65874e8e39d9c09951385efee3230feb48e3222f13a0e54e23e6b22fe8d52499",
+    "experiments/rc9_long_score.py": "d01f5c782fccdc73251e455610a67c68f369045490fbb071cfb9fa2ecae83ed7",
+    "experiments/rc9b_score.py": "6ad3c81cd39b3baa3f00eb86cb05881c4d7f979f04d506e913b82c30a8e31a78"
+  }
+}

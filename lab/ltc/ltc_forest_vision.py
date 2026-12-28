@@ -18,10 +18,11 @@ from trailfix.core.matcher import (
     MIN_INLIERS, QUERY_MODEL_PX, RACO_ALIKED_MODELS as MODELS,
     RaCoAlikedLightGlueMatcher as Matcher, SOFT_MAX_MEDIAN_PX, SOFT_MIN_GRID_CELLS,
     SOFT_MIN_HULL, SOFT_MIN_INLIER_RATIO, Se2LoFtrMatcher, TILE_MODEL_PX,
-    extract_reference_tiles, prior_search_plan, solve_pose as _solve_pose,
+    horizontal_covariance, extract_reference_tiles, prior_search_plan, solve_pose as _solve_pose,
     solve_pose_info, solve_pose_joint, solve_pose_relaxed, source_pixels, tile_bounds,
     tile_starts as starts,
 )
+from trailfix.core.merge_gain import dominates, predict_gain, worst_sigma
 from trailfix.core.pregate import assess_matchability
 from trailfix.core.types import Features, Pose, PriorHint, Surface
 
@@ -86,10 +87,17 @@ class AdaptiveAcceptance:
     max_median_px: float = SOFT_MAX_MEDIAN_PX
     min_hull: float = SOFT_MIN_HULL
     min_cells: int = SOFT_MIN_GRID_CELLS
-    # Stage13: when False, replace the hard binary centre_in gate (which
+    # when False, replace the hard binary centre_in gate (which
     # rejects high-inlier single-sided shoreline frames) with Schur-complement
     # PnP observability validation (observability_rank >= min_pos_rank).
     require_centre_in: bool = True
+    horizontal_limit_m: float | None = None
+    merge_limit_m: float | None = None
+    auto_geometry: bool = False
+    anchor_policy: str = "off"
+    min_merge_gain: float | None = None
+    min_realized_gain: float | None = None
+    prior_chi2: float | None = None
 
 
 def solve_pose(source, xy, surface, camera, bounds=ORIGINAL.bounds, minimum_inliers=MIN_INLIERS):
@@ -142,11 +150,18 @@ def _strict_attempt(attempt, allow_partial_geometry: bool, min_pos_rank: int) ->
     return False
 
 
-def _strict_pose_since(poses, start=0, min_inliers: int = 0) -> bool:
+def _observable(pose, limit):
+    if limit is None:
+        return True
+    cov = horizontal_covariance(pose.info_6x6)
+    return cov is not None and np.linalg.eigvalsh(cov)[-1] <= limit**2
+
+
+def _strict_pose_since(poses, start=0, min_inliers: int = 0, limit=None) -> bool:
     """Whether a strict pose with at least ``min_inliers`` was appended at/after ``start``."""
     return any(
         getattr(p, "acceptance_mode", "strict") in ("", "strict")
-        and int(p.inliers) >= min_inliers
+        and int(p.inliers) >= min_inliers and _observable(p, limit)
         for p in poses[start:]
     )
 
@@ -220,7 +235,7 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
                 early_exit_min_inliers: int | None = None,
                 prune_global_pairs: bool = False,
                 prune_top_k: int | None = None,
-                prior: PriorHint | None = None):
+                prior: PriorHint | None = None, merge_audit=None):
     poses, soft_records = [], []
     max_pairs = max_inliers = pairs_evaluated = 0
     indices = range(len(refs)) if tile_indices is None else tile_indices
@@ -231,6 +246,15 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
     # 28-inlier false lock on a no-prior global frame) must not short-circuit
     # the rest of the search.
     early_exit_inliers = resolve_inlier_threshold(minimum_inliers, early_exit_min_inliers)
+
+    limit = adaptive.merge_limit_m if adaptive_on else None
+    gain_min = adaptive.min_merge_gain if adaptive_on else None
+    realized_min = adaptive.min_realized_gain if adaptive_on else None
+    auto = adaptive_on and adaptive.auto_geometry
+    if auto:
+        # Do not let count-based early stopping preempt the geometry decision.
+        early_exit_on_strict = False
+    anchor_sources = {}
 
     def _solve(src, dst):
         if allow_partial_geometry:
@@ -245,6 +269,8 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
         if pose is None:
             return
         if _strict_attempt(attempt, allow_partial_geometry, min_pos_rank):
+            if adaptive.anchor_policy != "off":
+                pose.joint = is_joint
             pose.acceptance_mode = "strict"
             poses.append(pose)
         else:
@@ -331,8 +357,11 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
                     crop, crop_affine = refs[i]
                     src, dst = detector.pairs_dense(gray, crop, crop_affine, QUERY_MODEL_PX, TILE_MODEL_PX, turns)
                     rot_pairs.append((src, dst))
+                    n_before = len(poses)
                     _record(src, dst, turns, i)
-                    if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers):
+                    if (auto or gain_min is not None) and len(poses) > n_before:
+                        anchor_sources[id(poses[-1])] = src
+                    if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers, limit):
                         break
             else:
                 if turns not in query_cache:
@@ -342,19 +371,56 @@ def _run_search(gray, refs, detector, surface, camera, bounds, minimum_inliers, 
                     tried.add((turns, i))
                     src, dst = detector.pairs(query, refs[i])
                     rot_pairs.append((src, dst))
+                    n_before = len(poses)
                     _record(src, dst, turns, i)
-                    if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers):
+                    if (auto or gain_min is not None) and len(poses) > n_before:
+                        anchor_sources[id(poses[-1])] = src
+                    if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers, limit):
                         break
             skip_inliers = resolve_inlier_threshold(minimum_inliers, merge_skip_min_inliers)
-            has_rot_strict = any(
-                getattr(p, "acceptance_mode", "strict") in ("", "strict")
-                and int(p.inliers) >= skip_inliers
-                for p in poses[rot_poses_before:]
-            )
+            has_rot_strict = _strict_pose_since(poses, rot_poses_before, skip_inliers, limit)
             pooled_pairs = rot_pairs_by_turn.setdefault(turns, [])
             pooled_pairs.extend(rot_pairs)
-            _record_joint(pooled_pairs, turns, has_rot_strict=has_rot_strict)
-            if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers):
+            before = len(poses)
+            singles = poses[rot_poses_before:before]
+            called = (merge_tile_correspondences and len(pooled_pairs) >= 2
+                      and not (merge_only_on_weak and has_rot_strict and not auto))
+            audit = {}
+            anchor = max(singles, key=Pose.key) if singles else None
+            if called and anchor is not None and (auto or gain_min is not None):
+                audit = predict_gain(anchor, anchor_sources[id(anchor)], pooled_pairs,
+                                     surface, camera, dsm_sigma_m)
+                if audit["gain"] is not None and (
+                        audit["gain"] <= 0 if auto else audit["gain"] < gain_min):
+                    called = False
+                    audit["reason"] = "low_predicted_gain"
+            if called:
+                _record_joint(pooled_pairs, turns, has_rot_strict=has_rot_strict and not auto)
+                if anchor is not None and (auto or realized_min is not None) and len(poses) > before:
+                    old = worst_sigma(anchor.info_6x6)
+                    new = worst_sigma(poses[-1].info_6x6)
+                    realized = None if old is None or new is None else 1-new/old
+                    audit["realized"] = realized
+                    reject = (not dominates(anchor, poses[-1]) if auto else
+                              new is None or (realized is not None and realized < realized_min))
+                    if reject:
+                        poses.pop()
+                        audit["reason"] = "low_realized_gain"
+            if merge_audit is not None and len(pooled_pairs) >= 2:
+                entry = dict(gain_audit=audit, rotation=int(turns), groups=len(pooled_pairs), called=bool(called),
+                             high_count=_strict_pose_since(singles, 0, skip_inliers),
+                             sufficient=bool(has_rot_strict), strict_joint=len(poses) > before)
+                if called and entry["high_count"] and not has_rot_strict:
+                    entry["before"] = _strict_choice(singles)
+                    entry["after"] = _strict_choice(poses[rot_poses_before:])
+                    entry["high_sigma_m"] = []
+                    for pose in singles:
+                        if pose.inliers >= skip_inliers:
+                            cov = horizontal_covariance(pose.info_6x6)
+                            entry["high_sigma_m"].append(
+                                None if cov is None else float(np.sqrt(np.linalg.eigvalsh(cov)[-1])))
+                merge_audit.append(entry)
+            if early_exit_on_strict and _strict_pose_since(poses, rot_poses_before, early_exit_inliers, limit):
                 return True
         return False
 
@@ -422,12 +488,30 @@ def _pose_dict(pose: Pose) -> dict:
 
 
 def _prior_consistent(pose: Pose, prior: PriorHint, adaptive: AdaptiveAcceptance) -> bool:
-    sigma_m = max(float(prior.sigma_m), float(adaptive.prior_min_sigma_m))
-    radius = min(adaptive.prior_max_radius_m,
-                 max(adaptive.prior_min_radius_m, adaptive.prior_k_sigma * sigma_m))
+    if adaptive.auto_geometry:
+        # Missing uncertainty cannot establish prior support. Consensus remains available.
+        if prior.cov_3x3 is None or adaptive.prior_chi2 is None:
+            return False
+        radius = adaptive.prior_max_radius_m
+    else:
+        sigma_m = max(float(prior.sigma_m), float(adaptive.prior_min_sigma_m))
+        radius = min(adaptive.prior_max_radius_m,
+                     max(adaptive.prior_min_radius_m, adaptive.prior_k_sigma * sigma_m))
     d_xy = float(np.linalg.norm((pose.easting_northing_height - prior.position_m)[:2]))
     if not np.isfinite(d_xy) or d_xy > radius:
         return False
+    if adaptive.prior_chi2 is not None and prior.cov_3x3 is not None:
+        cov = horizontal_covariance(pose.info_6x6)
+        if cov is None:
+            return False
+        delta = (pose.easting_northing_height - prior.position_m)[:2]
+        innovation = cov + prior.cov_3x3[:2, :2]
+        try:
+            white = np.linalg.solve(np.linalg.cholesky(innovation), delta)
+        except np.linalg.LinAlgError:
+            return False
+        if not np.isfinite(white).all() or white @ white > adaptive.prior_chi2:
+            return False
     r1, r2 = np.asarray(pose.r_world_camera, float), np.asarray(prior.rotation_world_camera, float)
     cos_angle = float(np.clip((np.trace(r1.T @ r2) - 1.0) * 0.5, -1.0, 1.0))
     angle_deg = math.degrees(math.acos(cos_angle))
@@ -445,6 +529,8 @@ def _accept_soft_records(records: list[dict], prior: PriorHint | None,
                "soft_suppressed_prior_only": 0}
     if not records or adaptive is None or not adaptive.enabled:
         return [], summary
+    # geometry_ok includes centre_in. Never reapply it in observability mode.
+    strict_geometry = adaptive.require_centre_in and adaptive.require_strict_geometry
     valid = []
     for rec in records:
         attempt, pose = rec["attempt"], rec["pose"]
@@ -452,12 +538,12 @@ def _accept_soft_records(records: list[dict], prior: PriorHint | None,
         obs_ok = (pose.observability_rank is not None and pose.observability_rank >= min_pos_rank
                   and pose.info_6x6 is not None)
         centre_ok = attempt.centre_in if adaptive.require_centre_in else obs_ok
-        if (attempt.physical_ok and centre_ok
+        if (attempt.physical_ok and centre_ok and _observable(pose, adaptive.horizontal_limit_m)
                 and ratio >= adaptive.min_inlier_ratio
                 and attempt.median_px <= adaptive.max_median_px
                 and attempt.hull_fraction >= adaptive.min_hull
                 and attempt.grid_cells >= adaptive.min_cells
-                and (pose.geometry_ok or not adaptive.require_strict_geometry)):
+                and (pose.geometry_ok or not strict_geometry)):
             valid.append(rec)
     summary["soft_records_valid"] = len(valid)
     if not valid:
@@ -478,10 +564,11 @@ def _accept_soft_records(records: list[dict], prior: PriorHint | None,
     summary["soft_clusters"] = len(clusters)
     candidates: list[tuple[str, Pose, dict]] = []
     for cluster in clusters:
-        eligible = cluster if not adaptive.require_strict_geometry else [
+        eligible = cluster if not strict_geometry else [
             r for r in cluster if r["pose"].geometry_ok
         ]
-        tiles = {r["tile"] for r in eligible}
+        # A pooled pose is derived evidence, never an independent tile vote.
+        tiles = {r["tile"] for r in eligible if not r.get("joint") and r["tile"] >= 0}
         consensus_ok = bool(
             adaptive.use_consensus and len(tiles) >= adaptive.min_consensus_tiles
             and bool(eligible)
@@ -562,6 +649,36 @@ def _soft_strong_enough_to_skip_fallback(poses, cfg: AdaptiveAcceptance) -> bool
     return True
 
 
+def protect_anchor(poses, min_inliers, policy):
+    """Retain an unambiguous strict single-tile fix when merging is unreliable."""
+    if policy not in ("single", "tiles", "residual"):
+        raise ValueError(f"Invalid anchor policy {policy}")
+    singles = [p for p in poses if not getattr(p, "joint", False)
+               and p.geometry_ok and p.acceptance_mode == "strict"]
+    if not singles:
+        return poses, "no_strict_tile"
+    anchor = max(singles, key=Pose.key)
+    if anchor.inliers < min_inliers or _strict_choice(poses) is None or _strict_choice(singles) is None:
+        return poses, "weak_or_ambiguous"
+    if policy == "tiles":
+        return singles, "tiles"
+    best = max(poses, key=Pose.key)
+    if policy == "residual" and best is not anchor and (
+            best.median_px < anchor.median_px and best.hull_fraction >= anchor.hull_fraction):
+        return poses, "joint_improved"
+    return [anchor], "single"
+
+
+def _strict_choice(poses):
+    """Use the same ranking and ambiguity policy for live and paired decisions."""
+    best = max(poses, key=Pose.key)
+    if any(p.geometry_ok == best.geometry_ok and p.inliers >= AMBIG_SCORE * best.inliers and
+           np.linalg.norm((p.easting_northing_height - best.easting_northing_height)[:2]) > AMBIG_DISTANCE_M
+           for p in poses):
+        return None
+    return _pose_dict(best)
+
+
 def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inliers=MIN_INLIERS,
                rotations=ROTATIONS, *, prior: PriorHint | None = None, tile_boxes=None,
                allow_fallback: bool = True, allow_partial_geometry: bool = False, min_pos_rank: int = 2,
@@ -573,7 +690,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
                early_exit_on_strict: bool = False,
                prior_heading_fallback_only: bool = False,
                prune_global_pairs: bool = False,
-               prune_top_k: int | None = None):
+               prune_top_k: int | None = None, merge_audit=None, boundary=None):
     t0 = perf_counter()
     cfg = adaptive if adaptive is not None else AdaptiveAcceptance()
     adaptive_on = bool(cfg.enabled)
@@ -610,7 +727,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
         early_exit_on_strict=early_exit_on_strict,
         prune_global_pairs=prune_global_pairs,
         prune_top_k=prune_top_k,
-        prior=prior)
+        prior=prior, merge_audit=merge_audit)
     adaptive_summary = None
     strict_count = len(poses)
     if adaptive_on:
@@ -652,7 +769,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
             early_exit_on_strict=early_exit_on_strict,
             prune_global_pairs=prune_global_pairs,
             prune_top_k=prune_top_k,
-            prior=prior)
+            prior=prior, merge_audit=merge_audit)
         soft_records.extend(soft2)
         max_pairs, max_inliers = max(max_pairs, p2), max(max_inliers, i2)
         pairs_eval += eval2
@@ -672,7 +789,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
                 early_exit_on_strict=early_exit_on_strict,
                 prune_global_pairs=prune_global_pairs,
                 prune_top_k=prune_top_k,
-                prior=prior)
+                prior=prior, merge_audit=merge_audit)
             soft_records.extend(soft3)
             max_pairs, max_inliers = max(max_pairs, p3), max(max_inliers, i3)
             pairs_eval += eval3
@@ -691,7 +808,7 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
         # never let a relaxed candidate outrank or perturb a strict frame.
         adaptive_summary["soft_accepted"] = 0
         adaptive_summary["skipped_strict_present"] = True
-    # Stage13 conditional cascade: invoke SE2-LoFTR only when primary yields
+    # Conditional cascade: invoke SE2-LoFTR only when primary yields
     # no pose or weak hull coverage, keeping easy frames fast.
     cascade_triggered = False
     matcher_used = getattr(detector, "model_id", "primary")
@@ -747,20 +864,33 @@ def visual_row(row, gray, refs, detector, surface, camera, bounds, minimum_inlie
               "candidates": []}
     if adaptive_summary is not None:
         result["adaptive"] = adaptive_summary
+        if cfg.anchor_policy != "off":
+            poses, result["anchor"] = protect_anchor(
+                poses, resolve_inlier_threshold(minimum_inliers, merge_skip_min_inliers),
+                cfg.anchor_policy)
+    if boundary is not None:
+        result["boundary"] = {"reason": "protected"}
+        if len(poses) == 1 and prior is not None and not poses[0].geometry_ok:
+            support = next((rec["attempt"].support for rec in soft_records
+                            if rec["pose"] is poses[0]), None)
+            if support is not None and poses[0].acceptance_mode.startswith("relaxed_"):
+                proposal, audit = boundary.refine(gray, poses[0], support, prior, cfg, bounds)
+                result["boundary"] = audit
+                if proposal is not None:
+                    poses = [proposal]
+        result["latency_ms"] = round((perf_counter() - t0) * 1000., 3)
     if not poses:
         return result
     candidates = _select_candidates(poses)
     result["candidates"] = [_pose_dict(p) for p in candidates]
-    best = max(poses, key=Pose.key)
-    if any(p.geometry_ok == best.geometry_ok and p.inliers >= AMBIG_SCORE * best.inliers and
-           np.linalg.norm((p.easting_northing_height - best.easting_northing_height)[:2]) > AMBIG_DISTANCE_M
-           for p in poses):
+    best = _strict_choice(poses)
+    if best is None:
         # Ambiguous frames keep their candidate set for the online fuser but
         # deliberately do not expose a single camera_pose.
         result["status"] = "ambiguous"
         return result
-    result["status"] = "visual_fix" if best.geometry_ok else "partial_geometry_fix"
-    result["camera_pose"] = _pose_dict(best)
+    result["status"] = "visual_fix" if best["geometry_ok"] else "partial_geometry_fix"
+    result["camera_pose"] = best
     return result
 
 
@@ -958,17 +1088,17 @@ if __name__ == "__main__":
     p.add_argument("--adaptive-allow-partial-geometry", action="store_true",
                    help="Allow relaxed poses below strict hull/cell coverage after observability check")
     p.add_argument("--adaptive-no-centre-in", action="store_true",
-                   help="Stage13: replace hard centre_in check with Schur-complement PnP observability")
+                   help="replace hard centre_in check with Schur-complement PnP observability")
     p.add_argument("--merge-tile-correspondences", action="store_true",
-                   help="Stage13: pool 2D-3D correspondences across overlapping tiles before joint PnP")
+                   help="pool 2D-3D correspondences across overlapping tiles before joint PnP")
     p.add_argument("--merge-always", action="store_true",
-                   help="Stage13.2: run joint PnP even when a strong strict single-tile pose exists (Stage13.1 behavior)")
+                   help="run joint PnP even when a strong strict single-tile pose exists")
     p.add_argument("--merge-skip-min-inliers", type=int, default=None,
-                   help="Stage13.3: skip joint PnP when a strict single-tile pose has at least this many inliers (default: 3 * min-inliers)")
+                   help="skip joint PnP when a strict single-tile pose has at least this many inliers (default: 3 * min-inliers)")
     p.add_argument("--dsm-sigma-m", type=float, default=0.0,
-                   help="Stage13: propagate vertical DSM uncertainty (m) into pnp_information_matrix")
+                   help="propagate vertical DSM uncertainty (m) into pnp_information_matrix")
     p.add_argument("--cascade-se2-loftr", action="store_true",
-                   help="Stage13: conditionally fall back to SE2-LoFTR on no_match or low-hull frames")
+                   help="conditionally fall back to SE2-LoFTR on no_match or low-hull frames")
     p.add_argument("--cascade-low-hull", type=float, default=0.0,
                    help="Trigger SE2-LoFTR cascade when primary hull fraction falls below this value")
     p.add_argument("--early-exit-on-strict", action="store_true",

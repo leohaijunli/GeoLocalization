@@ -12,3 +12,14 @@ local-cases/
 .conda-*/
 lab/ltc/stage11_results_repro/
 *.egg-info/
+
+.venv-gpu/
+.venv-dml/
+runs/
+
+# Local-only raw data, packaging output, and tool state
+/.fast/
+/LTC_Long/
+/imu.csv
+/LTC_paper_package.zip
+/url.htm

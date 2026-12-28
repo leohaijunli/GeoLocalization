@@ -1,0 +1,2 @@
+-r configs/common.txt
+onnxruntime-gpu==1.23.2

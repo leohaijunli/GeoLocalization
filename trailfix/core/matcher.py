@@ -150,8 +150,12 @@ class RaCoAlikedLightGlueMatcher:
     model_id = "raco-aliked-k512-lightglue"
     rotation_equivariant = False
 
-    def __init__(self, models: Path, threads: int = 4):
+    def __init__(self, models: Path, threads: int = 4, *, device="cpu"):
         import onnxruntime as ort
+        provider = {"cpu": "CPUExecutionProvider", "cuda": "CUDAExecutionProvider"}[device]
+        if provider not in ort.get_available_providers():
+            raise RuntimeError(f"{provider} unavailable: {ort.get_available_providers()}")
+        self.provider = provider
         self.runtime = ort.__version__
         opts = ort.SessionOptions()
         opts.intra_op_num_threads, opts.inter_op_num_threads, opts.log_severity_level = threads, 1, 3
@@ -161,7 +165,11 @@ class RaCoAlikedLightGlueMatcher:
             self.model_sha256[name] = _file_sha256(path)
             if self.model_sha256[name] != digest:
                 raise ValueError(f"Unexpected ONNX model bytes: {name}")
-            sessions.append(ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"]))
+            session = ort.InferenceSession(str(path), opts, providers=[provider])
+            if session.get_providers()[0] != provider:
+                raise RuntimeError(f"{name} failed to initialize {provider}")
+            session.disable_fallback()
+            sessions.append(session)
         self.extractor, self.matcher = sessions
 
     def features(self, gray, long_edge, turns=0) -> Features:
@@ -233,6 +241,7 @@ class PnpAttempt:
     physical_ok: bool = False
     reason: str = "ok"
     observability_ok: bool = False
+    support: tuple | None = None
 
 
 def _solve_pnp_attempt(source, xy, surface: Surface, camera: dict, bounds,
@@ -326,6 +335,8 @@ def _solve_pnp_attempt(source, xy, surface: Surface, camera: dict, bounds,
                 info_6x6=info, pixel_sigma=sigma_px, geometry_ok=geometry_ok,
                 observability_rank=pos_rank, pos_sigma_range_m=sigma_range)
     attempt.pose = pose
+    if not strict_geometry_ok:
+        attempt.support = (xyz[keep] + origin, image[keep])
     return attempt
 
 
@@ -574,6 +585,23 @@ def _skew(v):
     return np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]], dtype=np.float64)
 
 
+def horizontal_covariance(info):
+    """Marginal EN covariance, or None for an unconstrained horizontal direction."""
+    f = np.asarray(info, dtype=float)
+    if f.shape != (6, 6) or not np.isfinite(f).all():
+        return None
+    f = (f + f.T) * .5
+    try:
+        b = f[:2, 2:]
+        en = f[:2, :2] - b @ np.linalg.pinv(f[2:, 2:], hermitian=True) @ b.T
+        vals, vecs = np.linalg.eigh((en + en.T) * .5)
+    except np.linalg.LinAlgError:
+        return None
+    if vals[0] <= 1e-10 or not np.isfinite(vals).all():
+        return None
+    return (vecs / vals) @ vecs.T
+
+
 def pnp_information_matrix(xyz, image_xy, rv, tv, k, dist, *,
                            pixel_sigma: float | None = None,
                            max_obs_pos_sigma_m: float = MAX_OBS_POS_SIGMA_M,
@@ -607,23 +635,21 @@ def pnp_information_matrix(xyz, image_xy, rv, tv, k, dist, *,
     inv_var = 1.0 / px_var
     z_var = max(float(dsm_sigma_m), 0.0) ** 2
     rz_col = rcw[:, 2]
-    info = np.zeros((6, 6), dtype=np.float64)
+    # Batched pose Jacobians. Project the rank-one DSM term without N small inverses.
     j_xc = jac[:, 3:6].reshape(-1, 2, 3)
-    for i in range(len(xc)):
-        dx_dpose = np.empty((3, 6), dtype=np.float64)
-        dx_dpose[:, :3] = -rcw
-        dx_dpose[:, 3:] = _skew(xc[i])
-        ji = j_xc[i] @ dx_dpose
-        if z_var > 0.0:
-            jz = j_xc[i] @ rz_col
-            jz_norm2 = float(jz @ jz)
-            inv_cov = inv_var * (
-                np.eye(2, dtype=np.float64)
-                - (z_var / (px_var + z_var * jz_norm2)) * np.outer(jz, jz)
-            )
-            info += weights[i] * (ji.T @ inv_cov @ ji)
-        else:
-            info += (weights[i] * inv_var) * (ji.T @ ji)
+    x, y, z = xc.T
+    skew = np.zeros((len(xc), 3, 3))
+    skew[:, 0, 1], skew[:, 0, 2] = -z, y
+    skew[:, 1, 0], skew[:, 1, 2] = z, -x
+    skew[:, 2, 0], skew[:, 2, 1] = -y, x
+    J = np.concatenate((j_xc @ (-rcw), j_xc @ skew), axis=2)
+    weighted = J * (weights * inv_var)[:, None, None]
+    if z_var > 0:
+        jz = j_xc @ rz_col
+        factor = z_var / (px_var + z_var * np.sum(jz**2, axis=1))
+        proj_z = np.einsum("ni,nij->nj", jz, weighted)
+        weighted -= (factor[:, None] * jz)[:, :, None] * proj_z[:, None, :]
+    info = J.reshape(-1, 6).T @ weighted.reshape(-1, 6)
     info = 0.5 * (info + info.T)
     vals, vecs = np.linalg.eigh(info)
     vals = np.maximum(vals, 0.0)

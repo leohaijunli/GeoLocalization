@@ -74,7 +74,7 @@ def _gaussian_pose_loglik(
     """Compute (valid, nis, log_likelihood) without mutating ``state``.
 
     Uses exact covariance innovation ``S = P_pp + R`` when ``r_pose`` is used,
-    and Woodbury-safe marginal likelihood via ``S = I + L^T Lambda L`` when a
+    and regularized marginal likelihood via ``S = P_pp + (Lambda + floor)^-1`` when a
     potentially rank-deficient 6x6 body information matrix is supplied.
     """
     res = np.r_[fix.p - state.p, log_so3(state.r.T @ fix.r)]
@@ -85,26 +85,19 @@ def _gaussian_pose_loglik(
         info = 0.5 * (np.asarray(info_body, dtype=float) + np.asarray(info_body, dtype=float).T)
         if info.shape != (6, 6) or not np.isfinite(info).all():
             return False, float("inf"), float("-inf")
+        # Use the same regularized precision for both NIS and log volume.
+        floor = np.diag([100.0 ** -2] * 3 + [math.radians(30.0) ** -2] * 3)
         try:
-            chol = np.linalg.cholesky(p_pp)
-            a_core = 0.5 * (chol.T @ info @ chol + (chol.T @ info @ chol).T)
-            s = np.eye(6) + a_core
-            sign, logdet_s = np.linalg.slogdet(s)
-            if sign <= 0 or not math.isfinite(logdet_s):
-                return False, float("inf"), float("-inf")
-            u = np.linalg.solve(s, chol.T @ info)
-            a_mat = 0.5 * (np.linalg.solve(chol.T, u) + np.linalg.solve(chol.T, u).T)
-            nis = float(res @ (a_mat @ res))
+            root = np.linalg.cholesky(info + floor)
+            inv_root = np.linalg.solve(root, np.eye(6))
+            chol = np.linalg.cholesky(p_pp + inv_root.T @ inv_root)
+            white = np.linalg.solve(chol, res)
+            nis = float(white @ white)
+            logdet_eff = float(2 * np.log(np.diag(chol)).sum())
         except np.linalg.LinAlgError:
             return False, float("inf"), float("-inf")
-        if not math.isfinite(nis) or nis < 0.0:
+        if not math.isfinite(nis + logdet_eff):
             return False, float("inf"), float("-inf")
-        # Exact regularized marginal log-likelihood across distinct candidate
-        # information matrices: |P_pp + (Lambda + F)^-1| = |(Lambda + F)^-1| * |I + L^T (Lambda + F) L|.
-        # Dropping -0.5 * log|Lambda + F| would penalize sharper modes when comparing two candidates.
-        floor = np.diag([100.0 ** -2] * 3 + [math.radians(30.0) ** -2] * 3)
-        sign_l, logdet_l = np.linalg.slogdet(info + floor)
-        logdet_eff = (logdet_s - logdet_l) if (sign_l > 0 and math.isfinite(logdet_l)) else logdet_s
         return True, nis, -0.5 * (logdet_eff + inv_t * nis)
 
     r_mat = BASE_R_POSE if r_pose is None else np.asarray(r_pose, dtype=float)
@@ -406,7 +399,7 @@ class MultiHypothesisESKF:
         self.hypotheses = children[: max(1, int(self.cfg.max_hypotheses))]
         just_split = prev_n == 1 and len(self.hypotheses) > 1
         if just_split:
-            # Stage13.1 fix: keep newly split hypotheses alive for at least one
+            # keep newly split hypotheses alive for at least one
             # subsequent IMU-propagated observation before pruning/collapsing.
             self.normalize_weights()
             self.ambiguous_steps = 1

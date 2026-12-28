@@ -82,7 +82,7 @@ class MapStore:
         if self.ortho_path.suffix.lower() != ".mbtiles":
             raise ValueError(f"Not an MBTiles file: {self.ortho_path}")
         tms_y = (1 << z) - 1 - y_xyz
-        conn = sqlite3.connect(f"file:{self.ortho_path}?mode=ro", uri=True)
+        conn = sqlite3.connect(f"{self.ortho_path.resolve().as_uri()}?mode=ro", uri=True)
         try:
             row = conn.execute(
                 "SELECT tile_data FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?",
