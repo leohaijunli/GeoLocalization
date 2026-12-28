@@ -1,0 +1,11 @@
+{
+  "baseline": "9f2f925f1ab5f1a344edee67ba0a193ababf8ba0f58d339558208998fac385f0",
+  "case": "water_long_31s",
+  "mode": "cache",
+  "files": {
+    "inputs.json": "e24d63eea652f82ded8ec7849bcc624775c814ca41c96817692e881f8d60d6b0",
+    "frames_50hz.json": "df540287600ba60bc48b9100c9b89685b6342a408a6d7014ac60d57d4f3b9565",
+    "map.json": "f40cdf14beb2d90d73aa067bd53a00aaa06d610ae9d6a1f330e2b314c7b43848"
+  },
+  "imu_updates": 6205
+}

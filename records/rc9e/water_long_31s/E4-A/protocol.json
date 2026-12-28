@@ -1,0 +1,27 @@
+{
+  "baseline": "9f2f925f1ab5f1a344edee67ba0a193ababf8ba0f58d339558208998fac385f0",
+  "case": "water_long_31s",
+  "mode": "cache",
+  "files": {
+    "inputs.json": "e24d63eea652f82ded8ec7849bcc624775c814ca41c96817692e881f8d60d6b0",
+    "frames_50hz.json": "df540287600ba60bc48b9100c9b89685b6342a408a6d7014ac60d57d4f3b9565",
+    "map.json": "f40cdf14beb2d90d73aa067bd53a00aaa06d610ae9d6a1f330e2b314c7b43848"
+  },
+  "experiment": "E4-A",
+  "runner": "6b47fc6b796b20d8ddc66a3fc8384f4f864d785c0520e378f8c5f66bd17dd5a9",
+  "parent": "00d8d3fee5fd01fd39f07da9d9f00f97b0c7e67f68cc4118c07ca0806598a01a",
+  "preflight_bias_rad_s": [
+    -0.007032496357794157,
+    -0.005082015150959624,
+    0.003885527388962399
+  ],
+  "sigma_deg": [
+    0.1,
+    0.1,
+    1.0
+  ],
+  "end_s": 5.0,
+  "bias_std_deg_s": 0.08,
+  "prior": "first INS quaternion and calibrated gyro only",
+  "schedule": "constant"
+}

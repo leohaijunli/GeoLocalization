@@ -1,5 +1,7 @@
 # GeoFusion v1.0
 
+[RC9-E4 实验记录、数据下载与复现指南](docs/RC9_E4_zh.md) · [LTC 逐帧结果](records/rc9e/) · [测试入口](Test_RC9.cmd)
+
 下一阶段闭环导航开发候选基线为 [RC8](docs/RC8_navigation_baseline.md)（RC7.3-Fast，标记 `baseline-rc8-candidate`）。[RC6 无岸线版本](docs/RC6_navigation_baseline.md) 保留为历史对照。
 
 航空视觉惯性地理定位研究。新版结果由统一入口从原始航段生成。旧稿数值尚未通过新版复测。

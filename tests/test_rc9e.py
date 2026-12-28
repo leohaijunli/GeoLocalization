@@ -6,6 +6,7 @@ from experiments.rc9a3 import sample
 
 
 class FrozenLTC(unittest.TestCase):
+    @unittest.skipUnless((e.src.ROOT/'runs/rc9d3/native/madgwick_ltc.dll').is_file(), 'requires original E1 DLL')
     def test_no_gain_changes(self):
         self.assertEqual(e.freeze(), e.src.fingerprint(e.src.ROOT/'configs/rc9e1.json'))
         with patch.object(e,'BETA',.033), self.assertRaises(ValueError):

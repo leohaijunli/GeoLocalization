@@ -288,7 +288,7 @@ def images(key,session,online):
             checks.pop(k,None)
             missing.add(i)
     save(index,checks)
-    print(case.name,'verified PNGs',3251-len(missing),'/ 3251. Missing:',len(missing))
+    print(case.name,'verified PNGs',case.last-case.first+1-len(missing),'/',case.last-case.first+1,'. Missing:',len(missing))
     if missing and online:
         for chunk in (case.chunk,case.chunk+1,case.chunk-1):
             if not missing:
@@ -326,7 +326,7 @@ def images(key,session,online):
                     missing.remove(i)
                     if len(missing)%25==0:
                         save(index,checks)
-                        print(case.name,3251-len(missing),'/ 3251')
+                        print(case.name,case.last-case.first+1-len(missing),'/',case.last-case.first+1,'')
                 save(index,checks)
         if missing:
             raise ValueError(f'{len(missing)} missing frames, first {min(missing)}')

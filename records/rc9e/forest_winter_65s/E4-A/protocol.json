@@ -1,0 +1,27 @@
+{
+  "baseline": "9f2f925f1ab5f1a344edee67ba0a193ababf8ba0f58d339558208998fac385f0",
+  "case": "forest_winter_65s",
+  "mode": "cache",
+  "files": {
+    "inputs.json": "05874adf4e2bea43a69f824ee57fbba6fea0a72027e643455c0cd9bb7ee5ae59",
+    "frames_50hz.json": "1c9bf330e3b8b6d80ac07148abb1936a865787f998ef5263f8618eebf85f41e6",
+    "map.json": "58a495a6175f8af16e0c01938e8478d50aae1474f99ea426d4f80697f3f7abd1"
+  },
+  "experiment": "E4-A",
+  "runner": "6b47fc6b796b20d8ddc66a3fc8384f4f864d785c0520e378f8c5f66bd17dd5a9",
+  "parent": "00d8d3fee5fd01fd39f07da9d9f00f97b0c7e67f68cc4118c07ca0806598a01a",
+  "preflight_bias_rad_s": [
+    -0.007032496357794157,
+    -0.005082015150959624,
+    0.003885527388962399
+  ],
+  "sigma_deg": [
+    0.1,
+    0.1,
+    1.0
+  ],
+  "end_s": 5.0,
+  "bias_std_deg_s": 0.08,
+  "prior": "first INS quaternion and calibrated gyro only",
+  "schedule": "constant"
+}

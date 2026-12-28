@@ -16,3 +16,28 @@ lab/ltc/**/*.json -text
 *.png binary
 *.jpg binary
 *.tif binary
+
+# Preserve frozen experiment inputs and archived checksums.
+configs/rc8_navigation.json -text
+experiments/rc9_madgwick_bridge.c -text
+third_party/Madgwick_Filter/madgwickFilter.c -text
+third_party/Madgwick_Filter/madgwickFilter.h -text
+trailfix/core/filter.py -text
+trailfix/core/matcher.py -text
+experiments/rc9a3.py -text
+experiments/rc9a2.py -text
+experiments/rc9d4a.py -text
+experiments/rc9d5c.py -text
+experiments/rc9d5d.py -text
+experiments/rc9_tracking.py -text
+experiments/rc9_readonly.py -text
+experiments/rc73.py -text
+experiments/rc9_long.py -text
+experiments/rc9_long_score.py -text
+experiments/rc9b_score.py -text
+configs/rc9e1.json -text
+experiments/rc9e2.py -text
+experiments/rc9e3.py -text
+experiments/rc9e3a.py -text
+experiments/rc9e4.py -text
+records/rc9e/** -text
